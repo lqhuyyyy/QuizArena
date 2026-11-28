@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".QuizArenaApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_app_logo"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_app_logo"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.QuizArena"
+        android:usesCleartextTraffic="true">
+
+        <!-- Tắt tự động khởi chạy Facebook SDK khi chưa điền facebook_app_id thật để tránh crash trên máy mới clone -->
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="false" />
+
+        <!-- ================================================================ -->
+        <!-- MÀN HÌNH HUB PHÁT TRIỂN CHUNG (Đổi LAUNCHER sang LoginActivity   -->
+        <!-- khi 2 thành viên ghép nhánh hoàn thiện cuối kỳ)                  -->
+        <!-- ================================================================ -->
+        <activity
+            android:name=".ui.DevHubActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ================================================================ -->
+        <!-- PHÂN HỆ THÀNH VIÊN 1 (Lê Quang Huy): AI PDF, Firestore & Solo    -->
+        <!-- ================================================================ -->
+        <activity android:name=".ui.quiz.MainActivity" android:exported="false" />
+        <activity android:name=".ui.quiz.AiGenerateActivity" android:exported="false" />
+        <activity android:name=".ui.quiz.QuizDetailActivity" android:exported="false" />
+        <activity android:name=".ui.quiz.SoloQuizActivity" android:exported="false" />
+
+        <!-- ================================================================ -->
+        <!-- PHÂN HỆ THÀNH VIÊN 2 (Đồng đội): Social Auth & Đấu trường PIN    -->
+        <!-- ================================================================ -->
+        <activity android:name=".ui.auth.LoginActivity" android:exported="true" />
+        <activity android:name=".ui.auth.RegisterActivity" android:exported="false" />
+        <activity android:name=".ui.arena.LobbyActivity" android:exported="false" />
+        <activity android:name=".ui.arena.LiveMatchActivity" android:exported="false" />
+        <activity android:name=".ui.arena.MatchResultActivity" android:exported="false" />
+        <activity android:name=".ui.arena.HistoryActivity" android:exported="false" />
+
+    </application>
+
+</manifest>

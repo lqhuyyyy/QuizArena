@@ -1,0 +1,62 @@
+# QuizArena AI — Đấu trường Trắc nghiệm AI & Thi đấu Thời gian thực
+
+> **Đồ án cuối kỳ môn Phát triển ứng dụng trên thiết bị di động (`NT118`)**  
+> **Package Android:** `com.nt118.quizarena` | **Kiến trúc:** Android Native (Java + XML Material 3) + Firebase (Auth & Cloud Firestore) + Node.js (Express + Socket.IO + Gemini AI)
+
+---
+
+## 1. Kiến trúc Hệ thống
+
+* **Android Client (`QuizArenaAndroid/`):**
+  * Giao diện **Material Design 3** (hỗ trợ Dark Mode qua `SharedPreferences`).
+  * **Firebase SDK (`FirebaseAuth` + `FirebaseFirestore`):** Đăng nhập Email/Password, **Google Sign-In**, **Facebook Login** và quản lý dữ liệu đám mây (`users`, `quiz_sets`, `attempts`). Tự động chuyển sang chế độ dữ liệu mẫu cục bộ nếu máy chưa chép `google-services.json`.
+  * **SQLite (`OfflineQuizDbHelper`) & App-specific Storage (`QuizExportUtils`):** Lưu bộ đề làm bài Offline không cần mạng và xuất phiếu điểm `.txt`.
+  * **Retrofit 2 + Socket.IO Client:** Gọi Backend xử lý AI đọc file PDF và đồng bộ phòng thi đấu mã PIN 6 số theo thời gian thực.
+* **Backend & Live Monitor (`backend/`):**
+  * Giao diện trực quan **Live Server Monitor** tại `http://localhost:3000` (theo dõi trạng thái Gemini AI, danh sách phòng đấu PIN đang mở và luồng gói tin WebSocket trực tiếp).
+  * Tích hợp **Google Gemini API (`@google/genai` - `gemini-4-hydrogen`)** đọc trực tiếp file PDF bài giảng sinh đề JSON Schema chuẩn và nhận xét lỗ hổng kiến thức.
+
+---
+
+## 2. Hướng dẫn Chạy Nhanh Sau Khi `git clone`
+
+### Bước 1: Cài đặt và chạy Backend + Kết nối LDPlayer
+```powershell
+cd backend
+Copy-Item .env.example .env
+npm install
+```
+Sau đó nhấp đúp chạy file **`scripts\Start-QuizArena-Dev.bat`** (tự động kết nối ADB cho cả 2 cửa sổ LDPlayer `5555` & `5557`, thiết lập `adb reverse tcp:3000 tcp:3000` và mở trang Monitor `http://localhost:3000`).
+
+### Bước 2: Mở App Android
+1. Mở **Android Studio** -> **Open** -> chọn thư mục `QuizArenaAndroid`.
+2. Đợi Gradle sync xong -> bấm **Run (`Shift + F10`)** lên máy ảo **LDPlayer**.
+3. Màn hình khởi động mặc định trong giai đoạn phát triển là **`DevHubActivity`** (cho phép chuyển nhanh tài khoản test `sv1`/`sv2`, kiểm tra kết nối Server và mở thẳng vào từng màn hình của Thành viên 1 hoặc Thành viên 2 để test độc lập).
+
+---
+
+## 3. Phân công Nhóm 2 Thành Viên (Zero Merge Conflict)
+
+Xem quy trình làm việc nhánh Git chi tiết tại [`docs/GIT_WORKFLOW_2_MEMBERS.md`](docs/GIT_WORKFLOW_2_MEMBERS.md) và hướng dẫn gắn khóa Firebase/Google/Facebook tại [`docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md`](docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md).
+
+| Phân hệ | Người phụ trách | Các file làm việc chính (Không đụng độ nhau) |
+| :--- | :--- | :--- |
+| **Tầng Core Dùng Chung** | Đã hoàn thiện sẵn trên `main` | `model/*`, `api/*`, `network/*`, `data/FirebaseRepository.java`, `utils/SessionManager.java`, `utils/ScoreCalculator.java`, `ui/DevHubActivity.java`, `backend/src/server.js`, `backend/public/index.html` |
+| **Phần 1 (`feat/member1-ai-quiz-offline`)** | **Thành viên 1 (Lê Quang Huy)** | • **Android:** `ui/quiz/MainActivity.java`, `ui/quiz/AiGenerateActivity.java`, `ui/quiz/QuizDetailActivity.java`, `ui/quiz/SoloQuizActivity.java`, `localdb/OfflineQuizDbHelper.java`, `utils/QuizExportUtils.java`<br>• **Backend:** `src/routes/aiRoutes.js`, `src/services/geminiService.js` |
+| **Phần 2 (`feat/member2-auth-realtime-arena`)** | **Thành viên 2 (Đồng đội)** | • **Android:** `ui/auth/LoginActivity.java`, `ui/auth/RegisterActivity.java`, `auth/SocialAuthHelper.java`, `ui/arena/LobbyActivity.java`, `ui/arena/LiveMatchActivity.java`, `ui/arena/MatchResultActivity.java`, `ui/arena/HistoryActivity.java`<br>• **Backend:** `src/socket/arenaSocket.js` |
+
+---
+
+## 4. Chạy Kiểm thử Tự động (Testing)
+
+* **Kiểm thử Backend API & WebSocket:**
+  ```powershell
+  cd backend
+  npm test
+  ```
+* **Kiểm thử Unit Test Android (JUnit 4):**
+  ```powershell
+  cd QuizArenaAndroid
+  .\gradlew.bat testDebugUnitTest
+  ```
+* **Kiểm thử Postman:** Import file [`docs/QuizArena_Postman_Collection.json`](docs/QuizArena_Postman_Collection.json) vào Postman.

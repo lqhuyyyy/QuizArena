@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tvDetailTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tiêu đề bộ đề"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvDetailDesc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Mô tả bộ đề" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStartSolo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="🎯 Tự ôn luyện cá nhân (Solo Mode)" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnHostArenaRoom"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="🏟️ Mở Phòng Thi Đấu Trực Tuyến (Host PIN 6 số)" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSaveSqliteOffline"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="💾 Lưu về máy làm Offline (SQLite)" />
+
+</LinearLayout>

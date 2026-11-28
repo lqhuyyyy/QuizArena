@@ -1,0 +1,34 @@
+# ==========================================
+# QuizArena AI - Root .gitignore (Monorepo)
+# ==========================================
+
+# --- Node.js Backend ---
+backend/node_modules/
+backend/.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+npm-debug.log*
+
+# --- Android Studio & Gradle ---
+QuizArenaAndroid/.gradle/
+QuizArenaAndroid/build/
+QuizArenaAndroid/app/build/
+QuizArenaAndroid/local.properties
+QuizArenaAndroid/.idea/
+QuizArenaAndroid/*.iml
+QuizArenaAndroid/app/*.iml
+QuizArenaAndroid/captures/
+QuizArenaAndroid/.externalNativeBuild/
+QuizArenaAndroid/.cxx/
+
+# --- Secret Credentials (chia sẻ nội bộ nhóm qua Zalo/Drive) ---
+backend/serviceAccountKey.json
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+*.log
+
+# --- Tài liệu tham khảo môn học cục bộ (không đẩy lên repo code) ---
+Lab6_*
+Project Evaluation.pptx.pdf

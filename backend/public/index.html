@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizArena AI — Live Server Monitor</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.45rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: var(--green); color: #86efac; }
+    .badge.warn { border-color: var(--amber); color: #fde68a; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button.secondary { background: #334155; }
+    button:hover { opacity: 0.9; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .room-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .pin {
+      font-family: Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      letter-spacing: 2px;
+    }
+    .log-list {
+      max-height: 440px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-row {
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .log-row.AI_REST { border-left-color: var(--cyan); }
+    .log-row.SYSTEM { border-left-color: var(--green); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>⚡ QuizArena AI — Live Server Monitor</h1>
+      <div class="subtitle">Giám sát trực tiếp kết nối LDPlayer, Phòng đấu PIN 6 số (WebSocket) &amp; Luồng gọi Gemini AI</div>
+    </div>
+    <div class="badges">
+      <span id="statusSocket" class="badge ok">● Monitor Connected</span>
+      <span id="statusClients" class="badge">Thiết bị kết nối: 0</span>
+      <span id="statusGemini" class="badge warn">Gemini: Đang kiểm tra...</span>
+      <span class="badge ok">DB: Firebase Cloud + SQLite</span>
+    </div>
+  </header>
+
+  <div class="actions">
+    <button onclick="createDemoRoom()">+ Tạo Phòng PIN Mẫu (Test LDPlayer Join)</button>
+    <button class="secondary" onclick="testAiEndpoint()">🤖 Test Nhanh API Sinh Đề AI</button>
+    <button class="secondary" onclick="clearLogs()">🧹 Xóa Nhật Ký Màn Hình</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>
+        <span>🏟️ Phòng Đấu Đang Hoạt Động</span>
+        <span id="roomCount" class="muted">0 phòng</span>
+      </h2>
+      <div id="roomsContainer" class="muted">Chưa có phòng thi đấu nào đang mở.</div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>📡 Luồng Gói Tin Mạng Thời Gian Thực (REST &amp; WebSocket)</span>
+      </h2>
+      <div id="logsContainer" class="log-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const monitorSocket = io("/monitor");
+    const roomsContainer = document.getElementById("roomsContainer");
+    const logsContainer = document.getElementById("logsContainer");
+    const statusClients = document.getElementById("statusClients");
+    const statusGemini = document.getElementById("statusGemini");
+    const roomCount = document.getElementById("roomCount");
+
+    function updateGeminiBadge(configured) {
+      if (configured) {
+        statusGemini.textContent = "Gemini 4 Hydrogen: LIVE";
+        statusGemini.className = "badge ok";
+      } else {
+        statusGemini.textContent = "Gemini: Chế độ Dev Fallback";
+        statusGemini.className = "badge warn";
+      }
+    }
+
+    function renderRooms(rooms = []) {
+      roomCount.textContent = `${rooms.length} phòng`;
+      if (!rooms.length) {
+        roomsContainer.innerHTML = '<div class="muted">Chưa có phòng thi đấu nào đang mở. Bấm "+ Tạo Phòng PIN Mẫu" hoặc tạo từ LDPlayer.</div>';
+        return;
+      }
+      roomsContainer.innerHTML = rooms.map((r) => `
+        <div class="room-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="pin">PIN: ${r.roomPin}</span>
+            <span class="badge">${r.status}</span>
+          </div>
+          <div style="font-weight:600;margin-top:4px;">${r.quizTitle}</div>
+          <div class="muted">Số câu: ${r.totalQuestions} | Người chơi (${r.players.length}): ${r.players.map(p => p.displayName).join(", ")}</div>
+        </div>
+      `).join("");
+    }
+
+    function prependLog(entry) {
+      const div = document.createElement("div");
+      div.className = `log-row ${entry.category}`;
+      div.innerHTML = `<span class="muted">[${entry.timestamp}]</span> <strong>[${entry.category}] ${entry.eventName}</strong> — ${entry.detail}`;
+      logsContainer.prepend(div);
+    }
+
+    monitorSocket.on("monitor_init", (state) => {
+      statusClients.textContent = `Thiết bị kết nối: ${state.connectedClients}`;
+      updateGeminiBadge(state.geminiConfigured);
+      renderRooms(state.rooms);
+      logsContainer.innerHTML = "";
+      (state.logs || []).slice().reverse().forEach(prependLog);
+    });
+
+    monitorSocket.on("monitor_state", (state) => {
+      statusClients.textContent = `Thiết bị kết nối: ${state.connectedClients}`;
+      updateGeminiBadge(state.geminiConfigured);
+      renderRooms(state.rooms);
+    });
+
+    monitorSocket.on("monitor_log", prependLog);
+
+    async function createDemoRoom() {
+      await fetch("/api/rooms/demo", { method: "POST" });
+    }
+
+    async function testAiEndpoint() {
+      await fetch("/api/ai/generate-quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rawText: "Kiểm thử tạo đề nhanh từ giao diện Live Server Monitor.",
+          count: 3,
+          difficulty: "easy"
+        })
+      });
+    }
+
+    function clearLogs() {
+      logsContainer.innerHTML = "";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="arena_primary">#4F46E5</color>
+    <color name="arena_primary_dark">#3730A3</color>
+    <color name="arena_secondary">#06B6D4</color>
+    <color name="arena_accent">#F59E0B</color>
+    <color name="arena_success">#16A34A</color>
+    <color name="arena_danger">#DC2626</color>
+    <color name="arena_bg">#F8FAFC</color>
+    <color name="arena_surface">#FFFFFF</color>
+    <color name="arena_text_primary">#0F172A</color>
+    <color name="arena_text_secondary">#475569</color>
+    <color name="google_btn_stroke">#CBD5E1</color>
+    <color name="facebook_blue">#1877F2</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

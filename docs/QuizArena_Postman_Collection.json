@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "QuizArena AI - NT118 API Collection",
+    "description": "Bộ kiểm thử REST API cho Backend QuizArena AI (Health Check, Active Rooms, AI Generate Quiz, AI Study Feedback)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Server Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "2. List Active Arena Rooms",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/rooms",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "rooms"]
+        }
+      }
+    },
+    {
+      "name": "3. AI Generate Quiz from Text Topic",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rawText\": \"Giao thức TCP là giao thức hướng kết nối tại tầng Giao vận (Transport Layer), đảm bảo truyền tin cậy thông qua bắt tay 3 bước (SYN, SYN-ACK, ACK). Ngược lại, UDP là giao thức phi kết nối, tốc độ nhanh, độ trễ thấp, thường dùng cho truyền phát video và game trực tuyến.\",\n  \"count\": 4,\n  \"difficulty\": \"medium\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-quiz",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-quiz"]
+        }
+      }
+    },
+    {
+      "name": "4. AI Study Feedback after Attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quizTitle\": \"Mạng máy tính TCP/IP\",\n  \"score\": 600,\n  \"correctCount\": 3,\n  \"totalQuestions\": 5,\n  \"wrongQuestions\": [\n    {\n      \"questionText\": \"Bước thứ hai trong quá trình bắt tay 3 bước của TCP là gì?\",\n      \"selectedAnswer\": \"FIN-ACK\",\n      \"correctAnswer\": \"SYN-ACK\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/study-feedback",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "study-feedback"]
+        }
+      }
+    }
+  ]
+}
