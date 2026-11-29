@@ -1,0 +1,18 @@
+﻿{
+    "name":  "projects/15339467196618756091/screens/1226b9432b284522a86a8bd4ea52e1b2",
+    "title":  "Trang chủ \u0026 Ngân hàng đề",
+    "screenshot":  {
+                       "name":  "projects/15339467196618756091/screens/1226b9432b284522a86a8bd4ea52e1b2/fileEntries/screenshot",
+                       "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/screenshot_0006616429ecadba01ee7e71720fce4d:download",
+                       "mimeType":  "image/png"
+                   },
+    "htmlCode":  {
+                     "name":  "projects/15339467196618756091/screens/1226b9432b284522a86a8bd4ea52e1b2/fileEntries/html",
+                     "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/1226b9432b284522a86a8bd4ea52e1b2:download",
+                     "mimeType":  "text/html"
+                 },
+    "width":  "780",
+    "height":  "2374",
+    "deviceType":  "MOBILE",
+    "screenType":  "DESIGN"
+}

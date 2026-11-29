@@ -1,0 +1,18 @@
+﻿{
+    "name":  "projects/15339467196618756091/screens/578493d0cd1b490f845d950e16c3e07c",
+    "title":  "Lịch Sử Đấu \u0026 Thành Tích",
+    "screenshot":  {
+                       "name":  "projects/15339467196618756091/files/b4b625a65aec4d47ba844413bf54585d",
+                       "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/b4b625a65aec4d47ba844413bf54585d:download",
+                       "mimeType":  "png"
+                   },
+    "htmlCode":  {
+                     "name":  "projects/15339467196618756091/files/c793b2171dd74cd6bedfb7dfeae3df41",
+                     "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/c793b2171dd74cd6bedfb7dfeae3df41:download",
+                     "mimeType":  "text/html"
+                 },
+    "width":  "780",
+    "height":  "3226",
+    "deviceType":  "MOBILE",
+    "screenType":  "DESIGN"
+}

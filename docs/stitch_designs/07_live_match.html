@@ -1,0 +1,261 @@
+﻿<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-fixed": "#e2dfff", "surface-variant": "#d3e4fe", "primary": "#3525cd", "tertiary": "#684000", "on-primary-fixed-variant": "#3323cc", "error": "#ba1a1a", "surface-bright": "#f8f9ff", "on-error": "#ffffff", "on-secondary": "#ffffff", "inverse-on-surface": "#eaf1ff", "surface": "#f8f9ff", "surface-dim": "#cbdbf5", "inverse-surface": "#213145", "on-surface": "#0b1c30", "primary-fixed-dim": "#c3c0ff", "surface-container-high": "#dce9ff", "on-background": "#0b1c30", "surface-tint": "#4d44e3", "on-tertiary-container": "#ffd4a4", "secondary-container": "#57dffe", "on-secondary-container": "#006172", "background": "#f8f9ff", "surface-container-highest": "#d3e4fe", "on-secondary-fixed-variant": "#004e5c", "surface-container-low": "#eff4ff", "on-surface-variant": "#464555", "on-secondary-fixed": "#001f26", "on-tertiary-fixed": "#2a1700", "secondary-fixed-dim": "#4cd7f6", "on-error-container": "#93000a", "on-primary-fixed": "#0f0069", "on-primary-container": "#dad7ff", "outline-variant": "#c7c4d8", "surface-container": "#e5eeff", "on-tertiary-fixed-variant": "#653e00", "on-primary": "#ffffff", "tertiary-fixed": "#ffddb8", "surface-container-lowest": "#ffffff", "secondary": "#00687a", "error-container": "#ffdad6", "tertiary-container": "#885500", "primary-container": "#4f46e5", "secondary-fixed": "#acedff", "inverse-primary": "#c3c0ff", "on-tertiary": "#ffffff", "tertiary-fixed-dim": "#ffb95f", "outline": "#777587" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1rem", "space-sm": "0.5rem", "gutter": "1rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-md": "1rem", "space-xl": "2rem" }, fontFamily: { "display-lg": ["Inter"], "title-lg": ["Inter"], "body-lg": ["Inter"], "label-md": ["Inter"], "body-sm": ["Inter"], "label-lg": ["Inter"], "body-md": ["Inter"], "label-sm": ["Inter"], "display-md": ["Inter"], "title-md": ["Inter"], "headline-md": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"] }, fontSize: { "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "display-md": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "headline-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><button aria-label="Rời khỏi phòng đấu" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">close</span></button><div class="flex flex-col"><h1 class="font-title-md text-title-md text-on-surface leading-tight tracking-tight">Đấu Trường Trực Tiếp</h1><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-error animate-pulse"></span><span class="font-label-sm text-label-sm uppercase tracking-wider text-error">TRỰC TIẾP</span><span class="font-label-sm text-label-sm text-on-surface-variant">• PIN: 849-204</span></div></div></div><div class="flex items-center gap-space-sm"><div class="px-2.5 py-1 rounded-full bg-secondary-container/30 flex items-center gap-1"><span class="material-symbols-outlined text-secondary text-[16px]">wifi_tethering</span><span class="font-label-sm text-label-sm text-secondary font-bold">52ms</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface flex-1"><div class="flex flex-col w-full px-margin pb-6 gap-space-md">
+<!-- Top Match Metrics & Competitive Tracker -->
+<section class="flex flex-col gap-space-sm w-full">
+<!-- Round Meta & Streak Row -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high shadow-sm">
+<span class="font-label-md text-label-md text-primary font-bold">Câu 5</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ 10</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed shadow-sm animate-pulse">
+<span class="material-symbols-outlined text-[16px] text-tertiary" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-md text-label-md font-bold tracking-tight">Chuỗi x3</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[16px]">military_tech</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Hạng #2</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">• 3,450 đ</span>
+</div>
+</div>
+<!-- Central Timer + Gap Differential Split Bar -->
+<div class="flex items-center justify-between bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Khoảng cách an toàn</span>
+<div class="flex items-center gap-1 text-secondary font-bold font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">arrow_drop_up</span>
+<span>+320 đ vs Hạng 3</span>
+</div>
+</div>
+<!-- Glowing Amber Circular Timer -->
+<div class="relative flex items-center justify-center w-14 h-14">
+<svg class="w-full h-full -rotate-90 transform" viewbox="0 0 48 48">
+<circle class="stroke-surface-container-highest" cx="24" cy="24" fill="none" r="20" stroke-width="3.5"></circle>
+<circle class="stroke-tertiary-fixed-dim" cx="24" cy="24" fill="none" r="20" stroke-dasharray="125.6" stroke-dashoffset="35" stroke-linecap="round" stroke-width="3.5"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-sm text-headline-sm font-extrabold text-tertiary leading-none tracking-tighter">08</span>
+<span class="font-label-sm text-[9px] uppercase font-bold text-tertiary-container -mt-0.5">giây</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Độ chính xác</span>
+<span class="font-title-md text-title-md font-bold text-primary">100%</span>
+</div>
+</div>
+<!-- Match Progress Micro-track -->
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-container rounded-full" style="width: 50%;"></div>
+</div>
+</section>
+<!-- Speed-Bonus Countdown Decay Bar -->
+<section class="flex flex-col gap-1.5 p-3 rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<div class="flex items-center gap-1 text-primary font-bold">
+<span class="material-symbols-outlined text-[18px] text-tertiary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="tracking-tight">Điểm tốc độ: +820</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">-15 đ/s</span>
+</div>
+<div class="relative w-full h-2.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container via-primary to-secondary rounded-full transition-all duration-300" style="width: 78%;"></div>
+<div class="absolute inset-0 bg-white/20 animate-pulse pointer-events-none rounded-full"></div>
+</div>
+</section>
+<!-- High-Stakes Question Card -->
+<section class="flex flex-col p-4 rounded-xl bg-surface-container-lowest shadow-md gap-3">
+<!-- Category & Tag Bar -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold tracking-wide">
+        Lập trình Android &amp; Mạng
+      </span>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span class="font-label-sm text-label-sm">Độ khó: Cao</span>
+</div>
+</div>
+<!-- Question Text -->
+<h2 class="font-title-lg text-title-lg text-on-surface font-bold leading-snug">
+      Khi cấu hình kết nối giữa máy ảo Android và Local Server qua ADB reverse cổng 3000, địa chỉ loopback nào được sử dụng?
+    </h2>
+<!-- Code Snippet Box -->
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-inverse-surface text-inverse-on-surface font-mono text-[13px] shadow-inner">
+<div class="flex items-center gap-2 overflow-x-auto">
+<span class="text-secondary-fixed select-none">$</span>
+<code class="tracking-tight text-white font-medium">adb reverse tcp:3000 tcp:3000</code>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[18px]">terminal</span>
+</div>
+</section>
+<!-- Gamified Tactile Answer Cards Grid (A, B, C, D) -->
+<section class="flex flex-col gap-space-sm w-full" id="quiz-options-group">
+<!-- Option A (Selected Active State) -->
+<button class="w-full text-left p-3.5 rounded-xl bg-primary-fixed/40 shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform" style="box-shadow: 0 4px 0 0 #3525cd;" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-title-md text-title-md font-bold shrink-0 shadow-sm">
+          A
+        </div>
+<span class="font-title-md text-title-md text-primary font-bold tracking-tight truncate">
+          http://127.0.0.1:3000/
+        </span>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Đã chọn</span>
+</div>
+</button>
+<!-- Option B -->
+<button class="w-full text-left p-3.5 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform" style="box-shadow: 0 4px 0 0 #cbdbf5;" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-title-md text-title-md font-bold shrink-0">
+          B
+        </div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold truncate">
+          http://192.0.2.1:80/
+        </span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] shrink-0">radio_button_unchecked</span>
+</button>
+<!-- Option C -->
+<button class="w-full text-left p-3.5 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform" style="box-shadow: 0 4px 0 0 #cbdbf5;" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-title-md text-title-md font-bold shrink-0">
+          C
+        </div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold truncate">
+          ftp://localhost:21/
+        </span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] shrink-0">radio_button_unchecked</span>
+</button>
+<!-- Option D -->
+<button class="w-full text-left p-3.5 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform" style="box-shadow: 0 4px 0 0 #cbdbf5;" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-title-md text-title-md font-bold shrink-0">
+          D
+        </div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold truncate">
+          ws://255.255.255.0/
+        </span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] shrink-0">radio_button_unchecked</span>
+</button>
+</section>
+<!-- Live Opponents & Match Presence Bar -->
+<section class="flex flex-col p-3.5 rounded-xl bg-surface-container-lowest shadow-md gap-3 mt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="font-label-sm text-label-sm font-bold">3/4 người chơi đã chốt đáp án</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Phòng #482910</span>
+</div>
+<!-- Head-to-Head Opponent Grid -->
+<div class="grid grid-cols-4 gap-2">
+<!-- Player 1 -->
+<div class="flex flex-col items-center gap-1 p-2 rounded-lg bg-surface-container-low">
+<div class="relative w-10 h-10">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Portrait avatar of a Vietnamese male university student wearing glasses and dark blue hoodie looking determined in bright studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDC2496ZhOKpNpXRKU3b9FJdWwMy8E2K7GREkKaXkVv51UAs5HKjXQDMedQfl_tOsvK3Vqy_-oaUIn2ugPIdfd3MZ4YoYjHTAs9v7z5oqJbGTvtsKRI-lgqJwNA-DlMz3jxbZNxZr-YZ-D6bZlq2iEEXJlyrLY2khZI_d61r2MS7U-qzHrnZi330JLeCXDOVTxJhy9FQ7sOu221CLurr7NwTXxWPq9RcACfPsM4kJiI9B5n6US2NfE8SDXuCSfcWR8"/>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[13px] font-bold">check</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate max-w-[64px]">Minh Quân</span>
+<span class="font-label-sm text-[10px] text-secondary font-bold">3,610 đ</span>
+</div>
+<!-- Player 2 -->
+<div class="flex flex-col items-center gap-1 p-2 rounded-lg bg-surface-container-low">
+<div class="relative w-10 h-10">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Avatar portrait of a female software engineering student smiling with headset on, warm neon violet lighting and clean white modern background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhJB-GWqgdb2uUnfEvwl5d6Xhpgokp22EQc6faKEsg_hhKfSi7QgmyjF5pHFYNUZnTW6EHB31Frg65cLVOzsyRmsnHJZw0yrx80ja9oiSIRm88XZHA4xBli9u6aFGwkylQp8Reoen-QITXzWsc4LCvnzibvTVt9Vz_ZdKwTevhBXi4UzYjsnaPSKndj-QQwWtMQkO3dtQLAOQfPnrbgSwnsL1wphiY1wUrlTyIB5Ou38vxHVfOGTCubXRqxE7b9nw"/>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[13px] font-bold">check</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate max-w-[64px]">Hải Yến</span>
+<span class="font-label-sm text-[10px] text-secondary font-bold">3,130 đ</span>
+</div>
+<!-- Player 3 (You) -->
+<div class="flex flex-col items-center gap-1 p-2 rounded-lg bg-primary-fixed/50 shadow-sm relative">
+<div class="relative w-10 h-10 p-0.5 rounded-full bg-primary flex items-center justify-center">
+<img class="w-full h-full rounded-full object-cover shadow-sm" data-alt="Close up gamer avatar of young Vietnamese competitor with joyful triumphant expression, subtle indigo ambient esports lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXIAIaYvX5yIR-htzDQM2ZV8D2_rAs1y1KOOlMvxLNCjWtW4WKmmStcz3N2VbUDoAMR62IxmzhOyAg7srguUN_fSy4XFbRVLrgfe9BdDLp2v8s2LB-tZE-xhTufhu8emnsuSbIwlZlEQyJlGROgLPHMuIfwTI8cdOeDmaTHyEKK1OTt_WKuUHbwEwvKrBXKODKslDpTz0Iqkb4BTFYBAgm0obUV0jBeXqPMsg8NWoG6wMuqnE1gg6GaDy30GlDYFk"/>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[13px] font-bold">done_all</span>
+</div>
+</div>
+<div class="flex items-center gap-0.5">
+<span class="font-label-sm text-label-sm text-primary font-extrabold truncate max-w-[50px]">Bạn</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+</div>
+<span class="font-label-sm text-[10px] text-primary font-black">3,450 đ</span>
+</div>
+<!-- Player 4 (Still Thinking) -->
+<div class="flex flex-col items-center gap-1 p-2 rounded-lg bg-surface-container-low opacity-80">
+<div class="relative w-10 h-10">
+<img class="w-10 h-10 rounded-full object-cover grayscale-[30%] shadow-sm" data-alt="Young male student in tech contest looking thoughtful while resting chin on hand with neutral ambient lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvkKGNyWYtf3J4P4B_a8pOU2UrcgLFWJYlYXNjbhvwYdo5UBtPgHoCSgawXLvMMjjyjfiM_Ge9I8vWJv9jZ1Ax2sJ5sPsFd9y2EiaopnNvtsJU41lrb7JcNrlwg-kxeaB75LJGCHfiFdGcssLLOixbBfcql-Zt79bBN9oAHoiS2N8fSJfHGN81hEfjnvv3iG1Y_406kzaqFYDj8riXDLjRs3VgKuGLBVvfmr8ppOZLcuNcKYc6ewXV5tisY-M1FLM"/>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center animate-spin">
+<span class="material-symbols-outlined text-[13px]">sync</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium truncate max-w-[64px]">Tuấn Kiệt</span>
+<span class="font-label-sm text-[10px] text-tertiary font-bold">2,890 đ</span>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function() {
+    const options = document.querySelectorAll('#quiz-options-group button');
+    options.forEach(btn => {
+      btn.addEventListener('click', () => {
+        options.forEach(o => {
+          o.style.boxShadow = '0 4px 0 0 #cbdbf5';
+          o.className = 'w-full text-left p-3.5 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform';
+          const icon = o.querySelector('.material-symbols-outlined:last-child');
+          if (icon) {
+            icon.textContent = 'radio_button_unchecked';
+            icon.className = 'material-symbols-outlined text-outline-variant text-[20px] shrink-0';
+          }
+          const badge = o.querySelector('div > div:first-child');
+          if (badge) {
+            badge.className = 'w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-title-md text-title-md font-bold shrink-0';
+          }
+          const text = o.querySelector('div > span');
+          if (text) {
+            text.className = 'font-body-lg text-body-lg text-on-surface font-semibold truncate';
+          }
+          const checkPill = o.querySelector('.bg-primary.text-on-primary');
+          if (checkPill && checkPill.tagName === 'DIV') {
+            checkPill.remove();
+          }
+        });
+
+        btn.style.boxShadow = '0 4px 0 0 #3525cd';
+        btn.className = 'w-full text-left p-3.5 rounded-xl bg-primary-fixed/40 shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-transform';
+        const activeBadge = btn.querySelector('div > div:first-child');
+        if (activeBadge) {
+          activeBadge.className = 'w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-title-md text-title-md font-bold shrink-0 shadow-sm';
+        }
+        const activeText = btn.querySelector('div > span');
+        if (activeText) {
+          activeText.className = 'font-title-md text-title-md text-primary font-bold tracking-tight truncate';
+        }
+
+        const uncheckedIcon = btn.querySelector('.material-symbols-outlined:last-child');
+        if (uncheckedIcon && uncheckedIcon.textContent === 'radio_button_unchecked') {
+          uncheckedIcon.remove();
+          const pill = document.createElement('div');
+          pill.className = 'flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold shrink-0 shadow-sm';
+          pill.innerHTML = '<span class="material-symbols-outlined text-[16px]">check_circle</span><span>Đã chọn</span>';
+          btn.appendChild(pill);
+        }
+      });
+    });
+  })();
+</script></main></body></html>

@@ -1,0 +1,18 @@
+﻿{
+    "name":  "projects/15339467196618756091/screens/5d46626cdcdb495f876ec11b7f5ef9b8",
+    "title":  "Đăng nhập - QuizArena AI",
+    "screenshot":  {
+                       "name":  "projects/15339467196618756091/screens/5d46626cdcdb495f876ec11b7f5ef9b8/fileEntries/screenshot",
+                       "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/screenshot_00066164298ac5010332ce49082b70f8:download",
+                       "mimeType":  "image/png"
+                   },
+    "htmlCode":  {
+                     "name":  "projects/15339467196618756091/screens/5d46626cdcdb495f876ec11b7f5ef9b8/fileEntries/html",
+                     "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/5d46626cdcdb495f876ec11b7f5ef9b8:download",
+                     "mimeType":  "text/html"
+                 },
+    "width":  "780",
+    "height":  "1786",
+    "deviceType":  "MOBILE",
+    "screenType":  "DESIGN"
+}

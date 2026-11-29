@@ -37,7 +37,7 @@ Sau đó nhấp đúp chạy file **`scripts\Start-QuizArena-Dev.bat`** (tự đ
 
 ## 3. Phân công Nhóm 2 Thành Viên (Zero Merge Conflict)
 
-Xem quy trình làm việc nhánh Git chi tiết tại [`docs/GIT_WORKFLOW_2_MEMBERS.md`](docs/GIT_WORKFLOW_2_MEMBERS.md) và hướng dẫn gắn khóa Firebase/Google/Facebook tại [`docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md`](docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md).
+Xem quy trình làm việc nhánh Git chi tiết tại [`docs/GIT_WORKFLOW_2_MEMBERS.md`](docs/GIT_WORKFLOW_2_MEMBERS.md), trọn bộ **9 màn hình thiết kế UI/UX (Google Stitch)** tại [`docs/stitch_designs/README.md`](docs/stitch_designs/README.md) và hướng dẫn gắn khóa Firebase/Google/Facebook tại [`docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md`](docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md).
 
 | Phân hệ | Người phụ trách | Các file làm việc chính (Không đụng độ nhau) |
 | :--- | :--- | :--- |
