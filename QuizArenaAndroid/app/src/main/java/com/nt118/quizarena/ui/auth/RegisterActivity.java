@@ -16,7 +16,7 @@ import com.nt118.quizarena.utils.SessionManager;
 
 /**
  * ============================================================================
- * PHÂN HỆ THÀNH VIÊN 2 (Đồng đội): Màn hình Đăng ký Tài khoản
+ * PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Màn hình Đăng ký Tài khoản
  * ============================================================================
  */
 public class RegisterActivity extends AppCompatActivity {

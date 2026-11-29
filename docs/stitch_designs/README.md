@@ -13,7 +13,7 @@ Thư mục này lưu trữ trọn bộ **9 màn hình thiết kế chuẩn Mater
 
 ---
 
-## 2. Phân Hệ Thành Viên 2 (`feat/member2-auth-realtime-arena`)
+## 2. Phân Hệ Thành Viên 2 (Nguyễn Thái Hùng, `feat/member2-auth-realtime-arena`)
 
 | 03. Đăng nhập (`LoginActivity`) | 06. Phòng chờ PIN 6 số (`LobbyActivity`) | 07. Đấu trường Trực tiếp (`LiveMatchActivity`) | 08. Bảng Vinh danh (`MatchResultActivity`) | 09. Lịch sử & Thành tích (`HistoryActivity`) |
 | :---: | :---: | :---: | :---: | :---: |

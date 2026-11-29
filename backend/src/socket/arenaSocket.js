@@ -2,7 +2,7 @@ import { broadcastMonitorState, pushMonitorLog } from "../monitor/monitorBus.js"
 
 /**
  * ============================================================================
- * PHÂN HỆ THÀNH VIÊN 2 (Đồng đội): Điều phối Đấu trường Real-time (Socket.IO)
+ * PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Điều phối Đấu trường Real-time (Socket.IO)
  * Nhánh làm việc: feat/member2-auth-realtime-arena
  * ============================================================================
  *
@@ -19,6 +19,7 @@ import { broadcastMonitorState, pushMonitorLog } from "../monitor/monitorBus.js"
  * }
  */
 const activeRooms = new Map();
+const RESULT_DISPLAY_MS = 3000;
 
 export function getActiveRoomsSummary() {
   return Array.from(activeRooms.values()).map((room) => ({
@@ -40,6 +41,12 @@ export function createDemoRoomForMonitor() {
     hostSocketId: "monitor-virtual-host",
     status: "WAITING",
     currentQuestionIndex: -1,
+    questionStartedAt: null,
+    deadlineAt: null,
+    questionTimer: null,
+    transitionTimer: null,
+    isResolvingQuestion: false,
+    answers: new Map(),
     questions: [
       {
         questionText: "Cổng mặc định của HTTPS là cổng nào?",
@@ -52,7 +59,7 @@ export function createDemoRoomForMonitor() {
     players: new Map([
       [
         "monitor-virtual-host",
-        { userId: "host_demo", displayName: "Host Mẫu (Monitor)", score: 0, isHost: true, answeredCurrent: false }
+        { userId: "host_demo", displayName: "Host Mẫu (Monitor)", score: 0, correctCount: 0, isHost: true, answeredCurrent: false }
       ]
     ])
   });
@@ -85,6 +92,7 @@ export function registerArenaSocketHandlers(io) {
         userId: payload.userId || socket.id,
         displayName: payload.displayName || "Chủ phòng",
         score: 0,
+        correctCount: 0,
         isHost: true,
         answeredCurrent: false
       };
@@ -96,6 +104,12 @@ export function registerArenaSocketHandlers(io) {
         hostSocketId: socket.id,
         status: "WAITING",
         currentQuestionIndex: -1,
+        questionStartedAt: null,
+        deadlineAt: null,
+        questionTimer: null,
+        transitionTimer: null,
+        isResolvingQuestion: false,
+        answers: new Map(),
         questions: Array.isArray(payload.questions) ? payload.questions : [],
         players: new Map([[socket.id, hostPlayer]])
       };
@@ -134,6 +148,7 @@ export function registerArenaSocketHandlers(io) {
         userId: payload.userId || socket.id,
         displayName: payload.displayName || `Người chơi ${room.players.size + 1}`,
         score: 0,
+        correctCount: 0,
         isHost: false,
         answeredCurrent: false
       };
@@ -149,31 +164,105 @@ export function registerArenaSocketHandlers(io) {
       if (typeof ack === "function") ack({ success: true, room: state });
     });
 
-    /**
-     * TODO [Thành viên 2]: Hoàn thiện 2 sự kiện cốt lõi của trận đấu trực tuyến:
-     *
-     * 4. socket.on("start_match", ({ roomPin }) => { ... })
-     *    - Kiểm tra người gửi là hostSocketId.
-     *    - Chuyển room.status = "IN_PROGRESS", gửi câu hỏi đầu tiên qua io.to(roomPin).emit("new_question", ...).
-     *    - Khởi tạo setTimeout theo timeLimitSec của từng câu hỏi để tự động tổng kết câu khi hết giờ.
-     *
-     * 5. socket.on("submit_answer", ({ roomPin, questionIndex, selectedOption, elapsedMs }) => { ... })
-     *    - Kiểm tra đáp án với room.questions[questionIndex].correctOption.
-     *    - Tính điểm thưởng tốc độ: Math.floor(1000 * (1 - elapsedMs / (2 * timeLimitMs))).
-     *    - Khi tất cả người chơi trong phòng đã trả lời (hoặc hết giờ), phát sự kiện "question_result"
-     *      kèm bảng xếp hạng tạm thời; nếu hết câu cuối thì phát "match_finished".
-     */
-    socket.on("start_match", (payload = {}) => {
+    // 4. Chỉ chủ phòng được bắt đầu trận.
+    socket.on("start_match", (payload = {}, ack) => {
       const roomPin = String(payload.roomPin || "").trim();
-      pushMonitorLog("SOCKET", "start_match (stub)", { roomPin, by: socket.id });
-      io.to(roomPin).emit("match_started_stub", {
-        roomPin,
-        message: "Sự kiện start_match đã thông suốt! Thành viên 2 tiếp tục triển khai vòng lặp câu hỏi tại arenaSocket.js."
+      const room = activeRooms.get(roomPin);
+
+      if (!room) {
+        return sendArenaError(socket, ack, `Không tìm thấy phòng với mã PIN ${roomPin}`);
+      }
+      if (room.hostSocketId !== socket.id) {
+        return sendArenaError(socket, ack, "Chỉ chủ phòng mới có thể bắt đầu trận đấu.");
+      }
+      if (room.status !== "WAITING") {
+        return sendArenaError(socket, ack, "Phòng này không ở trạng thái chờ.");
+      }
+      if (room.questions.length === 0) {
+        return sendArenaError(socket, ack, "Phòng chưa có câu hỏi để thi đấu.");
+      }
+
+      const invalidQuestionIndex = room.questions.findIndex((question) => !isValidQuestion(question));
+      if (invalidQuestionIndex !== -1) {
+        return sendArenaError(socket, ack, `Câu hỏi số ${invalidQuestionIndex + 1} thiếu nội dung, lựa chọn hoặc đáp án hợp lệ.`);
+      }
+
+      room.status = "IN_PROGRESS";
+      room.currentQuestionIndex = 0;
+      room.players.forEach((player) => {
+        player.score = 0;
+        player.correctCount = 0;
+        player.answeredCurrent = false;
       });
+
+      pushMonitorLog("SOCKET", "start_match", { roomPin, by: socket.id });
+      broadcastMonitorState();
+      sendCurrentQuestion(io, room);
+      acknowledge(ack, { success: true, roomPin, status: room.status });
     });
 
-    socket.on("submit_answer", (payload = {}) => {
-      pushMonitorLog("SOCKET", "submit_answer (stub)", payload);
+    // 5. Mỗi người chơi chỉ được nộp một đáp án cho câu hiện tại.
+    socket.on("submit_answer", (payload = {}, ack) => {
+      const roomPin = String(payload.roomPin || "").trim();
+      const room = activeRooms.get(roomPin);
+      const player = room?.players.get(socket.id);
+      const questionIndex = Number(payload.questionIndex);
+      const selectedOption = Number(payload.selectedOption);
+
+      if (!room || room.status !== "IN_PROGRESS") {
+        return sendArenaError(socket, ack, "Không tìm thấy trận đấu đang diễn ra.");
+      }
+      if (!player) {
+        return sendArenaError(socket, ack, "Bạn không ở trong phòng đấu này.");
+      }
+      if (room.isResolvingQuestion || questionIndex !== room.currentQuestionIndex) {
+        return sendArenaError(socket, ack, "Câu hỏi này đã kết thúc hoặc không còn hiện hành.");
+      }
+      if (player.answeredCurrent) {
+        return sendArenaError(socket, ack, "Bạn đã gửi đáp án cho câu hỏi này rồi.");
+      }
+      const question = room.questions[room.currentQuestionIndex];
+      if (payload.selectedOption === undefined || payload.selectedOption === null || payload.selectedOption === ""
+          || !Number.isInteger(selectedOption) || selectedOption < 0 || selectedOption >= question.options.length) {
+        return sendArenaError(socket, ack, "Lựa chọn đáp án không hợp lệ.");
+      }
+      if (Date.now() > room.deadlineAt) {
+        resolveCurrentQuestion(io, room);
+        return sendArenaError(socket, ack, "Đã hết thời gian trả lời câu hỏi.");
+      }
+
+      const receivedAt = Date.now();
+      const isCorrect = selectedOption === Number(question.correctOption);
+      const elapsedMs = Math.max(0, receivedAt - room.questionStartedAt);
+      const timeLimitMs = getTimeLimitMs(question);
+      const points = isCorrect
+        ? Math.max(0, Math.floor(1000 * (1 - elapsedMs / (2 * timeLimitMs))))
+        : 0;
+
+      player.answeredCurrent = true;
+      player.score += points;
+      if (isCorrect) player.correctCount += 1;
+      room.answers.set(socket.id, {
+        userId: player.userId,
+        displayName: player.displayName,
+        selectedOption,
+        isCorrect,
+        points
+      });
+
+      pushMonitorLog("SOCKET", "submit_answer", {
+        roomPin,
+        player: player.displayName,
+        questionIndex,
+        isCorrect,
+        points
+      });
+      broadcastMonitorState();
+      acknowledge(ack, { success: true, isCorrect, points });
+
+      if (Array.from(room.players.values()).every((roomPlayer) => roomPlayer.answeredCurrent)) {
+        resolveCurrentQuestion(io, room);
+      }
     });
 
     // Dọn phòng khi người chơi ngắt kết nối
@@ -182,18 +271,176 @@ export function registerArenaSocketHandlers(io) {
         if (room.players.has(socket.id)) {
           const leaving = room.players.get(socket.id);
           room.players.delete(socket.id);
+          room.answers.delete(socket.id);
           pushMonitorLog("SOCKET", "PLAYER_LEFT", { roomPin, player: leaving.displayName });
 
           if (room.players.size === 0) {
+            clearRoomTimers(room);
             activeRooms.delete(roomPin);
           } else {
+            if (room.status === "WAITING" && room.hostSocketId === socket.id) {
+              const [nextHostSocketId, nextHost] = room.players.entries().next().value;
+              room.hostSocketId = nextHostSocketId;
+              nextHost.isHost = true;
+            }
             io.to(roomPin).emit("room_updated", serializeRoom(room));
+            if (room.status === "IN_PROGRESS" && !room.isResolvingQuestion
+                && Array.from(room.players.values()).every((roomPlayer) => roomPlayer.answeredCurrent)) {
+              resolveCurrentQuestion(io, room);
+            }
           }
         }
       }
       broadcastMonitorState();
     });
   });
+}
+
+function sendCurrentQuestion(io, room) {
+  if (room.status !== "IN_PROGRESS") return;
+  if (room.currentQuestionIndex >= room.questions.length) {
+    finishMatch(io, room);
+    return;
+  }
+
+  clearTimeout(room.questionTimer);
+  clearTimeout(room.transitionTimer);
+  room.transitionTimer = null;
+  room.isResolvingQuestion = false;
+  room.answers = new Map();
+
+  const question = room.questions[room.currentQuestionIndex];
+  const now = Date.now();
+  const timeLimitMs = getTimeLimitMs(question);
+  room.questionStartedAt = now;
+  room.deadlineAt = now + timeLimitMs;
+  room.players.forEach((player) => {
+    player.answeredCurrent = false;
+  });
+
+  // Không gửi correctOption/explanation trước khi câu hỏi được tổng kết.
+  io.to(room.roomPin).emit("new_question", {
+    roomPin: room.roomPin,
+    questionIndex: room.currentQuestionIndex,
+    totalQuestions: room.questions.length,
+    questionText: question.questionText,
+    options: question.options,
+    timeLimitSec: timeLimitMs / 1000,
+    serverTime: now,
+    deadlineAt: room.deadlineAt
+  });
+
+  room.questionTimer = setTimeout(() => resolveCurrentQuestion(io, room), timeLimitMs);
+  pushMonitorLog("SOCKET", "new_question", {
+    roomPin: room.roomPin,
+    questionIndex: room.currentQuestionIndex
+  });
+  broadcastMonitorState();
+}
+
+function resolveCurrentQuestion(io, room) {
+  if (room.status !== "IN_PROGRESS" || room.isResolvingQuestion) return;
+  room.isResolvingQuestion = true;
+  clearTimeout(room.questionTimer);
+  room.questionTimer = null;
+
+  const questionIndex = room.currentQuestionIndex;
+  const question = room.questions[questionIndex];
+  const playerAnswers = Array.from(room.answers.values());
+  const nextQuestionIndex = questionIndex + 1;
+
+  io.to(room.roomPin).emit("question_result", {
+    roomPin: room.roomPin,
+    questionIndex,
+    correctOption: Number(question.correctOption),
+    explanation: question.explanation || "",
+    answers: playerAnswers,
+    leaderboard: buildLeaderboard(room),
+    hasNextQuestion: nextQuestionIndex < room.questions.length
+  });
+
+  pushMonitorLog("SOCKET", "question_result", {
+    roomPin: room.roomPin,
+    questionIndex,
+    leaderboard: buildLeaderboard(room)
+  });
+  broadcastMonitorState();
+
+  room.transitionTimer = setTimeout(() => {
+    if (room.status !== "IN_PROGRESS") return;
+    room.currentQuestionIndex = nextQuestionIndex;
+    sendCurrentQuestion(io, room);
+  }, RESULT_DISPLAY_MS);
+}
+
+function finishMatch(io, room) {
+  clearRoomTimers(room);
+  room.status = "FINISHED";
+  room.isResolvingQuestion = true;
+
+  const leaderboard = buildLeaderboard(room);
+  io.to(room.roomPin).emit("match_finished", {
+    roomPin: room.roomPin,
+    quizSetId: room.quizSetId,
+    quizTitle: room.quizTitle,
+    totalQuestions: room.questions.length,
+    leaderboard
+  });
+  pushMonitorLog("SOCKET", "match_finished", { roomPin: room.roomPin, leaderboard });
+  broadcastMonitorState();
+}
+
+function buildLeaderboard(room) {
+  return Array.from(room.players.values())
+    .map((player) => ({
+      userId: player.userId,
+      displayName: player.displayName,
+      score: player.score,
+      correctCount: player.correctCount || 0,
+      isHost: player.isHost
+    }))
+    .sort((a, b) => b.score - a.score || a.displayName.localeCompare(b.displayName))
+    .map((player, index) => ({ ...player, rank: index + 1 }));
+}
+
+function isValidQuestion(question) {
+  const hasCorrectOption = question?.correctOption !== undefined
+    && question?.correctOption !== null
+    && question?.correctOption !== "";
+  return Boolean(
+    question
+    && typeof question.questionText === "string"
+    && question.questionText.trim()
+    && Array.isArray(question.options)
+    && question.options.length >= 2
+    && hasCorrectOption
+    && Number.isInteger(Number(question.correctOption))
+    && Number(question.correctOption) >= 0
+    && Number(question.correctOption) < question.options.length
+  );
+}
+
+function getTimeLimitMs(question) {
+  const seconds = Number(question.timeLimitSec);
+  return (Number.isFinite(seconds) && seconds > 0 ? seconds : 15) * 1000;
+}
+
+function sendArenaError(socket, ack, message) {
+  const error = { success: false, message };
+  socket.emit("arena_error", error);
+  acknowledge(ack, error);
+  return error;
+}
+
+function acknowledge(ack, payload) {
+  if (typeof ack === "function") ack(payload);
+}
+
+function clearRoomTimers(room) {
+  clearTimeout(room.questionTimer);
+  clearTimeout(room.transitionTimer);
+  room.questionTimer = null;
+  room.transitionTimer = null;
 }
 
 function generateUniquePin() {

@@ -34,7 +34,7 @@ import retrofit2.Response;
 
 /**
  * Màn hình Điều phối Phát triển (DevHubActivity):
- * Giúp Thành viên 1 và Thành viên 2 mở thẳng tới màn hình mình đang code mà không cần chờ nhau!
+ * Giúp Thành viên 1 và Thành viên 2 (Nguyễn Thái Hùng) mở thẳng tới màn hình mình đang code mà không cần chờ nhau!
  */
 public class DevHubActivity extends AppCompatActivity {
 
@@ -60,7 +60,7 @@ public class DevHubActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnMockUser2).setOnClickListener(v -> {
-            sessionManager.saveUser(new UserProfile("sv2_teammate", "sv2@gm.uit.edu.vn", "Đồng đội (SV2)", "dev_mock", 0));
+            sessionManager.saveUser(new UserProfile("sv2_teammate", "sv2@gm.uit.edu.vn", "Nguyễn Thái Hùng (SV2)", "dev_mock", 0));
             refreshStatusBanner();
             Toast.makeText(this, "Đã chuyển sang tài khoản test SV2", Toast.LENGTH_SHORT).show();
         });
@@ -82,7 +82,7 @@ public class DevHubActivity extends AppCompatActivity {
         findViewById(R.id.btnOpenAiGen).setOnClickListener(v -> startActivity(new Intent(this, AiGenerateActivity.class)));
         findViewById(R.id.btnOpenSolo).setOnClickListener(v -> startActivity(new Intent(this, QuizDetailActivity.class)));
 
-        // Điều hướng nhanh Phân hệ Thành viên 2
+        // Điều hướng nhanh Phân hệ Thành viên 2 (Nguyễn Thái Hùng)
         findViewById(R.id.btnOpenLogin).setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class)));
         findViewById(R.id.btnOpenLobby).setOnClickListener(v -> startActivity(new Intent(this, LobbyActivity.class)));
         findViewById(R.id.btnOpenLiveMatch).setOnClickListener(v -> startActivity(new Intent(this, LiveMatchActivity.class)));

@@ -200,7 +200,7 @@ public class FirebaseRepository {
                 "sv1_huy",
                 "Lê Quang Huy",
                 "Ôn tập Lập trình Mạng & Di động NT118",
-                "Bộ đề mẫu có sẵn giúp Thành viên 1 & Thành viên 2 test độc lập ngay sau khi git clone.",
+                "Bộ đề mẫu có sẵn giúp Thành viên 1 & Thành viên 2 (Nguyễn Thái Hùng) test độc lập ngay sau khi git clone.",
                 "medium",
                 netQuestions
         ));

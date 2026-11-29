@@ -16,11 +16,11 @@ import com.nt118.quizarena.utils.SessionManager;
 
 /**
  * ============================================================================
- * PHÂN HỆ THÀNH VIÊN 2 (Đồng đội): Màn hình Đăng nhập (Email / Google / Facebook)
+ * PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Màn hình Đăng nhập (Email / Google / Facebook)
  * Nhánh làm việc: feat/member2-auth-realtime-arena
  * ============================================================================
  *
- * TODO [Thành viên 2]:
+ * TODO [Nguyễn Thái Hùng]:
  * 1. Tích hợp ActivityResultLauncher cho GoogleSignIn.getClient(...) -> lấy account.getIdToken()
  *    truyền vào SocialAuthHelper.signInWithGoogleIdToken(...).
  * 2. Tích hợp Facebook LoginManager.getInstance().logInWithReadPermissions(...) -> truyền token

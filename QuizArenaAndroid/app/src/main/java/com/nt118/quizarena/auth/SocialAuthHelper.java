@@ -12,11 +12,11 @@ import com.nt118.quizarena.model.UserProfile;
 
 /**
  * ============================================================================
- * PHÂN HỆ THÀNH VIÊN 2 (Đồng đội): Xác thực Email, Google & Facebook qua Firebase
+ * PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Xác thực Email, Google & Facebook qua Firebase
  * Nhánh làm việc: feat/member2-auth-realtime-arena
  * ============================================================================
  *
- * TODO [Thành viên 2]:
+ * TODO [Nguyễn Thái Hùng]:
  * 1. Trong LoginActivity, dùng GoogleSignInClient (với R.string.google_web_client_id) lấy idToken
  *    rồi gọi signInWithGoogleIdToken(...) bên dưới.
  * 2. Khởi tạo FacebookSdk + CallbackManager + LoginManager lấy AccessToken.getToken()

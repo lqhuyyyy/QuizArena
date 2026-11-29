@@ -47,7 +47,7 @@
         <activity android:name=".ui.quiz.SoloQuizActivity" android:exported="false" />
 
         <!-- ================================================================ -->
-        <!-- PHÂN HỆ THÀNH VIÊN 2 (Đồng đội): Social Auth & Đấu trường PIN    -->
+        <!-- PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Social Auth & Đấu trường PIN -->
         <!-- ================================================================ -->
         <activity android:name=".ui.auth.LoginActivity" android:exported="true" />
         <activity android:name=".ui.auth.RegisterActivity" android:exported="false" />
