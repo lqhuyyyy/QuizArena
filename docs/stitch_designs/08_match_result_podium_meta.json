@@ -1,0 +1,18 @@
+﻿{
+    "name":  "projects/15339467196618756091/screens/69a1afadbbb44011bb2e13abf570c7a4",
+    "title":  "Bảng Vinh Danh Chung Cuộc",
+    "screenshot":  {
+                       "name":  "projects/15339467196618756091/files/af608ae360f34d5d9a185db5159bf60d",
+                       "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/af608ae360f34d5d9a185db5159bf60d:download",
+                       "mimeType":  "png"
+                   },
+    "htmlCode":  {
+                     "name":  "projects/15339467196618756091/files/26c6de98e805430285eb63e11df90002",
+                     "downloadUrl":  "https://stitch.googleapis.com/v1/projects/15339467196618756091/files/26c6de98e805430285eb63e11df90002:download",
+                     "mimeType":  "text/html"
+                 },
+    "width":  "780",
+    "height":  "2646",
+    "deviceType":  "MOBILE",
+    "screenType":  "DESIGN"
+}
