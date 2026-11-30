@@ -23,7 +23,7 @@ Khi khai báo ứng dụng trên Firebase Console và Meta for Developers, hãy 
   qZqbGHy5IeDB3B+Fhlpgib7OPQ8=
   ```
 
-> **Dành cho máy của Thành viên 2:** Vì mỗi máy tính có 1 file `%USERPROFILE%\.android\debug.keystore` riêng, Thành viên 2 chỉ cần chạy lệnh dưới đây trong PowerShell rồi gửi mã `SHA1` cho chủ Project Firebase thêm vào mục **Add fingerprint** (Firebase cho phép thêm nhiều mã SHA-1 cho các thành viên trong cùng 1 nhóm!):
+> **Dành cho máy của Thành viên 2 (Nguyễn Thái Hùng):** Vì mỗi máy tính có 1 file `%USERPROFILE%\.android\debug.keystore` riêng, Nguyễn Thái Hùng chỉ cần chạy lệnh dưới đây trong PowerShell rồi gửi mã `SHA1` cho chủ Project Firebase thêm vào mục **Add fingerprint** (Firebase cho phép thêm nhiều mã SHA-1 cho các thành viên trong cùng 1 nhóm!):
 > ```powershell
 > & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android | Select-String "SHA1:|SHA256:"
 > ```

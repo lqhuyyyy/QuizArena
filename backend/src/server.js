@@ -55,7 +55,7 @@ export function createQuizArenaServer() {
     });
   });
 
-  // Tạo nhanh 1 phòng mẫu từ giao diện Monitor để Thành viên 2 test nhập PIN trên LDPlayer
+  // Tạo nhanh 1 phòng mẫu từ giao diện Monitor để Thành viên 2 (Nguyễn Thái Hùng) test nhập PIN trên LDPlayer
   app.post("/api/rooms/demo", (_req, res) => {
     const roomPin = createDemoRoomForMonitor();
     res.json({ success: true, roomPin });
@@ -64,7 +64,7 @@ export function createQuizArenaServer() {
   // Mount phân hệ AI của Thành viên 1
   app.use("/api/ai", aiRoutes);
 
-  // Đăng ký Socket.IO cho Đấu trường (Thành viên 2) & Namespace riêng cho Web Monitor
+  // Đăng ký Socket.IO cho Đấu trường (Thành viên 2 - Nguyễn Thái Hùng) & Namespace riêng cho Web Monitor
   registerArenaSocketHandlers(io);
   attachMonitorNamespace(io.of("/monitor"), {
     getRooms: getActiveRoomsSummary,

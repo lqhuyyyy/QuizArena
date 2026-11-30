@@ -68,7 +68,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="Giả lập SV2 (Đồng đội)" />
+                        android:text="Giả lập SV2 (Nguyễn Thái Hùng)" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -136,12 +136,12 @@
             android:layout_marginTop="6dp"
             android:text="3. Chi tiết Đề &amp; Tự luyện Solo / SQLite (QuizDetailActivity)" />
 
-        <!-- Phân hệ Thành viên 2 -->
+        <!-- Phân hệ Thành viên 2 (Nguyễn Thái Hùng) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="👥 Phân hệ Thành viên 2 (Đồng đội)"
+            android:text="👥 Phân hệ Thành viên 2 (Nguyễn Thái Hùng)"
             android:textSize="16sp"
             android:textStyle="bold" />
 

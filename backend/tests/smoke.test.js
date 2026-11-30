@@ -58,7 +58,7 @@ test("QuizArena Backend Smoke Test: Health, Monitor UI, AI Fallback & WebSocket 
     const joinAck = await new Promise((res) =>
       playerClient.emit(
         "join_room",
-        { roomPin: createAck.room.roomPin, userId: "sv2", displayName: "Đồng Đội" },
+        { roomPin: createAck.room.roomPin, userId: "sv2", displayName: "Nguyễn Thái Hùng" },
         res
       )
     );

@@ -18,7 +18,63 @@
 
 ---
 
-## 2. Hướng dẫn Chạy Nhanh Sau Khi `git clone`
+## 2. Cấu trúc thư mục (Directory Structure)
+
+```text
+QuizArena/
+├── QuizArenaAndroid/                         # Ứng dụng Android Native (Java + XML)
+│   ├── app/
+│   │   └── src/
+│   │       ├── main/
+│   │       │   ├── java/com/nt118/quizarena/
+│   │       │   │   ├── api/                  # Retrofit REST API
+│   │       │   │   ├── auth/                 # Xác thực Google/Facebook/Firebase
+│   │       │   │   ├── data/                 # FirebaseRepository
+│   │       │   │   ├── localdb/              # SQLite lưu đề Offline
+│   │       │   │   ├── model/                # Model dữ liệu và API
+│   │       │   │   ├── network/              # Socket.IO và sự kiện phòng đấu
+│   │       │   │   ├── ui/
+│   │       │   │   │   ├── arena/            # Lobby, thi đấu, kết quả, lịch sử
+│   │       │   │   │   ├── auth/             # Đăng nhập và đăng ký
+│   │       │   │   │   └── quiz/             # Trang chủ, tạo đề, làm quiz
+│   │       │   │   ├── utils/                # Session, tính điểm, kiểm tra dữ liệu
+│   │       │   │   └── QuizArenaApp.java
+│   │       │   ├── res/
+│   │       │   │   ├── drawable/             # Icon và hình ảnh
+│   │       │   │   ├── layout/               # Giao diện XML các màn hình
+│   │       │   │   └── values/               # Màu sắc, chuỗi, theme
+│   │       │   └── AndroidManifest.xml
+│   │       ├── test/                          # Unit test JUnit
+│   │       └── androidTest/                   # Kiểm thử trên emulator
+│   ├── gradle/                                # Gradle Wrapper và version catalog
+│   ├── build.gradle.kts
+│   └── settings.gradle.kts
+├── backend/
+│   ├── src/
+│   │   ├── monitor/                           # Live Server Monitor
+│   │   ├── routes/                            # REST routes, gồm API AI
+│   │   ├── services/                          # Gemini AI và xử lý sinh đề
+│   │   ├── socket/                            # Socket.IO phòng đấu realtime
+│   │   └── server.js                          # Khởi tạo Express và Socket.IO
+│   ├── public/                                # Giao diện Web Monitor
+│   ├── tests/                                 # Smoke test backend
+│   ├── uploads/                               # Thư mục nhận file tải lên
+│   ├── .env.example                           # Mẫu cấu hình biến môi trường
+│   ├── package.json
+│   └── package-lock.json
+├── docs/
+│   ├── stitch_designs/                        # Thiết kế 9 màn hình UI/UX
+│   ├── FIREBASE_GOOGLE_FACEBOOK_SETUP.md      # Hướng dẫn cấu hình đăng nhập
+│   ├── GIT_WORKFLOW_2_MEMBERS.md              # Quy trình làm việc nhóm
+│   └── QuizArena_Postman_Collection.json      # Bộ request kiểm tra REST API
+├── scripts/
+│   └── Start-QuizArena-Dev.bat                # Chạy backend và cấu hình ADB
+└── README.md                                  # Tài liệu dự án
+```
+
+---
+
+## 3. Hướng dẫn Chạy Nhanh Sau Khi `git clone`
 
 ### Bước 1: Cài đặt và chạy Backend + Kết nối LDPlayer
 ```powershell
@@ -31,11 +87,11 @@ Sau đó nhấp đúp chạy file **`scripts\Start-QuizArena-Dev.bat`** (tự đ
 ### Bước 2: Mở App Android
 1. Mở **Android Studio** -> **Open** -> chọn thư mục `QuizArenaAndroid`.
 2. Đợi Gradle sync xong -> bấm **Run (`Shift + F10`)** lên máy ảo **LDPlayer**.
-3. Màn hình khởi động mặc định trong giai đoạn phát triển là **`DevHubActivity`** (cho phép chuyển nhanh tài khoản test `sv1`/`sv2`, kiểm tra kết nối Server và mở thẳng vào từng màn hình của Thành viên 1 hoặc Thành viên 2 để test độc lập).
+3. Màn hình khởi động mặc định trong giai đoạn phát triển là **`DevHubActivity`** (cho phép chuyển nhanh tài khoản test `sv1`/`sv2`, kiểm tra kết nối Server và mở thẳng vào từng màn hình của Thành viên 1 hoặc Thành viên 2 (Nguyễn Thái Hùng) để test độc lập).
 
 ---
 
-## 3. Phân công Nhóm 2 Thành Viên (Zero Merge Conflict)
+## 4. Phân công Nhóm 2 Thành Viên (Zero Merge Conflict)
 
 Xem quy trình làm việc nhánh Git chi tiết tại [`docs/GIT_WORKFLOW_2_MEMBERS.md`](docs/GIT_WORKFLOW_2_MEMBERS.md), trọn bộ **9 màn hình thiết kế UI/UX (Google Stitch)** tại [`docs/stitch_designs/README.md`](docs/stitch_designs/README.md) và hướng dẫn gắn khóa Firebase/Google/Facebook tại [`docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md`](docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md).
 
@@ -43,11 +99,11 @@ Xem quy trình làm việc nhánh Git chi tiết tại [`docs/GIT_WORKFLOW_2_MEM
 | :--- | :--- | :--- |
 | **Tầng Core Dùng Chung** | Đã hoàn thiện sẵn trên `main` | `model/*`, `api/*`, `network/*`, `data/FirebaseRepository.java`, `utils/SessionManager.java`, `utils/ScoreCalculator.java`, `ui/DevHubActivity.java`, `backend/src/server.js`, `backend/public/index.html` |
 | **Phần 1 (`feat/member1-ai-quiz-offline`)** | **Thành viên 1 (Lê Quang Huy)** | • **Android:** `ui/quiz/MainActivity.java`, `ui/quiz/AiGenerateActivity.java`, `ui/quiz/QuizDetailActivity.java`, `ui/quiz/SoloQuizActivity.java`, `localdb/OfflineQuizDbHelper.java`, `utils/QuizExportUtils.java`<br>• **Backend:** `src/routes/aiRoutes.js`, `src/services/geminiService.js` |
-| **Phần 2 (`feat/member2-auth-realtime-arena`)** | **Thành viên 2 (Đồng đội)** | • **Android:** `ui/auth/LoginActivity.java`, `ui/auth/RegisterActivity.java`, `auth/SocialAuthHelper.java`, `ui/arena/LobbyActivity.java`, `ui/arena/LiveMatchActivity.java`, `ui/arena/MatchResultActivity.java`, `ui/arena/HistoryActivity.java`<br>• **Backend:** `src/socket/arenaSocket.js` |
+| **Phần 2 (`feat/member2-auth-realtime-arena`)** | **Thành viên 2 (Nguyễn Thái Hùng)** | • **Android:** `ui/auth/LoginActivity.java`, `ui/auth/RegisterActivity.java`, `auth/SocialAuthHelper.java`, `ui/arena/LobbyActivity.java`, `ui/arena/LiveMatchActivity.java`, `ui/arena/MatchResultActivity.java`, `ui/arena/HistoryActivity.java`<br>• **Backend:** `src/socket/arenaSocket.js` |
 
 ---
 
-## 4. Chạy Kiểm thử Tự động (Testing)
+## 5. Chạy Kiểm thử Tự động (Testing)
 
 * **Kiểm thử Backend API & WebSocket:**
   ```powershell

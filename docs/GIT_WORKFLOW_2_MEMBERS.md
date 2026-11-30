@@ -42,13 +42,13 @@ git checkout -b feat/member1-ai-quiz-offline
 
 ---
 
-### Thành viên 2 (Đồng đội — Login Google/Facebook, Phòng Đấu PIN 6 Số & Lịch sử)
+### Thành viên 2 (Nguyễn Thái Hùng — Login Google/Facebook, Phòng Đấu PIN 6 Số & Lịch sử)
 ```powershell
 git clone <URL_REPO_GITHUB_CUA_NHOM>
 cd <TEN_REPO>
 git checkout -b feat/member2-auth-realtime-arena
 ```
-**Các file thuộc quyền sở hữu của Thành viên 2:**
+**Các file thuộc quyền sở hữu của Thành viên 2 (Nguyễn Thái Hùng):**
 * `backend/src/socket/arenaSocket.js`
 * `QuizArenaAndroid/app/src/main/java/com/nt118/quizarena/auth/SocialAuthHelper.java`
 * `QuizArenaAndroid/app/src/main/java/com/nt118/quizarena/ui/auth/LoginActivity.java`
