@@ -60,7 +60,11 @@ Khi khai báo ứng dụng trên Firebase Console và Meta for Developers, hãy 
 1. Trên Firebase Console -> **Build** -> **Authentication** -> **Get started** -> tab **Sign-in method**:
    * Bật **Email/Password** -> Save.
    * Bật **Google** -> chọn email hỗ trợ dự án -> Save.
-2. Sau khi bật Google, copy mã **Web client ID** (dạng `xxxx.apps.googleusercontent.com` nằm trong mục *Web SDK configuration* của Google provider) và dán vào file `QuizArenaAndroid/app/src/main/res/values/strings.xml` tại khóa `default_web_client_id_override` (hoặc để plugin tự sinh từ `google-services.json` tải lại mới nhất).
+2. Thêm SHA-1 debug của từng máy Android Studio/LDPlayer dùng để thử nghiệm vào phần fingerprints của app Android trong Firebase. SHA-1 của máy khác không thay cho SHA-1 máy bạn.
+3. Tải lại `google-services.json` sau khi bật Google và đặt vào `QuizArenaAndroid/app/google-services.json`.
+4. Lấy **Web client ID** (dạng `xxxx.apps.googleusercontent.com`, loại Web application, không phải Android client ID) và điền vào khóa `google_web_client_id` trong `QuizArenaAndroid/app/src/main/res/values/strings.xml`.
+
+App dùng Android Credential Manager để lấy Google ID token, sau đó đổi token lấy Firebase credential. Nếu provider chưa được bật hoặc chưa có `google-services.json`, nút đăng nhập sẽ báo thiếu cấu hình thay vì tạo tài khoản mẫu.
 
 ---
 
@@ -72,8 +76,9 @@ Khi khai báo ứng dụng trên Firebase Console và Meta for Developers, hãy 
 3. Trong mục **Quickstart -> Android** trên Facebook Developer:
    * Package Name: `com.nt118.quizarena`
    * Default Activity Class Name: `com.nt118.quizarena.ui.auth.LoginActivity`
-   * Key Hashes: Dán `qZqbGHy5IeDB3B+Fhlpgib7OPQ8=`
-4. Mở `QuizArenaAndroid/app/src/main/res/values/strings.xml`, điền `facebook_app_id` và `facebook_client_token` (lấy trong *App Settings -> Advanced*).
+   * Key Hashes: thêm key hash tương ứng với debug keystore của mỗi máy; giá trị mẫu phía trên chỉ đúng với máy Lê Quang Huy.
+4. Mở `QuizArenaAndroid/app/src/main/res/values/strings.xml`, điền `facebook_app_id`, `facebook_client_token` và `fb_login_protocol_scheme` (`fb` + App ID).
+5. Khi hoàn tất, đăng nhập Facebook sẽ lấy quyền `email` và `public_profile`, gửi access token sang Firebase Authentication rồi lưu hồ sơ người dùng.
 
 ---
 

@@ -1,6 +1,7 @@
 package com.nt118.quizarena.auth;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FacebookAuthProvider;
@@ -16,13 +17,10 @@ import com.nt118.quizarena.model.UserProfile;
  * Nhánh làm việc: feat/member2-auth-realtime-arena
  * ============================================================================
  *
- * TODO [Nguyễn Thái Hùng]:
- * 1. Trong LoginActivity, dùng GoogleSignInClient (với R.string.google_web_client_id) lấy idToken
- *    rồi gọi signInWithGoogleIdToken(...) bên dưới.
- * 2. Khởi tạo FacebookSdk + CallbackManager + LoginManager lấy AccessToken.getToken()
- *    rồi gọi signInWithFacebookToken(...) bên dưới.
+ * Social providers first authenticate through Firebase, then persist the shared user profile.
  */
 public class SocialAuthHelper {
+    private static final String TAG = "SocialAuthHelper";
 
     public interface AuthResultCallback {
         void onSuccess(UserProfile profile);
@@ -37,7 +35,7 @@ public class SocialAuthHelper {
         }
         FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> handleFirebaseUser(context, result.getUser(), "email", callback))
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
     }
 
     public static void registerWithEmail(Context context, String email, String password, String displayName, AuthResultCallback callback) {
@@ -55,24 +53,41 @@ public class SocialAuthHelper {
                             "email",
                             0
                     );
-                    FirebaseRepository.getInstance().saveUserProfile(context, profile, null);
-                    callback.onSuccess(profile);
+                    saveProfile(context, profile, callback);
                 })
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
     }
 
     public static void signInWithGoogleIdToken(Context context, String idToken, AuthResultCallback callback) {
+        if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)) {
+            callback.onError("Firebase chưa được cấu hình cho ứng dụng này.");
+            return;
+        }
+        if (idToken == null || idToken.trim().isEmpty()) {
+            callback.onError("Google không trả về ID token hợp lệ.");
+            return;
+        }
+
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
         FirebaseAuth.getInstance().signInWithCredential(credential)
                 .addOnSuccessListener(result -> handleFirebaseUser(context, result.getUser(), "google", callback))
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
     }
 
     public static void signInWithFacebookToken(Context context, String accessToken, AuthResultCallback callback) {
+        if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)) {
+            callback.onError("Firebase chưa được cấu hình cho ứng dụng này.");
+            return;
+        }
+        if (accessToken == null || accessToken.trim().isEmpty()) {
+            callback.onError("Facebook không trả về access token hợp lệ.");
+            return;
+        }
+
         AuthCredential credential = FacebookAuthProvider.getCredential(accessToken);
         FirebaseAuth.getInstance().signInWithCredential(credential)
                 .addOnSuccessListener(result -> handleFirebaseUser(context, result.getUser(), "facebook", callback))
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
     }
 
     private static void handleFirebaseUser(Context context, FirebaseUser fbUser, String provider, AuthResultCallback callback) {
@@ -88,7 +103,37 @@ public class SocialAuthHelper {
         if (fbUser.getPhotoUrl() != null) {
             profile.setAvatarUrl(fbUser.getPhotoUrl().toString());
         }
-        FirebaseRepository.getInstance().saveUserProfile(context, profile, null);
+        saveProfile(context, profile, callback);
+    }
+
+    private static void saveProfile(Context context, UserProfile profile, AuthResultCallback callback) {
+        // Persist in the background. Firestore queues writes while offline, so its completion callback
+        // must not hold the user on the login screen after Firebase Authentication has succeeded.
+        try {
+            FirebaseRepository.getInstance().saveUserProfile(context, profile,
+                    new FirebaseRepository.DataCallback<UserProfile>() {
+                        @Override
+                        public void onSuccess(UserProfile savedProfile) {
+                            Log.d(TAG, "User profile saved to Firestore.");
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            Log.w(TAG, "Could not save user profile to Firestore: " + message);
+                        }
+                    });
+        } catch (Exception error) {
+            Log.w(TAG, "Could not start saving user profile to Firestore.", error);
+        }
+
+        // Auth succeeded. Let LoginActivity save the local session and continue immediately.
         callback.onSuccess(profile);
+    }
+
+    private static String messageOrFallback(Exception error) {
+        String message = error == null ? null : error.getMessage();
+        return message == null || message.trim().isEmpty()
+                ? "Có lỗi khi kết nối dịch vụ xác thực."
+                : message;
     }
 }
