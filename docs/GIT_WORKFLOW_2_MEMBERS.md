@@ -64,5 +64,5 @@ git checkout -b feat/member2-auth-realtime-arena
 ## 3. Ba Nguyên Tắc Vàng Tránh Xung Đột (Merge Conflict)
 
 1. **Không tự ý đổi tên thuộc tính trong `model/*` hoặc `SocketEvents.java`:** Nếu cần thêm trường mới vào Model dùng chung, nhắn cho người kia biết và tạo 1 Pull Request nhỏ vào `main` trước.
-2. **Test độc lập bằng `DevHubActivity`:** Tất cả các `Activity` đã được khai báo sẵn trong `AndroidManifest.xml` ngay từ bản khung. Bạn chỉ việc mở app vào `DevHubActivity` rồi bấm nút mở thẳng màn hình mình đang code.
-3. **Khi ghép bài cuối kỳ:** Chỉnh `LAUNCHER` trong `AndroidManifest.xml` từ `.ui.DevHubActivity` sang `.ui.auth.LoginActivity` là ứng dụng chạy luồng hoàn chỉnh từ Đăng nhập -> Trang chủ -> Tạo đề / Thi đấu!
+2. **Test độc lập bằng `DevHubActivity`:** Các `Activity` vẫn được khai báo sẵn trong `AndroidManifest.xml`. Mở Hub bằng `adb shell am start -n com.nt118.quizarena/.ui.DevHubActivity`, rồi chọn màn hình cần kiểm tra.
+3. **Luồng chạy cuối kỳ:** `LoginActivity` là màn hình `LAUNCHER`; sau khi đăng nhập, app chuyển tới Trang chủ để tạo đề hoặc tham gia thi đấu.

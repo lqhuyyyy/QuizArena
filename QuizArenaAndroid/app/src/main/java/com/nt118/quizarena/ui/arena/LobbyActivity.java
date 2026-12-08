@@ -32,6 +32,7 @@ public class LobbyActivity extends AppCompatActivity {
     private TextView tvLobbyPin;
     private TextView tvLobbyPlayers;
     private MaterialButton btnStartMatch;
+    private Socket socket;
     private String currentPin = "";
     private String currentUserId = "guest_uid";
     private boolean isTransitioningToMatch;
@@ -58,7 +59,7 @@ public class LobbyActivity extends AppCompatActivity {
         String displayName = user != null ? user.getDisplayName() : "Khách LDPlayer";
 
         ArenaSocketManager manager = ArenaSocketManager.getInstance();
-        Socket socket = manager.connect(this);
+        socket = manager.connect(this);
         manager.onMainThread(SocketEvents.ROOM_CREATED, args -> updateRoomUi(args));
         manager.onMainThread(SocketEvents.ROOM_UPDATED, args -> updateRoomUi(args));
         manager.onMainThread(SocketEvents.NEW_QUESTION, args -> enterMatchWithQuestion(args));
@@ -153,5 +154,27 @@ public class LobbyActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         btnStartMatch.setEnabled(true);
         btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (socket != null) {
+            if (isFinishing() && !isTransitioningToMatch) {
+                try {
+                    JSONObject request = new JSONObject();
+                    request.put("roomPin", currentPin);
+                    socket.emit(SocketEvents.LEAVE_ROOM, request);
+                } catch (JSONException ignored) {
+                }
+            }
+
+            socket.off(SocketEvents.ROOM_CREATED);
+            socket.off(SocketEvents.ROOM_UPDATED);
+            if (!isTransitioningToMatch) {
+                socket.off(SocketEvents.NEW_QUESTION);
+                socket.off(SocketEvents.ARENA_ERROR);
+            }
+        }
+        super.onDestroy();
     }
 }

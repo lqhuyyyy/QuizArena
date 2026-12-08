@@ -244,6 +244,7 @@ public class LiveMatchActivity extends AppCompatActivity {
         if (finishingMatch || args.length == 0 || args[0] == null) return;
         finishingMatch = true;
         cancelQuestionTimer();
+        emitLeaveRoom();
         Intent intent = new Intent(this, MatchResultActivity.class);
         intent.putExtra(MatchResultActivity.EXTRA_MATCH_RESULT, args[0].toString());
         startActivity(intent);
@@ -271,10 +272,21 @@ public class LiveMatchActivity extends AppCompatActivity {
         }
     }
 
+    private void emitLeaveRoom() {
+        if (socket == null) return;
+        try {
+            JSONObject request = new JSONObject();
+            request.put("roomPin", roomPin);
+            socket.emit(SocketEvents.LEAVE_ROOM, request);
+        } catch (JSONException ignored) {
+        }
+    }
+
     @Override
     protected void onDestroy() {
         cancelQuestionTimer();
         if (socket != null) {
+            if (isFinishing() && !finishingMatch) emitLeaveRoom();
             socket.off(SocketEvents.NEW_QUESTION);
             socket.off(SocketEvents.QUESTION_RESULT);
             socket.off(SocketEvents.MATCH_FINISHED);

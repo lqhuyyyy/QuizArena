@@ -265,31 +265,25 @@ export function registerArenaSocketHandlers(io) {
       }
     });
 
-    // Dọn phòng khi người chơi ngắt kết nối
-    socket.on("disconnect", () => {
-      for (const [roomPin, room] of activeRooms.entries()) {
-        if (room.players.has(socket.id)) {
-          const leaving = room.players.get(socket.id);
-          room.players.delete(socket.id);
-          room.answers.delete(socket.id);
-          pushMonitorLog("SOCKET", "PLAYER_LEFT", { roomPin, player: leaving.displayName });
+    // Người chơi có thể rời phòng mà vẫn giữ kết nối Socket.IO cho màn hình khác.
+    socket.on("leave_room", (payload = {}, ack) => {
+      const roomPin = String(payload.roomPin || "").trim();
+      const roomsToLeave = roomPin
+        ? [[roomPin, activeRooms.get(roomPin)]]
+        : Array.from(activeRooms.entries()).filter(([, room]) => room.players.has(socket.id));
+      let roomsLeft = 0;
 
-          if (room.players.size === 0) {
-            clearRoomTimers(room);
-            activeRooms.delete(roomPin);
-          } else {
-            if (room.status === "WAITING" && room.hostSocketId === socket.id) {
-              const [nextHostSocketId, nextHost] = room.players.entries().next().value;
-              room.hostSocketId = nextHostSocketId;
-              nextHost.isHost = true;
-            }
-            io.to(roomPin).emit("room_updated", serializeRoom(room));
-            if (room.status === "IN_PROGRESS" && !room.isResolvingQuestion
-                && Array.from(room.players.values()).every((roomPlayer) => roomPlayer.answeredCurrent)) {
-              resolveCurrentQuestion(io, room);
-            }
-          }
-        }
+      for (const [pin, room] of roomsToLeave) {
+        if (removePlayerFromRoom(io, socket, pin, room, false)) roomsLeft += 1;
+      }
+
+      acknowledge(ack, { success: true, roomsLeft });
+    });
+
+    // Dọn các phòng còn lại khi người chơi ngắt kết nối đột ngột.
+    socket.on("disconnect", () => {
+      for (const [roomPin, room] of Array.from(activeRooms.entries())) {
+        removePlayerFromRoom(io, socket, roomPin, room, true);
       }
       broadcastMonitorState();
     });
@@ -430,6 +424,38 @@ function sendArenaError(socket, ack, message) {
   socket.emit("arena_error", error);
   acknowledge(ack, error);
   return error;
+}
+
+function removePlayerFromRoom(io, socket, roomPin, room, disconnecting) {
+  if (!room || !room.players.has(socket.id)) return false;
+
+  const leaving = room.players.get(socket.id);
+  room.players.delete(socket.id);
+  room.answers.delete(socket.id);
+  if (!disconnecting) socket.leave(roomPin);
+
+  pushMonitorLog("SOCKET", "PLAYER_LEFT", { roomPin, player: leaving.displayName });
+
+  if (room.players.size === 0) {
+    clearRoomTimers(room);
+    activeRooms.delete(roomPin);
+  } else {
+    if (room.status === "WAITING" && room.hostSocketId === socket.id) {
+      for (const player of room.players.values()) player.isHost = false;
+      const [nextHostSocketId, nextHost] = room.players.entries().next().value;
+      room.hostSocketId = nextHostSocketId;
+      nextHost.isHost = true;
+    }
+
+    io.to(roomPin).emit("room_updated", serializeRoom(room));
+    if (room.status === "IN_PROGRESS" && !room.isResolvingQuestion
+        && Array.from(room.players.values()).every((roomPlayer) => roomPlayer.answeredCurrent)) {
+      resolveCurrentQuestion(io, room);
+    }
+  }
+
+  broadcastMonitorState();
+  return true;
 }
 
 function acknowledge(ack, payload) {
