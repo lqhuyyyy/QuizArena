@@ -1,5 +1,8 @@
 package com.nt118.quizarena.ui.arena;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -7,18 +10,19 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
 import com.nt118.quizarena.R;
+import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.model.QuizSet;
 import com.nt118.quizarena.model.RoomPlayer;
 import com.nt118.quizarena.model.RoomState;
-import com.nt118.quizarena.model.UserProfile;
 import com.nt118.quizarena.network.ArenaSocketManager;
 import com.nt118.quizarena.network.SocketEvents;
-import com.nt118.quizarena.utils.SessionManager;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -30,10 +34,16 @@ public class LobbyActivity extends AppCompatActivity {
 
     private final Gson gson = new Gson();
     private TextView tvLobbyPin;
-    private TextView tvLobbyPlayers;
+    private TextView tvLobbySocketStatus;
+    private TextView tvLobbyQuizTitle;
+    private TextView tvLobbyQuizMeta;
+    private TextView tvLobbyPlayerCount;
+    private TextView tvLobbyWaitHint;
     private MaterialButton btnStartMatch;
+    private LobbyPlayerAdapter playerAdapter;
+    private Socket socket;
     private String currentPin = "";
-    private String currentUserId = "guest_uid";
+    private String currentUserId = "";
     private boolean isTransitioningToMatch;
 
     @Override
@@ -42,9 +52,21 @@ public class LobbyActivity extends AppCompatActivity {
         setContentView(R.layout.activity_lobby);
 
         tvLobbyPin = findViewById(R.id.tvLobbyPin);
-        tvLobbyPlayers = findViewById(R.id.tvLobbyPlayers);
+        tvLobbySocketStatus = findViewById(R.id.tvLobbySocketStatus);
+        tvLobbyQuizTitle = findViewById(R.id.tvLobbyQuizTitle);
+        tvLobbyQuizMeta = findViewById(R.id.tvLobbyQuizMeta);
+        tvLobbyPlayerCount = findViewById(R.id.tvLobbyPlayerCount);
+        tvLobbyWaitHint = findViewById(R.id.tvLobbyWaitHint);
         btnStartMatch = findViewById(R.id.btnStartArenaMatch);
         btnStartMatch.setVisibility(View.GONE);
+
+        RecyclerView rvPlayers = findViewById(R.id.rvLobbyPlayers);
+        rvPlayers.setLayoutManager(new LinearLayoutManager(this));
+        playerAdapter = new LobbyPlayerAdapter();
+        rvPlayers.setAdapter(playerAdapter);
+
+        findViewById(R.id.btnLobbyLeave).setOnClickListener(v -> finish());
+        findViewById(R.id.btnCopyPin).setOnClickListener(v -> copyPinToClipboard());
 
         String mode = getIntent().getStringExtra("EXTRA_MODE");
         String joinPin = getIntent().getStringExtra("EXTRA_ROOM_PIN");
@@ -53,12 +75,14 @@ public class LobbyActivity extends AppCompatActivity {
             quizSet = FirebaseRepository.getInstance().getDefaultSeedQuiz();
         }
 
-        UserProfile user = new SessionManager(this).getCurrentUser();
-        currentUserId = user != null && user.getUid() != null ? user.getUid() : "guest_uid";
-        String displayName = user != null ? user.getDisplayName() : "Khách LDPlayer";
+        currentUserId = SocialAuthHelper.resolvePlayerUid(this);
+        String displayName = SocialAuthHelper.resolveDisplayName(this);
 
         ArenaSocketManager manager = ArenaSocketManager.getInstance();
-        Socket socket = manager.connect(this);
+        socket = manager.connect(this);
+        updateConnectionBadge(socket != null && socket.connected());
+        manager.onMainThread(Socket.EVENT_CONNECT, args -> updateConnectionBadge(true));
+        manager.onMainThread(Socket.EVENT_DISCONNECT, args -> updateConnectionBadge(false));
         manager.onMainThread(SocketEvents.ROOM_CREATED, args -> updateRoomUi(args));
         manager.onMainThread(SocketEvents.ROOM_UPDATED, args -> updateRoomUi(args));
         manager.onMainThread(SocketEvents.NEW_QUESTION, args -> enterMatchWithQuestion(args));
@@ -100,35 +124,57 @@ public class LobbyActivity extends AppCompatActivity {
         });
     }
 
+    private void updateConnectionBadge(boolean connected) {
+        if (tvLobbySocketStatus == null) return;
+        tvLobbySocketStatus.setText(connected ? "● WebSocket Đã Kết Nối" : "● Đang kết nối...");
+    }
+
+    private void copyPinToClipboard() {
+        if (currentPin.isEmpty()) {
+            Toast.makeText(this, "Chưa có mã PIN để sao chép.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("QuizArena PIN", currentPin));
+            Toast.makeText(this, "Đã sao chép mã PIN: " + currentPin, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void updateRoomUi(Object... args) {
         if (args.length == 0 || args[0] == null) return;
         RoomState state = gson.fromJson(args[0].toString(), RoomState.class);
         if (state == null) return;
 
+        updateConnectionBadge(socket != null && socket.connected());
         currentPin = state.getRoomPin() == null ? "" : state.getRoomPin();
         tvLobbyPin.setText(currentPin.isEmpty() ? "------" : currentPin);
 
-        StringBuilder summary = new StringBuilder("Đề thi: ")
-                .append(state.getQuizTitle() == null ? "QuizArena" : state.getQuizTitle())
-                .append("\nSố câu hỏi: ").append(state.getQuestionCount())
-                .append("\n\nNgười chơi trong phòng:\n");
+        String quizTitle = state.getQuizTitle() == null ? "QuizArena" : state.getQuizTitle();
+        tvLobbyQuizTitle.setText(quizTitle);
+        tvLobbyQuizMeta.setText(state.getQuestionCount() + " câu hỏi • Trạng thái: "
+                + ("WAITING".equals(state.getStatus()) ? "Đang chờ" : state.getStatus()));
+
+        int playerCount = state.getPlayers() == null ? 0 : state.getPlayers().size();
+        tvLobbyPlayerCount.setText(playerCount + " người");
+        playerAdapter.setPlayers(state.getPlayers(), currentUserId);
 
         boolean currentUserIsHost = false;
         if (state.getPlayers() != null) {
             for (RoomPlayer player : state.getPlayers()) {
-                summary.append("• ").append(player.getDisplayName());
-                if (player.isHost()) {
-                    summary.append(" (Chủ phòng)");
-                    if (currentUserId.equals(player.getUserId())) currentUserIsHost = true;
+                if (player.isHost() && currentUserId.equals(player.getUserId())) {
+                    currentUserIsHost = true;
+                    break;
                 }
-                summary.append("\n");
             }
         }
-        tvLobbyPlayers.setText(summary.toString());
 
         btnStartMatch.setVisibility(currentUserIsHost ? View.VISIBLE : View.GONE);
+        tvLobbyWaitHint.setVisibility(currentUserIsHost ? View.GONE : View.VISIBLE);
         btnStartMatch.setEnabled(currentUserIsHost && !currentPin.isEmpty() && "WAITING".equals(state.getStatus()));
-        if (btnStartMatch.isEnabled()) btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+        if (btnStartMatch.isEnabled()) {
+            btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+        }
     }
 
     private void enterMatchWithQuestion(Object... args) {
@@ -137,6 +183,7 @@ public class LobbyActivity extends AppCompatActivity {
 
         Intent intent = new Intent(this, LiveMatchActivity.class);
         intent.putExtra(LiveMatchActivity.EXTRA_ROOM_PIN, currentPin);
+        intent.putExtra(LiveMatchActivity.EXTRA_PLAYER_USER_ID, currentUserId);
         // Chuyển luôn câu đầu tiên qua Intent để không mất event khi LiveMatchActivity vừa mở.
         intent.putExtra(LiveMatchActivity.EXTRA_INITIAL_QUESTION, args[0].toString());
         startActivity(intent);
@@ -153,5 +200,29 @@ public class LobbyActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         btnStartMatch.setEnabled(true);
         btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (socket != null) {
+            if (isFinishing() && !isTransitioningToMatch) {
+                try {
+                    JSONObject request = new JSONObject();
+                    request.put("roomPin", currentPin);
+                    socket.emit(SocketEvents.LEAVE_ROOM, request);
+                } catch (JSONException ignored) {
+                }
+            }
+
+            socket.off(Socket.EVENT_CONNECT);
+            socket.off(Socket.EVENT_DISCONNECT);
+            socket.off(SocketEvents.ROOM_CREATED);
+            socket.off(SocketEvents.ROOM_UPDATED);
+            if (!isTransitioningToMatch) {
+                socket.off(SocketEvents.NEW_QUESTION);
+                socket.off(SocketEvents.ARENA_ERROR);
+            }
+        }
+        super.onDestroy();
     }
 }

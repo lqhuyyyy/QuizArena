@@ -2,9 +2,9 @@
 <resources>
     <string name="app_name">QuizArena AI</string>
 
-    <!-- Cấu hình OAuth (Điền theo docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md khi kết nối thật) -->
-    <string name="google_web_client_id">YOUR_GOOGLE_WEB_CLIENT_ID</string>
-    <string name="facebook_app_id">000000000000000</string>
-    <string name="facebook_client_token">placeholder_facebook_token</string>
-    <string name="fb_login_protocol_scheme">fb000000000000000</string>
+    <!-- Điền Google Web client ID và thông tin Facebook theo docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md -->
+    <string name="google_web_client_id">550345236860-orrdne3nlk9l9d2b2ia67fq2udf9h3l5.apps.googleusercontent.com</string>
+    <string name="facebook_app_id">1817118359391022</string>
+    <string name="facebook_client_token">fed9bec68cd7c5896117a6829b95f465</string>
+    <string name="fb_login_protocol_scheme">fb1817118359391022</string>
 </resources>

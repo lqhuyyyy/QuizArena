@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "550345236860",
+    "project_id": "quizarena-ai",
+    "storage_bucket": "quizarena-ai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:550345236860:android:9c36ee02cf3666dade04f9",
+        "android_client_info": {
+          "package_name": "com.nt118.quizarena"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "550345236860-7p6vj47qh590pujqp39j825b9f6pl02i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nt118.quizarena",
+            "certificate_hash": "c04a6676edc0e8888f35110c453b417c841607b1"
+          }
+        },
+        {
+          "client_id": "550345236860-orrdne3nlk9l9d2b2ia67fq2udf9h3l5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkyJg5BgWMY9PkULiaoya9E-y2vKrluv0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "550345236860-orrdne3nlk9l9d2b2ia67fq2udf9h3l5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

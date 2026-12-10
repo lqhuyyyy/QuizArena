@@ -1,26 +1,36 @@
 package com.nt118.quizarena.ui.arena;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.nt118.quizarena.R;
-import com.nt118.quizarena.model.UserProfile;
+import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.network.ArenaSocketManager;
 import com.nt118.quizarena.network.SocketEvents;
-import com.nt118.quizarena.utils.SessionManager;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 import io.socket.client.Socket;
 
@@ -28,22 +38,40 @@ import io.socket.client.Socket;
 public class LiveMatchActivity extends AppCompatActivity {
     public static final String EXTRA_ROOM_PIN = "EXTRA_ROOM_PIN";
     public static final String EXTRA_INITIAL_QUESTION = "EXTRA_INITIAL_QUESTION";
+    public static final String EXTRA_PLAYER_USER_ID = "EXTRA_PLAYER_USER_ID";
 
-    private final java.util.List<MaterialButton> answerButtons = new java.util.ArrayList<>();
+    private static final String STATE_QUESTION_JSON = "state_question_json";
+    private static final String STATE_LOCAL_DEADLINE = "state_local_deadline";
+    private static final String STATE_SELECTED_OPTION = "state_selected_option";
+    private static final String STATE_ANSWER_SUBMITTED = "state_answer_submitted";
+    private static final String STATE_LAST_RESULT_JSON = "state_last_result_json";
+    private static final String STATE_STREAK = "state_streak";
+
+    private final List<MaterialButton> answerButtons = new ArrayList<>();
+    private final List<String> currentOptionTexts = new ArrayList<>();
     private ArenaSocketManager socketManager;
     private Socket socket;
     private CountDownTimer questionTimer;
     private LinearProgressIndicator progressTimer;
     private LinearLayout answerContainer;
+    private MaterialCardView cardLeaderboard;
+    private LeaderboardAdapter leaderboardAdapter;
+    private TextView tvPinBadge;
     private TextView tvQuestionCounter;
+    private TextView tvStreak;
     private TextView tvQuestion;
     private TextView tvTimer;
     private TextView tvFeedback;
-    private TextView tvLeaderboard;
     private String roomPin = "";
+    private String playerUserId = "";
+    private String currentQuestionJson;
+    private String lastResultJson;
+    private long currentLocalDeadlineAt;
     private int currentQuestionIndex = -1;
+    private int totalQuestions = 0;
     private int currentTimeLimitMs = 15000;
     private int selectedOption = -1;
+    private int currentStreak = 0;
     private boolean answerSubmitted;
     private boolean finishingMatch;
 
@@ -54,13 +82,29 @@ public class LiveMatchActivity extends AppCompatActivity {
 
         progressTimer = findViewById(R.id.progressMatchTimer);
         answerContainer = findViewById(R.id.layoutMatchAnswers);
+        cardLeaderboard = findViewById(R.id.cardMatchLeaderboard);
+        tvPinBadge = findViewById(R.id.tvMatchPinBadge);
         tvQuestionCounter = findViewById(R.id.tvMatchQuestionCounter);
+        tvStreak = findViewById(R.id.tvMatchStreak);
         tvQuestion = findViewById(R.id.tvMatchQuestion);
         tvTimer = findViewById(R.id.tvMatchTimer);
         tvFeedback = findViewById(R.id.tvMatchFeedback);
-        tvLeaderboard = findViewById(R.id.tvMatchLeaderboard);
+
+        RecyclerView rvLeaderboard = findViewById(R.id.rvMatchLeaderboard);
+        rvLeaderboard.setLayoutManager(new LinearLayoutManager(this));
+        leaderboardAdapter = new LeaderboardAdapter();
+        rvLeaderboard.setAdapter(leaderboardAdapter);
+
+        findViewById(R.id.btnMatchExit).setOnClickListener(v -> confirmExitMatch());
+
         roomPin = getIntent().getStringExtra(EXTRA_ROOM_PIN);
         if (roomPin == null) roomPin = "";
+        updatePinBadge();
+
+        playerUserId = getIntent().getStringExtra(EXTRA_PLAYER_USER_ID);
+        if (playerUserId == null || playerUserId.trim().isEmpty()) {
+            playerUserId = SocialAuthHelper.resolvePlayerUid(this);
+        }
 
         socketManager = ArenaSocketManager.getInstance();
         socket = socketManager.connect(this);
@@ -69,10 +113,57 @@ public class LiveMatchActivity extends AppCompatActivity {
         socketManager.onMainThread(SocketEvents.MATCH_FINISHED, args -> handleMatchFinished(args));
         socketManager.onMainThread(SocketEvents.ARENA_ERROR, args -> handleArenaError(args));
 
-        String initialQuestion = getIntent().getStringExtra(EXTRA_INITIAL_QUESTION);
-        if (initialQuestion != null) {
-            handleNewQuestion(initialQuestion);
+        if (savedInstanceState != null) {
+            restoreSavedMatchState(savedInstanceState);
         } else {
+            String initialQuestion = getIntent().getStringExtra(EXTRA_INITIAL_QUESTION);
+            if (initialQuestion != null) {
+                handleNewQuestion(initialQuestion);
+            } else {
+                tvQuestion.setText("Đang chờ câu hỏi từ máy chủ…");
+                tvTimer.setText("--");
+            }
+        }
+    }
+
+    private void confirmExitMatch() {
+        new AlertDialog.Builder(this)
+                .setTitle("Thoát trận đấu?")
+                .setMessage("Bạn sẽ rời khỏi phòng đấu hiện tại.")
+                .setPositiveButton("Thoát", (d, w) -> finish())
+                .setNegativeButton("Ở lại", null)
+                .show();
+    }
+
+    private void updatePinBadge() {
+        tvPinBadge.setText(roomPin.isEmpty() ? "PIN: ------" : "PIN: " + roomPin);
+    }
+
+    private void restoreSavedMatchState(Bundle savedInstanceState) {
+        currentStreak = savedInstanceState.getInt(STATE_STREAK, 0);
+        tvStreak.setText("Chuỗi x" + currentStreak);
+
+        String savedQuestion = savedInstanceState.getString(STATE_QUESTION_JSON);
+        if (savedQuestion == null) {
+            tvQuestion.setText("Đang chờ câu hỏi từ máy chủ…");
+            tvTimer.setText("--");
+            return;
+        }
+        try {
+            currentQuestionJson = savedQuestion;
+            long savedDeadline = savedInstanceState.getLong(STATE_LOCAL_DEADLINE, 0L);
+            int savedSelected = savedInstanceState.getInt(STATE_SELECTED_OPTION, -1);
+            boolean savedSubmitted = savedInstanceState.getBoolean(STATE_ANSWER_SUBMITTED, false);
+            String savedResult = savedInstanceState.getString(STATE_LAST_RESULT_JSON);
+
+            displayQuestion(new JSONObject(savedQuestion), savedDeadline);
+            if (savedSubmitted && savedSelected >= 0 && savedSelected < answerButtons.size()) {
+                markOptionAsSelected(savedSelected);
+            }
+            if (savedResult != null) {
+                applyQuestionResultJson(savedResult, false);
+            }
+        } catch (JSONException e) {
             tvQuestion.setText("Đang chờ câu hỏi từ máy chủ…");
             tvTimer.setText("--");
         }
@@ -81,29 +172,34 @@ public class LiveMatchActivity extends AppCompatActivity {
     private void handleNewQuestion(Object... args) {
         if (args.length == 0 || args[0] == null || isFinishing()) return;
         try {
-            JSONObject question = new JSONObject(args[0].toString());
-            displayQuestion(question);
+            currentQuestionJson = args[0].toString();
+            lastResultJson = null;
+            JSONObject question = new JSONObject(currentQuestionJson);
+            displayQuestion(question, 0L);
         } catch (JSONException e) {
             Toast.makeText(this, "Dữ liệu câu hỏi từ server không hợp lệ.", Toast.LENGTH_LONG).show();
         }
     }
 
-    private void displayQuestion(JSONObject question) {
+    private void displayQuestion(JSONObject question, long restoredLocalDeadlineAt) {
         cancelQuestionTimer();
         roomPin = question.optString("roomPin", roomPin);
+        updatePinBadge();
         currentQuestionIndex = question.optInt("questionIndex", -1);
-        int totalQuestions = question.optInt("totalQuestions", 0);
-        currentTimeLimitMs = Math.max(1000, question.optInt("timeLimitSec", 15) * 1000);
+        totalQuestions = question.optInt("totalQuestions", 0);
+        currentTimeLimitMs = Math.max(1000, (int) Math.round(question.optDouble("timeLimitSec", 15.0) * 1000.0));
         selectedOption = -1;
         answerSubmitted = false;
 
         tvQuestionCounter.setText("Câu " + (currentQuestionIndex + 1) + " / " + totalQuestions);
+        tvStreak.setText("Chuỗi x" + currentStreak);
         tvQuestion.setText(question.optString("questionText", "(Thiếu nội dung câu hỏi)"));
         tvFeedback.setText("Chọn một đáp án trước khi hết giờ.");
         progressTimer.setMax(100);
         progressTimer.setProgress(100);
         answerContainer.removeAllViews();
         answerButtons.clear();
+        currentOptionTexts.clear();
 
         JSONArray options = question.optJSONArray("options");
         if (options == null || options.length() == 0) {
@@ -111,31 +207,56 @@ public class LiveMatchActivity extends AppCompatActivity {
             return;
         }
 
+        float density = getResources().getDisplayMetrics().density;
+        int verticalPad = (int) (12 * density);
+        int horizontalPad = (int) (14 * density);
+        int cornerRadiusPx = (int) (14 * density);
+
         for (int i = 0; i < options.length(); i++) {
             final int optionIndex = i;
-            MaterialButton button = new MaterialButton(this);
-            button.setText((char) ('A' + i) + ".  " + options.optString(i));
+            String label = (char) ('A' + i) + ".  " + options.optString(i);
+            currentOptionTexts.add(label);
+
+            MaterialButton button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            button.setText(label);
             button.setAllCaps(false);
+            button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            button.setCornerRadius(cornerRadiusPx);
+            button.setStrokeWidth((int) (1.5f * density));
+            button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.google_btn_stroke)));
+            button.setPadding(horizontalPad, verticalPad, horizontalPad, verticalPad);
+            button.setTextSize(15f);
+
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            params.bottomMargin = (int) (8 * getResources().getDisplayMetrics().density);
+            params.bottomMargin = (int) (10 * density);
             answerContainer.addView(button, params);
             answerButtons.add(button);
             button.setOnClickListener(v -> submitAnswer(optionIndex));
         }
 
-        startQuestionTimer(question.optLong("deadlineAt", 0L));
+        if (restoredLocalDeadlineAt > 0L) {
+            currentLocalDeadlineAt = restoredLocalDeadlineAt;
+        } else {
+            long deadlineAt = question.optLong("deadlineAt", 0L);
+            long serverTime = question.optLong("serverTime", 0L);
+            long remainingFromPacket = (serverTime > 0L && deadlineAt > 0L)
+                    ? Math.max(0L, Math.min(deadlineAt - serverTime, currentTimeLimitMs))
+                    : (deadlineAt > 0L
+                        ? Math.max(0L, Math.min(deadlineAt - System.currentTimeMillis(), currentTimeLimitMs))
+                        : currentTimeLimitMs);
+            currentLocalDeadlineAt = System.currentTimeMillis() + remainingFromPacket;
+        }
+        startQuestionTimer(currentLocalDeadlineAt);
     }
 
-    private void startQuestionTimer(long deadlineAt) {
-        long remainingMs = deadlineAt > 0L
-                ? deadlineAt - System.currentTimeMillis()
-                : currentTimeLimitMs;
-        remainingMs = Math.max(0L, Math.min(remainingMs, currentTimeLimitMs));
+    private void startQuestionTimer(long localDeadlineAt) {
+        long remainingMs = Math.max(0L, Math.min(localDeadlineAt - System.currentTimeMillis(), currentTimeLimitMs));
         if (remainingMs == 0L) {
             disableAnswerButtons();
+            progressTimer.setProgress(0);
             tvTimer.setText("Hết giờ");
             return;
         }
@@ -146,7 +267,7 @@ public class LiveMatchActivity extends AppCompatActivity {
             public void onTick(long millisUntilFinished) {
                 int progress = (int) Math.ceil(100.0 * millisUntilFinished / currentTimeLimitMs);
                 progressTimer.setProgress(Math.max(0, Math.min(100, progress)));
-                tvTimer.setText(String.format(java.util.Locale.getDefault(), "Còn %.1f giây", millisUntilFinished / 1000.0));
+                tvTimer.setText(String.format(Locale.getDefault(), "Còn %.1fs", millisUntilFinished / 1000.0));
             }
 
             @Override
@@ -157,7 +278,7 @@ public class LiveMatchActivity extends AppCompatActivity {
                 if (!answerSubmitted) tvFeedback.setText("Đã hết giờ, đang chờ kết quả câu hỏi…");
             }
         }.start();
-        // Tránh cảnh báo lint về biến thời lượng khi cấu hình màn hình thay đổi.
+
         if (initialRemainingMs < currentTimeLimitMs) {
             progressTimer.setProgress((int) (100.0 * initialRemainingMs / currentTimeLimitMs));
         }
@@ -177,49 +298,85 @@ public class LiveMatchActivity extends AppCompatActivity {
             payload.put("questionIndex", currentQuestionIndex);
             payload.put("selectedOption", optionIndex);
             socket.emit(SocketEvents.SUBMIT_ANSWER, payload);
-
-            selectedOption = optionIndex;
-            answerSubmitted = true;
-            for (int i = 0; i < answerButtons.size(); i++) {
-                answerButtons.get(i).setEnabled(false);
-                if (i == selectedOption) answerButtons.get(i).setText("Đã chọn: " + answerButtons.get(i).getText());
-            }
-            tvFeedback.setText("Đã gửi đáp án. Chờ những người chơi còn lại…");
+            markOptionAsSelected(optionIndex);
         } catch (JSONException e) {
             Toast.makeText(this, "Không gửi được đáp án.", Toast.LENGTH_SHORT).show();
         }
     }
 
+    private void markOptionAsSelected(int optionIndex) {
+        selectedOption = optionIndex;
+        answerSubmitted = true;
+        int primaryColor = ContextCompat.getColor(this, R.color.arena_primary);
+        for (int i = 0; i < answerButtons.size(); i++) {
+            MaterialButton button = answerButtons.get(i);
+            button.setEnabled(false);
+            if (i == selectedOption && i < currentOptionTexts.size()) {
+                button.setText("Đã chọn: " + currentOptionTexts.get(i));
+                button.setStrokeColor(ColorStateList.valueOf(primaryColor));
+                button.setBackgroundTintList(ColorStateList.valueOf(0x1A4F46E5));
+            }
+        }
+        tvFeedback.setText("Đã gửi đáp án. Chờ những người chơi còn lại…");
+    }
+
     private void handleQuestionResult(Object... args) {
         if (args.length == 0 || args[0] == null || isFinishing()) return;
+        lastResultJson = args[0].toString();
+        applyQuestionResultJson(lastResultJson, true);
+    }
+
+    private void applyQuestionResultJson(String resultJson, boolean updateStreak) {
         try {
-            JSONObject result = new JSONObject(args[0].toString());
+            JSONObject result = new JSONObject(resultJson);
             cancelQuestionTimer();
             disableAnswerButtons();
 
             int correctOption = result.optInt("correctOption", -1);
+            int successColor = ContextCompat.getColor(this, R.color.arena_success);
+            int dangerColor = ContextCompat.getColor(this, R.color.arena_danger);
+            int whiteColor = ContextCompat.getColor(this, R.color.white);
+
             for (int i = 0; i < answerButtons.size(); i++) {
-                if (i == correctOption) answerButtons.get(i).setText("✓ " + answerButtons.get(i).getText());
+                MaterialButton button = answerButtons.get(i);
+                String baseText = i < currentOptionTexts.size() ? currentOptionTexts.get(i) : button.getText().toString();
+                if (i == correctOption) {
+                    button.setText("✓  " + baseText);
+                    button.setBackgroundTintList(ColorStateList.valueOf(successColor));
+                    button.setStrokeColor(ColorStateList.valueOf(successColor));
+                    button.setTextColor(whiteColor);
+                } else if (i == selectedOption) {
+                    button.setText("✕  " + baseText);
+                    button.setBackgroundTintList(ColorStateList.valueOf(dangerColor));
+                    button.setStrokeColor(ColorStateList.valueOf(dangerColor));
+                    button.setTextColor(whiteColor);
+                }
             }
 
+            boolean answeredCorrectly = false;
             String personalResult = "Bạn chưa gửi đáp án.";
-            UserProfile user = new SessionManager(this).getCurrentUser();
-            String userUid = user == null ? "guest_uid" : user.getUid();
             JSONArray answers = result.optJSONArray("answers");
             if (answers != null) {
                 for (int i = 0; i < answers.length(); i++) {
                     JSONObject answer = answers.optJSONObject(i);
-                    if (answer != null && userUid.equals(answer.optString("userId"))) {
-                        personalResult = answer.optBoolean("isCorrect")
-                                ? "Bạn trả lời đúng, được +" + answer.optInt("points") + " điểm."
-                                : "Đáp án chưa đúng, được 0 điểm.";
+                    if (answer != null && playerUserId.equals(answer.optString("userId"))) {
+                        answeredCorrectly = answer.optBoolean("isCorrect");
+                        personalResult = answeredCorrectly
+                                ? "Chính xác! Bạn được +" + answer.optInt("points") + " điểm."
+                                : "Đáp án chưa đúng (0 điểm).";
                         break;
                     }
                 }
             }
+
+            if (updateStreak) {
+                currentStreak = answeredCorrectly ? currentStreak + 1 : 0;
+            }
+            tvStreak.setText("Chuỗi x" + currentStreak);
+
             String explanation = result.optString("explanation", "");
             tvFeedback.setText(personalResult + (explanation.isEmpty() ? "" : "\n" + explanation));
-            tvTimer.setText("Đã chốt câu hỏi");
+            tvTimer.setText("Đã chốt câu");
             renderLeaderboard(result.optJSONArray("leaderboard"));
         } catch (JSONException e) {
             Toast.makeText(this, "Không đọc được kết quả câu hỏi.", Toast.LENGTH_SHORT).show();
@@ -228,26 +385,35 @@ public class LiveMatchActivity extends AppCompatActivity {
 
     private void renderLeaderboard(JSONArray leaderboard) {
         if (leaderboard == null) return;
-        StringBuilder text = new StringBuilder("BẢNG XẾP HẠNG\n");
-        for (int i = 0; i < leaderboard.length(); i++) {
-            JSONObject player = leaderboard.optJSONObject(i);
-            if (player == null) continue;
-            text.append(player.optInt("rank", i + 1)).append(". ")
-                    .append(player.optString("displayName", "Người chơi"))
-                    .append(" — ").append(player.optInt("score")).append(" điểm\n");
-        }
-        tvLeaderboard.setText(text.toString().trim());
-        tvLeaderboard.setVisibility(View.VISIBLE);
+        leaderboardAdapter.setLeaderboard(leaderboard, playerUserId, totalQuestions);
+        cardLeaderboard.setVisibility(View.VISIBLE);
     }
 
     private void handleMatchFinished(Object... args) {
         if (finishingMatch || args.length == 0 || args[0] == null) return;
         finishingMatch = true;
         cancelQuestionTimer();
+        emitLeaveRoom();
         Intent intent = new Intent(this, MatchResultActivity.class);
         intent.putExtra(MatchResultActivity.EXTRA_MATCH_RESULT, args[0].toString());
+        intent.putExtra(MatchResultActivity.EXTRA_PLAYER_USER_ID, playerUserId);
         startActivity(intent);
         finish();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (currentQuestionJson != null) {
+            outState.putString(STATE_QUESTION_JSON, currentQuestionJson);
+        }
+        outState.putLong(STATE_LOCAL_DEADLINE, currentLocalDeadlineAt);
+        outState.putInt(STATE_SELECTED_OPTION, selectedOption);
+        outState.putBoolean(STATE_ANSWER_SUBMITTED, answerSubmitted);
+        outState.putInt(STATE_STREAK, currentStreak);
+        if (lastResultJson != null) {
+            outState.putString(STATE_LAST_RESULT_JSON, lastResultJson);
+        }
     }
 
     private void handleArenaError(Object... args) {
@@ -271,10 +437,21 @@ public class LiveMatchActivity extends AppCompatActivity {
         }
     }
 
+    private void emitLeaveRoom() {
+        if (socket == null) return;
+        try {
+            JSONObject request = new JSONObject();
+            request.put("roomPin", roomPin);
+            socket.emit(SocketEvents.LEAVE_ROOM, request);
+        } catch (JSONException ignored) {
+        }
+    }
+
     @Override
     protected void onDestroy() {
         cancelQuestionTimer();
         if (socket != null) {
+            if (isFinishing() && !finishingMatch) emitLeaveRoom();
             socket.off(SocketEvents.NEW_QUESTION);
             socket.off(SocketEvents.QUESTION_RESULT);
             socket.off(SocketEvents.MATCH_FINISHED);

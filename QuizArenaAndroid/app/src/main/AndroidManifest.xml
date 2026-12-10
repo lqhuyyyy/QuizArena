@@ -26,16 +26,11 @@
             android:value="false" />
 
         <!-- ================================================================ -->
-        <!-- MÀN HÌNH HUB PHÁT TRIỂN CHUNG (Đổi LAUNCHER sang LoginActivity   -->
-        <!-- khi 2 thành viên ghép nhánh hoàn thiện cuối kỳ)                  -->
+        <!-- Hub phát triển vẫn có thể mở trực tiếp khi cần test độc lập.     -->
         <!-- ================================================================ -->
         <activity
             android:name=".ui.DevHubActivity"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
         </activity>
 
         <!-- ================================================================ -->
@@ -49,7 +44,28 @@
         <!-- ================================================================ -->
         <!-- PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Social Auth & Đấu trường PIN -->
         <!-- ================================================================ -->
-        <activity android:name=".ui.auth.LoginActivity" android:exported="true" />
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.facebook.FacebookActivity"
+            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+            android:label="@string/app_name" />
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/fb_login_protocol_scheme" />
+            </intent-filter>
+        </activity>
         <activity android:name=".ui.auth.RegisterActivity" android:exported="false" />
         <activity android:name=".ui.arena.LobbyActivity" android:exported="false" />
         <activity android:name=".ui.arena.LiveMatchActivity" android:exported="false" />

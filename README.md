@@ -87,7 +87,7 @@ Sau đó nhấp đúp chạy file **`scripts\Start-QuizArena-Dev.bat`** (tự đ
 ### Bước 2: Mở App Android
 1. Mở **Android Studio** -> **Open** -> chọn thư mục `QuizArenaAndroid`.
 2. Đợi Gradle sync xong -> bấm **Run (`Shift + F10`)** lên máy ảo **LDPlayer**.
-3. Màn hình khởi động mặc định trong giai đoạn phát triển là **`DevHubActivity`** (cho phép chuyển nhanh tài khoản test `sv1`/`sv2`, kiểm tra kết nối Server và mở thẳng vào từng màn hình của Thành viên 1 hoặc Thành viên 2 (Nguyễn Thái Hùng) để test độc lập).
+3. App khởi động tại **`LoginActivity`**. Để mở Hub phát triển và chuyển nhanh tài khoản test `sv1`/`sv2`, chạy lệnh `adb shell am start -n com.nt118.quizarena/.ui.DevHubActivity` trên thiết bị đã kết nối.
 
 ---
 

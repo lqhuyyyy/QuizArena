@@ -15,7 +15,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * UI Instrumented Test chạy trên LDPlayer (.\gradlew.bat connectedDebugAndroidTest)
+ * UI Instrumented Test chay tren LDPlayer (.\gradlew.bat connectedDebugAndroidTest)
  */
 @RunWith(AndroidJUnit4.class)
 public class LoginActivityUiTest {

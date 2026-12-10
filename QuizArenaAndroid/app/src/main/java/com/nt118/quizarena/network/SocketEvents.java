@@ -11,6 +11,7 @@ public final class SocketEvents {
     public static final String PING_ARENA = "ping_arena";
     public static final String CREATE_ROOM = "create_room";
     public static final String JOIN_ROOM = "join_room";
+    public static final String LEAVE_ROOM = "leave_room";
     public static final String START_MATCH = "start_match";
     public static final String SUBMIT_ANSWER = "submit_answer";
 
