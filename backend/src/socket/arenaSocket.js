@@ -125,7 +125,7 @@ export function registerArenaSocketHandlers(io) {
       if (typeof ack === "function") ack({ success: true, room: state });
     });
 
-    // 3. Người chơi nhập mã PIN 6 số tham gia phòng chờ
+    // 3. Người chơi nhập mã PIN 6 số tham gia phòng chờ (hoặc kết nối lại vào phòng đang chơi)
     socket.on("join_room", (payload = {}, ack) => {
       const roomPin = String(payload.roomPin || "").trim();
       const room = activeRooms.get(roomPin);
@@ -137,6 +137,62 @@ export function registerArenaSocketHandlers(io) {
         return;
       }
 
+      if (room.status === "FINISHED") {
+        const err = { success: false, message: "Phòng thi này đã kết thúc." };
+        socket.emit("arena_error", err);
+        if (typeof ack === "function") ack(err);
+        return;
+      }
+
+      const incomingUserId = payload.userId ? String(payload.userId).trim() : "";
+      const existingEntry = incomingUserId
+        ? Array.from(room.players.entries()).find(([, existing]) => existing.userId === incomingUserId)
+        : null;
+
+      if (existingEntry) {
+        const [oldSocketId, existingPlayer] = existingEntry;
+        existingPlayer.disconnected = false;
+        if (payload.displayName) {
+          existingPlayer.displayName = payload.displayName;
+        }
+        if (oldSocketId !== socket.id) {
+          room.players.delete(oldSocketId);
+          room.players.set(socket.id, existingPlayer);
+          if (room.hostSocketId === oldSocketId) {
+            room.hostSocketId = socket.id;
+          }
+          if (room.answers.has(oldSocketId)) {
+            const existingAnswer = room.answers.get(oldSocketId);
+            room.answers.delete(oldSocketId);
+            room.answers.set(socket.id, existingAnswer);
+          }
+        }
+
+        socket.join(roomPin);
+        const state = serializeRoom(room);
+        pushMonitorLog("SOCKET", "join_room", { roomPin, player: existingPlayer.displayName, reconnected: true });
+        broadcastMonitorState();
+        io.to(roomPin).emit("room_updated", state);
+        if (typeof ack === "function") ack({ success: true, room: state, reconnected: true });
+
+        if (room.status === "IN_PROGRESS" && !room.isResolvingQuestion
+            && room.currentQuestionIndex >= 0 && room.currentQuestionIndex < room.questions.length) {
+          const currentQuestion = room.questions[room.currentQuestionIndex];
+          const timeLimitMs = getTimeLimitMs(currentQuestion);
+          socket.emit("new_question", {
+            roomPin: room.roomPin,
+            questionIndex: room.currentQuestionIndex,
+            totalQuestions: room.questions.length,
+            questionText: currentQuestion.questionText,
+            options: currentQuestion.options,
+            timeLimitSec: timeLimitMs / 1000,
+            serverTime: Date.now(),
+            deadlineAt: room.deadlineAt
+          });
+        }
+        return;
+      }
+
       if (room.status !== "WAITING") {
         const err = { success: false, message: "Phòng thi này đã bắt đầu hoặc đã kết thúc." };
         socket.emit("arena_error", err);
@@ -145,7 +201,7 @@ export function registerArenaSocketHandlers(io) {
       }
 
       const player = {
-        userId: payload.userId || socket.id,
+        userId: incomingUserId || socket.id,
         displayName: payload.displayName || `Người chơi ${room.players.size + 1}`,
         score: 0,
         correctCount: 0,
@@ -233,10 +289,11 @@ export function registerArenaSocketHandlers(io) {
 
       const receivedAt = Date.now();
       const isCorrect = selectedOption === Number(question.correctOption);
-      const elapsedMs = Math.max(0, receivedAt - room.questionStartedAt);
       const timeLimitMs = getTimeLimitMs(question);
+      const elapsedMs = Math.min(timeLimitMs, Math.max(0, receivedAt - room.questionStartedAt));
+      // Đồng bộ với ScoreCalculator.java: đúng trước khi hết giờ luôn đạt tối thiểu 500 điểm.
       const points = isCorrect
-        ? Math.max(0, Math.floor(1000 * (1 - elapsedMs / (2 * timeLimitMs))))
+        ? Math.max(500, Math.floor(1000 * (1 - elapsedMs / (2 * timeLimitMs))))
         : 0;
 
       player.answeredCurrent = true;
@@ -430,6 +487,21 @@ function removePlayerFromRoom(io, socket, roomPin, room, disconnecting) {
   if (!room || !room.players.has(socket.id)) return false;
 
   const leaving = room.players.get(socket.id);
+  if (disconnecting && room.status === "IN_PROGRESS") {
+    leaving.disconnected = true;
+    pushMonitorLog("SOCKET", "PLAYER_DISCONNECTED", { roomPin, player: leaving.displayName });
+
+    const anyConnected = Array.from(room.players.values()).some((roomPlayer) => !roomPlayer.disconnected);
+    if (!anyConnected) {
+      clearRoomTimers(room);
+      activeRooms.delete(roomPin);
+    } else {
+      io.to(roomPin).emit("room_updated", serializeRoom(room));
+    }
+    broadcastMonitorState();
+    return true;
+  }
+
   room.players.delete(socket.id);
   room.answers.delete(socket.id);
   if (!disconnecting) socket.leave(roomPin);

@@ -2,10 +2,14 @@ package com.nt118.quizarena.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.button.MaterialButton;
 
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.auth.SocialAuthHelper;
@@ -21,6 +25,10 @@ import com.nt118.quizarena.utils.SessionManager;
  */
 public class RegisterActivity extends AppCompatActivity {
 
+    private ProgressBar progressBar;
+    private MaterialButton btnRegisterSubmit;
+    private MaterialButton btnBackToLogin;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -29,8 +37,13 @@ public class RegisterActivity extends AppCompatActivity {
         EditText edtName = findViewById(R.id.edtRegName);
         EditText edtEmail = findViewById(R.id.edtRegEmail);
         EditText edtPassword = findViewById(R.id.edtRegPassword);
+        progressBar = findViewById(R.id.regProgressBar);
+        btnRegisterSubmit = findViewById(R.id.btnRegisterSubmit);
+        btnBackToLogin = findViewById(R.id.btnBackToLogin);
 
-        findViewById(R.id.btnRegisterSubmit).setOnClickListener(v -> {
+        btnBackToLogin.setOnClickListener(v -> finish());
+
+        btnRegisterSubmit.setOnClickListener(v -> {
             String name = edtName.getText().toString().trim();
             String email = edtEmail.getText().toString().trim();
             String password = edtPassword.getText().toString();
@@ -48,19 +61,33 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
+            setLoading(true);
             SocialAuthHelper.registerWithEmail(this, email, password, name, new SocialAuthHelper.AuthResultCallback() {
                 @Override
                 public void onSuccess(UserProfile profile) {
+                    if (isFinishing() || isDestroyed()) return;
                     new SessionManager(RegisterActivity.this).saveUser(profile);
-                    startActivity(new Intent(RegisterActivity.this, MainActivity.class));
+                    Intent intent = new Intent(RegisterActivity.this, MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
                     finish();
                 }
 
                 @Override
                 public void onError(String message) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setLoading(false);
                     Toast.makeText(RegisterActivity.this, "Lỗi đăng ký: " + message, Toast.LENGTH_LONG).show();
                 }
             });
         });
+    }
+
+    private void setLoading(boolean loading) {
+        if (progressBar != null) {
+            progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
+        }
+        if (btnRegisterSubmit != null) btnRegisterSubmit.setEnabled(!loading);
+        if (btnBackToLogin != null) btnBackToLogin.setEnabled(!loading);
     }
 }

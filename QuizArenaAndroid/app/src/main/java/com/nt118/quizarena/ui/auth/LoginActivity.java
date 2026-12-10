@@ -4,10 +4,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -25,6 +27,7 @@ import com.facebook.login.LoginManager;
 import com.facebook.login.LoginResult;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.firebase.auth.FirebaseAuth;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.data.FirebaseRepository;
@@ -40,6 +43,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText edtEmail;
     private EditText edtPassword;
+    private CheckBox cbRememberLogin;
     private ProgressBar progressBar;
     private View[] authControls;
     private SessionManager sessionManager;
@@ -58,21 +62,38 @@ public class LoginActivity extends AppCompatActivity {
 
         edtEmail = findViewById(R.id.edtLoginEmail);
         edtPassword = findViewById(R.id.edtLoginPassword);
+        cbRememberLogin = findViewById(R.id.cbRememberLogin);
         progressBar = findViewById(R.id.loginProgressBar);
         authControls = new View[]{
                 findViewById(R.id.btnLoginSubmit),
                 findViewById(R.id.btnGoogleSignIn),
                 findViewById(R.id.btnFacebookSignIn),
-                findViewById(R.id.btnGoRegister)
+                findViewById(R.id.btnGoRegister),
+                findViewById(R.id.tvForgotPassword)
         };
 
         findViewById(R.id.btnLoginSubmit).setOnClickListener(v -> attemptEmailLogin());
         findViewById(R.id.btnGoogleSignIn).setOnClickListener(v -> beginGoogleSignIn());
         findViewById(R.id.btnFacebookSignIn).setOnClickListener(v -> beginFacebookSignIn());
+        findViewById(R.id.tvForgotPassword).setOnClickListener(v -> showForgotPasswordDialog());
         findViewById(R.id.btnGoRegister).setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));
 
         registerFacebookCallback();
+
+        UserProfile existingUser = sessionManager.getCurrentUser();
+        boolean remember = getSharedPreferences("quizarena_login_prefs", MODE_PRIVATE)
+                .getBoolean("remember_login", true);
+        if (cbRememberLogin != null) {
+            cbRememberLogin.setChecked(remember);
+        }
+        if (remember
+                && existingUser != null
+                && existingUser.getEmail() != null
+                && !existingUser.getEmail().trim().isEmpty()
+                && !"dev_mock".equals(existingUser.getAuthProvider())) {
+            edtEmail.setText(existingUser.getEmail());
+        }
     }
 
     private void attemptEmailLogin() {
@@ -182,6 +203,10 @@ public class LoginActivity extends AppCompatActivity {
         LoginManager.getInstance().registerCallback(facebookCallbackManager, new FacebookCallback<LoginResult>() {
             @Override
             public void onSuccess(LoginResult result) {
+                if (result == null || result.getAccessToken() == null) {
+                    showAuthError("Facebook", "Facebook không trả về access token hợp lệ.");
+                    return;
+                }
                 SocialAuthHelper.signInWithFacebookToken(
                         LoginActivity.this,
                         result.getAccessToken().getToken(),
@@ -205,6 +230,11 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onSuccess(UserProfile profile) {
                 if (isFinishing() || isDestroyed()) return;
+                boolean remember = cbRememberLogin == null || cbRememberLogin.isChecked();
+                getSharedPreferences("quizarena_login_prefs", MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("remember_login", remember)
+                        .apply();
                 sessionManager.saveUser(profile);
                 startActivity(new Intent(LoginActivity.this, MainActivity.class));
                 finish();
@@ -215,6 +245,42 @@ public class LoginActivity extends AppCompatActivity {
                 showAuthError(provider, message);
             }
         };
+    }
+
+    private void showForgotPasswordDialog() {
+        EditText input = new EditText(this);
+        input.setHint("Nhập email cần khôi phục mật khẩu");
+        input.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        if (edtEmail.getText() != null) {
+            input.setText(edtEmail.getText().toString().trim());
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Khôi phục mật khẩu")
+                .setMessage("Hệ thống sẽ gửi liên kết đặt lại mật khẩu về email của bạn.")
+                .setView(input)
+                .setPositiveButton("Gửi email", (dialog, which) -> {
+                    String resetEmail = input.getText().toString().trim();
+                    if (!QuizValidator.isValidEmail(resetEmail)) {
+                        Toast.makeText(this, "Vui lòng nhập email hợp lệ.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (!FirebaseRepository.getInstance().isFirebaseConfigured(this)) {
+                        Toast.makeText(this,
+                                "Khôi phục mật khẩu cần cấu hình Firebase (google-services.json).",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    FirebaseAuth.getInstance().sendPasswordResetEmail(resetEmail)
+                            .addOnSuccessListener(unused -> Toast.makeText(
+                                    this,
+                                    "Đã gửi email đặt lại mật khẩu tới " + resetEmail,
+                                    Toast.LENGTH_LONG
+                            ).show())
+                            .addOnFailureListener(e -> showAuthError("Khôi phục", e.getLocalizedMessage()));
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 
     private boolean ensureFirebaseConfigured() {
