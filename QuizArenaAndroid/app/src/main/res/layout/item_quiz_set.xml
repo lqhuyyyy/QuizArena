@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/arena_surface"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/arena_border"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Hàng nhãn trên cùng: Nguồn + Độ khó + Quyền riêng tư -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvItemCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_indigo"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
+                android:text="Chuyên ngành"
+                android:textColor="@color/arena_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvItemDifficulty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_amber"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
+                android:text="Trung bình"
+                android:textColor="@color/arena_amber_text"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvItemVisibilityBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_red"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="🔒 Riêng tư"
+                android:textColor="@color/arena_danger_text"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Tiêu đề bộ đề -->
+        <TextView
+            android:id="@+id/tvItemQuizTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Mạng máy tính &amp; Giao thức TCP/IP"
+            android:textColor="@color/arena_text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Hàng thông tin phụ: Số câu + Trạng thái SQLite -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvItemQuestionMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_indigo"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="⏱ 10 câu • 15s/câu"
+                android:textColor="@color/arena_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvItemOfflineBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_green"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="✓ Đã lưu SQLite"
+                android:textColor="@color/arena_success_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Hàng chân thẻ: Tác giả + Nút Xóa (nếu là chủ đề / tab Offline) + Nút Thi ngay -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvItemCreator"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="✨ Lê Quang Huy"
+                android:textColor="@color/arena_text_secondary"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnItemDelete"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="🗑 Xóa"
+                android:textAllCaps="false"
+                android:textColor="@color/arena_danger_text"
+                android:textSize="12sp"
+                android:visibility="gone"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/arena_danger_soft" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnItemPlayNow"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Thi ngay"
+                android:textAllCaps="false"
+                android:textSize="13sp"
+                app:backgroundTint="@color/arena_primary"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

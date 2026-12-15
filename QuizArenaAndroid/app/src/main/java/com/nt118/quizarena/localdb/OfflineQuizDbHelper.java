@@ -1,6 +1,8 @@
 package com.nt118.quizarena.localdb;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -8,7 +10,10 @@ import com.google.gson.Gson;
 import com.nt118.quizarena.model.QuizSet;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * ============================================================================
@@ -31,7 +36,7 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
     private final Gson gson = new Gson();
 
     public OfflineQuizDbHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        super(context.getApplicationContext(), DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
@@ -52,18 +57,125 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * TODO [Thành viên 1]:
-     * 1. Dùng ContentValues + db.insertWithOnConflict(..., CONFLICT_REPLACE) lưu QuizSet (chuyển sang JSON bằng gson.toJson).
-     * 2. Viết hàm getAllOfflineQuizzes() dùng db.query() + Cursor đọc lại danh sách QuizSet khi máy mất mạng.
-     * 3. Viết hàm deleteOfflineQuiz(String quizId) xóa bộ đề khỏi máy.
+     * Lưu hoặc cập nhật một bộ đề vào SQLite cục bộ để làm bài khi không có Internet.
      */
     public boolean saveQuizOffline(QuizSet quizSet) {
-        // TODO [Thành viên 1]: Triển khai ghi vào bảng offline_quiz_sets
-        return quizSet != null && gson.toJson(quizSet) != null;
+        if (quizSet == null || quizSet.getTitle() == null || quizSet.getTitle().trim().isEmpty()) {
+            return false;
+        }
+        String quizId = quizSet.getId();
+        if (quizId == null || quizId.trim().isEmpty()) {
+            quizId = "offline_" + UUID.randomUUID().toString().substring(0, 8);
+            quizSet.setId(quizId);
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_ID, quizId);
+        values.put(COL_TITLE, quizSet.getTitle().trim());
+        values.put(COL_DIFFICULTY, quizSet.getDifficulty() != null ? quizSet.getDifficulty() : "medium");
+        values.put(COL_JSON_PAYLOAD, gson.toJson(quizSet));
+        values.put(COL_SAVED_AT, System.currentTimeMillis());
+
+        long rowId = db.insertWithOnConflict(TABLE_OFFLINE_QUIZ, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+        return rowId != -1L;
     }
 
+    /**
+     * Đọc toàn bộ các bộ đề đã lưu Offline (mới lưu nhất lên đầu).
+     */
     public List<QuizSet> getAllOfflineQuizzes() {
-        // TODO [Thành viên 1]: Đọc từ SQLite Cursor và giải mã bằng gson.fromJson(...)
-        return new ArrayList<>();
+        List<QuizSet> result = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_OFFLINE_QUIZ,
+                new String[]{COL_ID, COL_JSON_PAYLOAD},
+                null,
+                null,
+                null,
+                null,
+                COL_SAVED_AT + " DESC"
+        );
+        try {
+            int idIdx = cursor.getColumnIndexOrThrow(COL_ID);
+            int jsonIdx = cursor.getColumnIndexOrThrow(COL_JSON_PAYLOAD);
+            while (cursor.moveToNext()) {
+                String json = cursor.getString(jsonIdx);
+                QuizSet parsed = gson.fromJson(json, QuizSet.class);
+                if (parsed != null) {
+                    if (parsed.getId() == null || parsed.getId().isEmpty()) {
+                        parsed.setId(cursor.getString(idIdx));
+                    }
+                    result.add(parsed);
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        return result;
+    }
+
+    /**
+     * Kiểm tra một bộ đề đã được lưu trong SQLite chưa (dùng tham số ? chống SQL Injection).
+     */
+    public boolean isQuizSavedOffline(String quizId) {
+        if (quizId == null || quizId.trim().isEmpty()) {
+            return false;
+        }
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_OFFLINE_QUIZ,
+                new String[]{COL_ID},
+                COL_ID + " = ?",
+                new String[]{quizId.trim()},
+                null,
+                null,
+                null,
+                "1"
+        );
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
+    }
+
+    /**
+     * Lấy tập hợp các ID bộ đề đã lưu Offline để hiển thị badge "Đã lưu SQLite" trên Trang chủ.
+     */
+    public Set<String> getOfflineQuizIds() {
+        Set<String> ids = new HashSet<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_OFFLINE_QUIZ,
+                new String[]{COL_ID},
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+        try {
+            int idIdx = cursor.getColumnIndexOrThrow(COL_ID);
+            while (cursor.moveToNext()) {
+                String id = cursor.getString(idIdx);
+                if (id != null) ids.add(id);
+            }
+        } finally {
+            cursor.close();
+        }
+        return ids;
+    }
+
+    /**
+     * Xóa bộ đề khỏi bộ nhớ SQLite cục bộ.
+     */
+    public boolean deleteOfflineQuiz(String quizId) {
+        if (quizId == null || quizId.trim().isEmpty()) {
+            return false;
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        int deletedRows = db.delete(TABLE_OFFLINE_QUIZ, COL_ID + " = ?", new String[]{quizId.trim()});
+        return deletedRows > 0;
     }
 }

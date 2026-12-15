@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Academic Arena Dark Mode Tokens -->
+    <color name="arena_primary">#818CF8</color>
+    <color name="arena_primary_container">#4F46E5</color>
+    <color name="arena_primary_dark">#0F172A</color>
+    <color name="arena_primary_soft">#1E293B</color>
+    <color name="arena_secondary">#22D3EE</color>
+    <color name="arena_cyan">#06B6D4</color>
+    <color name="arena_cyan_soft">#164E63</color>
+    <color name="arena_accent">#FBBF24</color>
+    <color name="arena_amber_soft">#451A03</color>
+    <color name="arena_amber_text">#FDE68A</color>
+
+    <color name="arena_success">#22C55E</color>
+    <color name="arena_success_soft">#14532D</color>
+    <color name="arena_success_text">#86EFAC</color>
+    <color name="arena_danger">#EF4444</color>
+    <color name="arena_danger_soft">#450A0A</color>
+    <color name="arena_danger_text">#FCA5A5</color>
+
+    <color name="arena_bg">#0F172A</color>
+    <color name="arena_surface">#1E293B</color>
+    <color name="arena_surface_tonal">#273549</color>
+    <color name="arena_input_bg">#273549</color>
+    <color name="arena_border">#334155</color>
+    <color name="arena_text_primary">#F8FAFC</color>
+    <color name="arena_text_secondary">#CBD5E1</color>
+    <color name="arena_text_muted">#94A3B8</color>
+</resources>

@@ -120,6 +120,46 @@ public class FirebaseRepository {
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
+    public void deleteQuizSet(Context context, String quizId, DataCallback<Void> callback) {
+        if (quizId == null || quizId.trim().isEmpty()) {
+            if (callback != null) callback.onError("ID bộ đề không hợp lệ.");
+            return;
+        }
+        if (!isFirebaseConfigured(context)) {
+            fallbackQuizSets.removeIf(q -> quizId.equals(q.getId()));
+            if (callback != null) callback.onSuccess(null);
+            return;
+        }
+        FirebaseFirestore.getInstance()
+                .collection(COL_QUIZ_SETS)
+                .document(quizId)
+                .delete()
+                .addOnSuccessListener(unused -> {
+                    fallbackQuizSets.removeIf(q -> quizId.equals(q.getId()));
+                    if (callback != null) callback.onSuccess(null);
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onError(e.getMessage());
+                });
+    }
+
+    public void fetchUserTotalScore(Context context, String uid, DataCallback<Integer> callback) {
+        if (callback == null) return;
+        if (uid == null || uid.trim().isEmpty() || !isFirebaseConfigured(context)) {
+            callback.onSuccess(0);
+            return;
+        }
+        FirebaseFirestore.getInstance()
+                .collection(COL_USERS)
+                .document(uid)
+                .get()
+                .addOnSuccessListener(doc -> {
+                    Long score = doc.getLong("totalScore");
+                    callback.onSuccess(score != null ? score.intValue() : 0);
+                })
+                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
     public void saveAttempt(Context context, QuizAttempt attempt, DataCallback<QuizAttempt> callback) {
         if (attempt.getId() == null || attempt.getId().isEmpty()) {
             attempt.setId("att_" + UUID.randomUUID().toString().substring(0, 8));

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Core Brand Colors (giữ nguyên mã gốc tương thích 100% với PR #3 của Phần 2) -->
     <color name="arena_primary">#4F46E5</color>
     <color name="arena_primary_dark">#3730A3</color>
     <color name="arena_secondary">#06B6D4</color>
@@ -14,4 +15,20 @@
     <color name="facebook_blue">#1877F2</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
+
+    <!-- Stitch Academic Arena Extended Tokens (cho giao diện Phần 1 & Dark Mode) -->
+    <color name="arena_primary_container">#4F46E5</color>
+    <color name="arena_primary_soft">#E5EEFF</color>
+    <color name="arena_cyan">#06B6D4</color>
+    <color name="arena_cyan_soft">#CFFAFE</color>
+    <color name="arena_amber_soft">#FEF3C7</color>
+    <color name="arena_amber_text">#92400E</color>
+    <color name="arena_success_soft">#DCFCE7</color>
+    <color name="arena_success_text">#15803D</color>
+    <color name="arena_danger_soft">#FEE2E2</color>
+    <color name="arena_danger_text">#B91C1C</color>
+    <color name="arena_surface_tonal">#EFF4FF</color>
+    <color name="arena_input_bg">#EEF3FF</color>
+    <color name="arena_border">#DCE4F2</color>
+    <color name="arena_text_muted">#777587</color>
 </resources>
