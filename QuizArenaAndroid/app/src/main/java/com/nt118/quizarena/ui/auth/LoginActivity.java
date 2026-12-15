@@ -55,7 +55,7 @@ import com.facebook.FacebookException;
 import com.facebook.FacebookSdk;
 import com.facebook.login.LoginManager;
 import com.facebook.login.LoginResult;
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
@@ -109,6 +109,7 @@ public class LoginActivity extends AppCompatActivity {
     private boolean isRegisterMode = false;
     private boolean passwordVisible = false;
     private boolean splashDismissed = false;
+    private boolean facebookCallbackRegistered = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSplashRunnable;
 
@@ -129,7 +130,7 @@ public class LoginActivity extends AppCompatActivity {
         bindViews();
         enableEdgeToEdgeStatusBar();
         setupListeners();
-        registerFacebookCallback();
+        ensureFacebookSdkInitialized();
         restoreRememberedEmail();
         updateRegisterToggleText();
 
@@ -501,12 +502,12 @@ public class LoginActivity extends AppCompatActivity {
 
         setLoading(true);
         try {
-            GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
-                    .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(webClientId)
-                    .build();
+            // Dùng GetSignInWithGoogleOption (chuẩn Google cho nút bấm Sign in with Google)
+            // để luôn mở bảng chọn tài khoản thay vì lỗi [28433] NoCredential trên máy ảo.
+            GetSignInWithGoogleOption signInWithGoogleOption =
+                    new GetSignInWithGoogleOption.Builder(webClientId).build();
             GetCredentialRequest request = new GetCredentialRequest.Builder()
-                    .addCredentialOption(googleIdOption)
+                    .addCredentialOption(signInWithGoogleOption)
                     .build();
 
             googleSignInCancellationSignal = new CancellationSignal();
@@ -523,7 +524,16 @@ public class LoginActivity extends AppCompatActivity {
 
                         @Override
                         public void onError(GetCredentialException error) {
-                            showAuthError("Google", error.getLocalizedMessage());
+                            String rawMsg = error.getLocalizedMessage() != null ? error.getLocalizedMessage() : "";
+                            if (rawMsg.contains("28433") || rawMsg.contains("NoCredential") || rawMsg.contains("matching credential")) {
+                                showAuthError("Google",
+                                        "Không tìm thấy tài khoản Google khả dụng (lỗi 28433). Hãy kiểm tra: (1) Đã đăng nhập Gmail trên CH Play của LDPlayer, (2) Đã thêm SHA-1 máy build vào Firebase Console.");
+                            } else if (rawMsg.contains("16") || rawMsg.contains("DEVELOPER_ERROR") || rawMsg.contains("reauth")) {
+                                showAuthError("Google",
+                                        "Sai chứng chỉ SHA-1 hoặc cấu hình OAuth trên Firebase Console (" + rawMsg + ").");
+                            } else {
+                                showAuthError("Google", rawMsg);
+                            }
                         }
                     }
             );
@@ -549,26 +559,44 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    private void beginFacebookSignIn() {
-        if (!ensureFirebaseConfigured()) return;
-
+    private boolean ensureFacebookSdkInitialized() {
         String appId = getString(R.string.facebook_app_id).trim();
         String clientToken = getString(R.string.facebook_client_token).trim();
         if ("000000000000000".equals(appId) || !appId.matches("\\d+")) {
-            Toast.makeText(this, "Chưa cấu hình Facebook App ID trong strings.xml.", Toast.LENGTH_LONG).show();
-            return;
+            return false;
         }
         if (clientToken.isEmpty() || clientToken.startsWith("placeholder")) {
-            Toast.makeText(this, "Chưa cấu hình Facebook Client Token trong strings.xml.", Toast.LENGTH_LONG).show();
+            return false;
+        }
+        try {
+            FacebookSdk.setApplicationId(appId);
+            FacebookSdk.setClientToken(clientToken);
+            FacebookSdk.setAutoInitEnabled(true);
+            if (!FacebookSdk.isInitialized()) {
+                FacebookSdk.fullyInitialize();
+            }
+            if (!facebookCallbackRegistered) {
+                registerFacebookCallback();
+                facebookCallbackRegistered = true;
+            }
+            return true;
+        } catch (Exception error) {
+            return false;
+        }
+    }
+
+    private void beginFacebookSignIn() {
+        if (!ensureFirebaseConfigured()) return;
+
+        if (!ensureFacebookSdkInitialized()) {
+            Toast.makeText(this, "Chưa cấu hình đầy đủ Facebook App ID / Client Token trong strings.xml.", Toast.LENGTH_LONG).show();
             return;
         }
 
         try {
-            FacebookSdk.setAutoInitEnabled(true);
-            FacebookSdk.fullyInitialize();
             setLoading(true);
             LoginManager.getInstance().logInWithReadPermissions(
-                    this, Arrays.asList("email", "public_profile"));
+                    this, Arrays.asList("public_profile", "email"));
         } catch (Exception error) {
             showAuthError("Facebook", error.getLocalizedMessage());
         }

@@ -14,7 +14,7 @@
         android:theme="@style/Theme.QuizArena"
         android:usesCleartextTraffic="true">
 
-        <!-- Tắt tự động khởi chạy Facebook SDK khi chưa điền facebook_app_id thật để tránh crash trên máy mới clone -->
+        <!-- Đã cấu hình facebook_app_id & client_token thật trong strings.xml -> bật AutoInit để Facebook SDK sẵn sàng ngay -->
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="@string/facebook_app_id" />
@@ -23,7 +23,7 @@
             android:value="@string/facebook_client_token" />
         <meta-data
             android:name="com.facebook.sdk.AutoInitEnabled"
-            android:value="false" />
+            android:value="true" />
 
         <!-- ================================================================ -->
         <!-- Hub phát triển vẫn có thể mở trực tiếp khi cần test độc lập.     -->
