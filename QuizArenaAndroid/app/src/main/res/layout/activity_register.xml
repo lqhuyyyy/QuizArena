@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Tham gia đấu trường QuizArena AI cùng bạn học"
+            android:text="Tham gia đấu trường Quiz Arena cùng bạn học"
             android:textColor="@color/arena_text_secondary"
             android:textSize="13sp" />
 
