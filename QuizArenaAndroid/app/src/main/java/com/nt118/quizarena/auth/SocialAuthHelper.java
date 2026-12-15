@@ -18,6 +18,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.model.UserProfile;
+import com.nt118.quizarena.utils.QuizValidator;
 import com.nt118.quizarena.utils.SessionManager;
 
 import java.util.HashMap;
@@ -43,23 +44,61 @@ public class SocialAuthHelper {
     }
 
     public static void signInWithEmail(Context context, String email, String password, AuthResultCallback callback) {
+        signInWithEmailOrPhone(context, email, password, callback);
+    }
+
+    public static void signInWithEmailOrPhone(Context context, String identifier, String password, AuthResultCallback callback) {
+        boolean isPhone = !QuizValidator.isValidEmail(identifier) && QuizValidator.isValidPhone(identifier);
+        String authEmail = QuizValidator.toFirebaseAuthEmail(identifier);
+        String normalizedPhone = isPhone ? QuizValidator.normalizePhone(identifier) : null;
+        if (authEmail.isEmpty()) {
+            callback.onError("Email hoặc số điện thoại không hợp lệ.");
+            return;
+        }
         if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)) {
-            UserProfile mock = new UserProfile("mock_" + email.hashCode(), email, email.split("@")[0], "email_fallback", 0);
+            String display = isPhone ? normalizedPhone : authEmail.split("@")[0];
+            UserProfile mock = new UserProfile(
+                    "mock_" + authEmail.hashCode(),
+                    isPhone ? "" : authEmail,
+                    display,
+                    isPhone ? "phone_fallback" : "email_fallback",
+                    0
+            );
+            mock.setPhoneNumber(normalizedPhone);
             callback.onSuccess(mock);
             return;
         }
-        FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
-                .addOnSuccessListener(result -> handleFirebaseUser(context, result.getUser(), "email", callback))
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(authEmail, password)
+                .addOnSuccessListener(result -> handleFirebaseUser(
+                        context, result.getUser(), isPhone ? "phone" : "email", callback))
                 .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
     }
 
     public static void registerWithEmail(Context context, String email, String password, String displayName, AuthResultCallback callback) {
+        registerWithEmailOrPhone(context, email, password, displayName, callback);
+    }
+
+    public static void registerWithEmailOrPhone(Context context, String identifier, String password, String displayName, AuthResultCallback callback) {
+        boolean isPhone = !QuizValidator.isValidEmail(identifier) && QuizValidator.isValidPhone(identifier);
+        String authEmail = QuizValidator.toFirebaseAuthEmail(identifier);
+        String normalizedPhone = isPhone ? QuizValidator.normalizePhone(identifier) : null;
+        if (authEmail.isEmpty()) {
+            callback.onError("Email hoặc số điện thoại không hợp lệ.");
+            return;
+        }
         if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)) {
-            UserProfile mock = new UserProfile("mock_" + email.hashCode(), email, displayName, "email_fallback", 0);
+            UserProfile mock = new UserProfile(
+                    "mock_" + authEmail.hashCode(),
+                    isPhone ? "" : authEmail,
+                    displayName,
+                    isPhone ? "phone_fallback" : "email_fallback",
+                    0
+            );
+            mock.setPhoneNumber(normalizedPhone);
             callback.onSuccess(mock);
             return;
         }
-        FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
+        FirebaseAuth.getInstance().createUserWithEmailAndPassword(authEmail, password)
                 .addOnSuccessListener(result -> {
                     FirebaseUser fbUser = result.getUser();
                     if (fbUser == null) {
@@ -71,11 +110,12 @@ public class SocialAuthHelper {
                             .build());
                     UserProfile profile = new UserProfile(
                             fbUser.getUid(),
-                            email,
+                            isPhone ? "" : authEmail,
                             displayName,
-                            "email",
+                            isPhone ? "phone" : "email",
                             0
                     );
+                    profile.setPhoneNumber(normalizedPhone);
                     saveProfile(context, profile, true, callback);
                 })
                 .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
@@ -118,11 +158,27 @@ public class SocialAuthHelper {
             callback.onError("Không lấy được thông tin người dùng từ Firebase.");
             return;
         }
-        String name = fbUser.getDisplayName() != null && !fbUser.getDisplayName().isEmpty()
-                ? fbUser.getDisplayName()
-                : (fbUser.getEmail() != null ? fbUser.getEmail().split("@")[0] : "Người chơi");
+        String rawEmail = fbUser.getEmail();
+        boolean isSyntheticPhone = QuizValidator.isSyntheticPhoneEmail(rawEmail);
+        String phone = isSyntheticPhone ? QuizValidator.extractDisplayIdentifier(rawEmail) : fbUser.getPhoneNumber();
+        String realEmail = isSyntheticPhone ? "" : (rawEmail != null ? rawEmail : "");
+        String resolvedProvider = isSyntheticPhone ? "phone" : provider;
 
-        UserProfile profile = new UserProfile(fbUser.getUid(), fbUser.getEmail(), name, provider, 0);
+        String name;
+        if (fbUser.getDisplayName() != null && !fbUser.getDisplayName().isEmpty()) {
+            name = fbUser.getDisplayName();
+        } else if (phone != null && !phone.isEmpty()) {
+            name = phone;
+        } else if (!realEmail.isEmpty()) {
+            name = realEmail.split("@")[0];
+        } else {
+            name = "Người chơi";
+        }
+
+        UserProfile profile = new UserProfile(fbUser.getUid(), realEmail, name, resolvedProvider, 0);
+        if (phone != null && !phone.isEmpty()) {
+            profile.setPhoneNumber(phone);
+        }
         if (fbUser.getPhotoUrl() != null) {
             profile.setAvatarUrl(fbUser.getPhotoUrl().toString());
         }
@@ -167,6 +223,9 @@ public class SocialAuthHelper {
         profileFields.put("email", profile.getEmail());
         profileFields.put("displayName", profile.getDisplayName());
         profileFields.put("authProvider", profile.getAuthProvider());
+        if (profile.getPhoneNumber() != null && !profile.getPhoneNumber().isEmpty()) {
+            profileFields.put("phoneNumber", profile.getPhoneNumber());
+        }
         if (profile.getAvatarUrl() != null) {
             profileFields.put("avatarUrl", profile.getAvatarUrl());
         }

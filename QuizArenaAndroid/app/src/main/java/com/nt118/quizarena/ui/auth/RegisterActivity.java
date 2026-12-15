@@ -52,8 +52,8 @@ public class RegisterActivity extends AppCompatActivity {
                 edtName.setError("Vui lòng nhập tên hiển thị");
                 return;
             }
-            if (!QuizValidator.isValidEmail(email)) {
-                edtEmail.setError("Email không hợp lệ");
+            if (!QuizValidator.isValidEmailOrPhone(email)) {
+                edtEmail.setError("Email hoặc số điện thoại không hợp lệ");
                 return;
             }
             if (password.length() < 6) {
@@ -62,7 +62,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
 
             setLoading(true);
-            SocialAuthHelper.registerWithEmail(this, email, password, name, new SocialAuthHelper.AuthResultCallback() {
+            SocialAuthHelper.registerWithEmailOrPhone(this, email, password, name, new SocialAuthHelper.AuthResultCallback() {
                 @Override
                 public void onSuccess(UserProfile profile) {
                     if (isFinishing() || isDestroyed()) return;

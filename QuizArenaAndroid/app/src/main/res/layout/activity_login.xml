@@ -78,8 +78,9 @@
                     android:id="@+id/tvAuthCardHeading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center"
                     android:letterSpacing="-0.025"
-                    android:text="Chào mừng trở lại"
+                    android:text="Welcome Back"
                     android:textColor="@color/ink_primary"
                     android:textSize="27sp"
                     android:textStyle="bold" />
@@ -89,6 +90,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:gravity="center"
                     android:text="Đăng nhập để tiếp tục hành trình ôn tập &amp; thi đấu."
                     android:textColor="@color/ink_muted"
                     android:textSize="13sp" />
@@ -152,7 +154,7 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:hint="Email sinh viên"
+                        android:hint="Email or Phone"
                         android:inputType="textEmailAddress"
                         android:maxLines="1"
                         android:textColor="@color/ink_primary"
@@ -186,7 +188,7 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:hint="Mật khẩu"
+                        android:hint="Password"
                         android:inputType="textPassword"
                         android:maxLines="1"
                         android:textColor="@color/ink_primary"
@@ -433,15 +435,6 @@
                 android:textColor="@color/ink_primary"
                 android:textSize="28sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="Tạo đề bằng Gemini AI, tự luyện Offline &amp; thi đấu PIN 6 số"
-                android:textColor="@color/ink_muted"
-                android:textSize="13.5sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGetStarted"

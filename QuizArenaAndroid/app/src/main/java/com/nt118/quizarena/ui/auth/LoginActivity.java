@@ -375,13 +375,13 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         if (isRegisterMode) {
-            tvAuthCardHeading.setText("Tạo tài khoản mới");
-            tvAuthCardSubtitle.setText("Tham gia Quiz Arena để lưu điểm XP và thi đấu trực tuyến.");
+            tvAuthCardHeading.setText("Create Account");
+            tvAuthCardSubtitle.setText("Tạo tài khoản mới để lưu điểm XP & thi đấu trực tuyến.");
             boxInputName.setVisibility(View.VISIBLE);
             layoutLoginOptionsRow.setVisibility(View.GONE);
             btnLoginSubmit.setText("Tạo Tài Khoản");
         } else {
-            tvAuthCardHeading.setText("Chào mừng trở lại");
+            tvAuthCardHeading.setText("Welcome Back");
             tvAuthCardSubtitle.setText("Đăng nhập để tiếp tục hành trình ôn tập & thi đấu.");
             boxInputName.setVisibility(View.GONE);
             layoutLoginOptionsRow.setVisibility(View.VISIBLE);
@@ -418,13 +418,19 @@ public class LoginActivity extends AppCompatActivity {
         if (cbRememberLogin != null) {
             cbRememberLogin.setChecked(remember);
         }
+        String savedIdentifier = getSharedPreferences("quizarena_login_prefs", MODE_PRIVATE)
+                .getString("last_login_identifier", "");
+        if (remember && savedIdentifier != null && !savedIdentifier.trim().isEmpty()) {
+            edtEmail.setText(savedIdentifier.trim());
+            return;
+        }
         if (remember
                 && existingUser != null
                 && existingUser.getEmail() != null
                 && !existingUser.getEmail().trim().isEmpty()
                 && !"dev_mock".equals(existingUser.getAuthProvider())
                 && !"guest".equals(existingUser.getAuthProvider())) {
-            edtEmail.setText(existingUser.getEmail());
+            edtEmail.setText(QuizValidator.extractDisplayIdentifier(existingUser.getEmail()));
         }
     }
 
@@ -441,11 +447,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void attemptEmailLogin() {
-        String email = edtEmail.getText().toString().trim();
+        String identifier = edtEmail.getText().toString().trim();
         String password = edtPassword.getText().toString();
 
-        if (!QuizValidator.isValidEmail(email)) {
-            edtEmail.setError("Vui lòng nhập email hợp lệ");
+        if (!QuizValidator.isValidEmailOrPhone(identifier)) {
+            edtEmail.setError("Vui lòng nhập Email hoặc Số điện thoại hợp lệ");
             return;
         }
         if (password.length() < 6) {
@@ -453,22 +459,24 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        boolean isPhone = !QuizValidator.isValidEmail(identifier);
         setLoading(true);
-        SocialAuthHelper.signInWithEmail(this, email, password, createAuthCallback("Email"));
+        SocialAuthHelper.signInWithEmailOrPhone(
+                this, identifier, password, createAuthCallback(isPhone ? "SĐT" : "Email"));
     }
 
     private void attemptEmailRegister() {
         String displayName = edtDisplayName.getText() != null
                 ? edtDisplayName.getText().toString().trim() : "";
-        String email = edtEmail.getText().toString().trim();
+        String identifier = edtEmail.getText().toString().trim();
         String password = edtPassword.getText().toString();
 
         if (displayName.length() < 2) {
             edtDisplayName.setError("Tên hiển thị phải từ 2 ký tự trở lên");
             return;
         }
-        if (!QuizValidator.isValidEmail(email)) {
-            edtEmail.setError("Vui lòng nhập email hợp lệ");
+        if (!QuizValidator.isValidEmailOrPhone(identifier)) {
+            edtEmail.setError("Vui lòng nhập Email hoặc Số điện thoại hợp lệ");
             return;
         }
         if (password.length() < 6) {
@@ -477,8 +485,8 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         setLoading(true);
-        SocialAuthHelper.registerWithEmail(
-                this, email, password, displayName, createAuthCallback("Đăng ký"));
+        SocialAuthHelper.registerWithEmailOrPhone(
+                this, identifier, password, displayName, createAuthCallback("Đăng ký"));
     }
 
     private void beginGoogleSignIn() {
@@ -598,9 +606,16 @@ public class LoginActivity extends AppCompatActivity {
             public void onSuccess(UserProfile profile) {
                 if (isFinishing() || isDestroyed()) return;
                 boolean remember = cbRememberLogin == null || cbRememberLogin.isChecked();
+                String typedIdentifier = edtEmail.getText() != null ? edtEmail.getText().toString().trim() : "";
+                String identifierToSave = !typedIdentifier.isEmpty()
+                        ? typedIdentifier
+                        : (profile.getPhoneNumber() != null && !profile.getPhoneNumber().isEmpty()
+                                ? profile.getPhoneNumber()
+                                : profile.getEmail());
                 getSharedPreferences("quizarena_login_prefs", MODE_PRIVATE)
                         .edit()
                         .putBoolean("remember_login", remember)
+                        .putString("last_login_identifier", remember && identifierToSave != null ? identifierToSave : "")
                         .apply();
                 sessionManager.saveUser(profile);
                 startActivity(new Intent(LoginActivity.this, MainActivity.class));
@@ -619,17 +634,20 @@ public class LoginActivity extends AppCompatActivity {
         input.setHint("Nhập email cần khôi phục mật khẩu");
         input.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         if (edtEmail.getText() != null) {
-            input.setText(edtEmail.getText().toString().trim());
+            String candidate = edtEmail.getText().toString().trim();
+            if (QuizValidator.isValidEmail(candidate)) {
+                input.setText(candidate);
+            }
         }
 
         new AlertDialog.Builder(this)
                 .setTitle("Khôi phục mật khẩu")
-                .setMessage("Hệ thống sẽ gửi liên kết đặt lại mật khẩu về email của bạn.")
+                .setMessage("Nhập địa chỉ Email đã đăng ký để nhận liên kết đặt lại mật khẩu (tài khoản đăng ký bằng SĐT không gửi qua email).")
                 .setView(input)
                 .setPositiveButton("Gửi email", (dialog, which) -> {
                     String resetEmail = input.getText().toString().trim();
                     if (!QuizValidator.isValidEmail(resetEmail)) {
-                        Toast.makeText(this, "Vui lòng nhập email hợp lệ.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Vui lòng nhập địa chỉ Email hợp lệ.", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     if (!FirebaseRepository.getInstance().isFirebaseConfigured(this)) {
