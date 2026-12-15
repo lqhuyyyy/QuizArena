@@ -80,11 +80,26 @@
                 <data android:scheme="@string/fb_login_protocol_scheme" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.auth.RegisterActivity" android:exported="false" />
-        <activity android:name=".ui.arena.LobbyActivity" android:exported="false" />
-        <activity android:name=".ui.arena.LiveMatchActivity" android:exported="false" />
-        <activity android:name=".ui.arena.MatchResultActivity" android:exported="false" />
-        <activity android:name=".ui.arena.HistoryActivity" android:exported="false" />
+        <activity
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.arena.LobbyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.arena.LiveMatchActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.arena.MatchResultActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.arena.HistoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
 
     </application>
 

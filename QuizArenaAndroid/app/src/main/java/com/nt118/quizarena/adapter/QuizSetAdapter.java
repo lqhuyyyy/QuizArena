@@ -110,9 +110,9 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
             holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_accent));
             holder.tvOverlayBadge.setText("🔥 " + diffLabel);
         } else {
-            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_primary_soft));
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.surface_input_soft));
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_arena);
-            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_primary));
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.ink_primary));
             holder.tvOverlayBadge.setText(diffLabel);
         }
 

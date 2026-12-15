@@ -47,18 +47,19 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
         String mode = attempt.getMode() == null ? "SOLO" : attempt.getMode();
 
         if ("ARENA".equalsIgnoreCase(mode)) {
-            holder.tvModeBadge.setText("Đấu trường PIN");
-            holder.tvModeBadge.setBackgroundResource(R.drawable.bg_badge_soft_amber);
-            holder.tvModeBadge.setTextColor(0xFFB45309);
+            holder.tvModeBadge.setText("⚔️ Đấu trường PIN");
+            holder.tvModeBadge.setBackgroundResource(R.drawable.bg_pill_dark_overlay);
+            holder.tvModeBadge.setTextColor(0xFFFFFFFF);
         } else if ("OFFLINE".equalsIgnoreCase(mode)) {
-            holder.tvModeBadge.setText("Offline SQLite");
-            holder.tvModeBadge.setBackgroundResource(R.drawable.bg_badge_soft_teal);
-            holder.tvModeBadge.setTextColor(0xFF0E7490);
-        } else {
-            holder.tvModeBadge.setText("Tự luyện Solo");
-            holder.tvModeBadge.setBackgroundResource(R.drawable.bg_badge_soft_indigo);
+            holder.tvModeBadge.setText("📴 Offline SQLite");
+            holder.tvModeBadge.setBackgroundResource(R.drawable.bg_pill_green);
             holder.tvModeBadge.setTextColor(
-                    ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_primary));
+                    ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_success_text));
+        } else {
+            holder.tvModeBadge.setText("🎯 Tự luyện Solo");
+            holder.tvModeBadge.setBackgroundResource(R.drawable.bg_pill_coral);
+            holder.tvModeBadge.setTextColor(
+                    ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral));
         }
 
         holder.tvDate.setText(dateFormat.format(new Date(attempt.getCompletedAt())));

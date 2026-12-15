@@ -195,9 +195,9 @@ public class SoloQuizActivity extends AppCompatActivity {
         tvModePill.setText(modeLabel + " • Gợi ý " + q.getTimeLimitSec() + "s để đạt điểm tốc độ tối đa");
         tvQuestion.setText(q.getQuestionText());
 
-        int defaultBg = ContextCompat.getColor(this, R.color.arena_surface);
-        int defaultBorder = ContextCompat.getColor(this, R.color.arena_border);
-        int defaultText = ContextCompat.getColor(this, R.color.arena_text_primary);
+        int defaultBg = ContextCompat.getColor(this, R.color.surface_social_btn);
+        int defaultBorder = ContextCompat.getColor(this, R.color.stroke_subtle);
+        int defaultText = ContextCompat.getColor(this, R.color.ink_primary);
 
         List<String> opts = q.getOptions();
         for (int i = 0; i < optionButtons.length; i++) {

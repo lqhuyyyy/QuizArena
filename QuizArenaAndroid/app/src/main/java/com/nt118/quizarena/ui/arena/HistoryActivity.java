@@ -14,6 +14,7 @@ import com.nt118.quizarena.R;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.UserProfile;
+import com.nt118.quizarena.ui.common.BottomNavHelper;
 import com.nt118.quizarena.utils.SessionManager;
 
 import java.text.NumberFormat;
@@ -64,7 +65,14 @@ public class HistoryActivity extends AppCompatActivity {
             applyFilterAndRender();
         });
 
+        BottomNavHelper.setup(this, findViewById(R.id.bottomNavView), R.id.nav_history);
         loadHistory();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        BottomNavHelper.select(findViewById(R.id.bottomNavView), R.id.nav_history);
     }
 
     private void loadHistory() {

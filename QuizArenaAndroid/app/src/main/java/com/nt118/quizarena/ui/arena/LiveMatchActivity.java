@@ -210,7 +210,7 @@ public class LiveMatchActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         int verticalPad = (int) (12 * density);
         int horizontalPad = (int) (14 * density);
-        int cornerRadiusPx = (int) (14 * density);
+        int cornerRadiusPx = (int) (16 * density);
 
         for (int i = 0; i < options.length(); i++) {
             final int optionIndex = i;
@@ -222,8 +222,10 @@ public class LiveMatchActivity extends AppCompatActivity {
             button.setAllCaps(false);
             button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             button.setCornerRadius(cornerRadiusPx);
-            button.setStrokeWidth((int) (1.5f * density));
-            button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.google_btn_stroke)));
+            button.setStrokeWidth((int) (1.2f * density));
+            button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.stroke_subtle)));
+            button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_social_btn)));
+            button.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
             button.setPadding(horizontalPad, verticalPad, horizontalPad, verticalPad);
             button.setTextSize(15f);
 
@@ -307,14 +309,16 @@ public class LiveMatchActivity extends AppCompatActivity {
     private void markOptionAsSelected(int optionIndex) {
         selectedOption = optionIndex;
         answerSubmitted = true;
-        int primaryColor = ContextCompat.getColor(this, R.color.arena_primary);
+        int coralColor = ContextCompat.getColor(this, R.color.brand_coral);
+        int coralSoftBg = ContextCompat.getColor(this, R.color.brand_coral_soft);
         for (int i = 0; i < answerButtons.size(); i++) {
             MaterialButton button = answerButtons.get(i);
             button.setEnabled(false);
             if (i == selectedOption && i < currentOptionTexts.size()) {
                 button.setText("Đã chọn: " + currentOptionTexts.get(i));
-                button.setStrokeColor(ColorStateList.valueOf(primaryColor));
-                button.setBackgroundTintList(ColorStateList.valueOf(0x1A4F46E5));
+                button.setStrokeColor(ColorStateList.valueOf(coralColor));
+                button.setBackgroundTintList(ColorStateList.valueOf(coralSoftBg));
+                button.setTextColor(coralColor);
             }
         }
         tvFeedback.setText("Đã gửi đáp án. Chờ những người chơi còn lại…");
@@ -333,23 +337,24 @@ public class LiveMatchActivity extends AppCompatActivity {
             disableAnswerButtons();
 
             int correctOption = result.optInt("correctOption", -1);
-            int successColor = ContextCompat.getColor(this, R.color.arena_success);
-            int dangerColor = ContextCompat.getColor(this, R.color.arena_danger);
-            int whiteColor = ContextCompat.getColor(this, R.color.white);
+            int successBg = ContextCompat.getColor(this, R.color.arena_success_soft);
+            int successText = ContextCompat.getColor(this, R.color.arena_success_text);
+            int dangerBg = ContextCompat.getColor(this, R.color.arena_danger_soft);
+            int dangerText = ContextCompat.getColor(this, R.color.arena_danger_text);
 
             for (int i = 0; i < answerButtons.size(); i++) {
                 MaterialButton button = answerButtons.get(i);
                 String baseText = i < currentOptionTexts.size() ? currentOptionTexts.get(i) : button.getText().toString();
                 if (i == correctOption) {
                     button.setText("✓  " + baseText);
-                    button.setBackgroundTintList(ColorStateList.valueOf(successColor));
-                    button.setStrokeColor(ColorStateList.valueOf(successColor));
-                    button.setTextColor(whiteColor);
+                    button.setBackgroundTintList(ColorStateList.valueOf(successBg));
+                    button.setStrokeColor(ColorStateList.valueOf(successText));
+                    button.setTextColor(successText);
                 } else if (i == selectedOption) {
                     button.setText("✕  " + baseText);
-                    button.setBackgroundTintList(ColorStateList.valueOf(dangerColor));
-                    button.setStrokeColor(ColorStateList.valueOf(dangerColor));
-                    button.setTextColor(whiteColor);
+                    button.setBackgroundTintList(ColorStateList.valueOf(dangerBg));
+                    button.setStrokeColor(ColorStateList.valueOf(dangerText));
+                    button.setTextColor(dangerText);
                 }
             }
 
