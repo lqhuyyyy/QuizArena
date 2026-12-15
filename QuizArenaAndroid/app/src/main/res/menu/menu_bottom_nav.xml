@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_nav_home"
+        android:title="Trang chủ" />
+    <item
+        android:id="@+id/nav_ai"
+        android:icon="@drawable/ic_nav_ai"
+        android:title="Tạo đề AI" />
+    <item
+        android:id="@+id/nav_arena"
+        android:icon="@drawable/ic_nav_arena"
+        android:title="Đấu trường" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="Lịch sử" />
+</menu>

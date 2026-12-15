@@ -11,10 +11,9 @@ import { pushMonitorLog } from "../monitor/monitorBus.js";
  */
 const router = Router();
 
-// Sử dụng memoryStorage để chuyển nhanh buffer PDF sang Base64 gửi tới Gemini API
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 } // Tối đa 20MB PDF
+  limits: { fileSize: 20 * 1024 * 1024 } // Tối đa 20MB PDF/TXT
 });
 
 /**
@@ -23,9 +22,9 @@ const upload = multer({
  */
 router.post("/generate-quiz", upload.single("document"), async (req, res) => {
   try {
-    const rawText = req.body?.rawText || "";
-    const count = Number(req.body?.count) || 5;
-    const difficulty = req.body?.difficulty || "medium";
+    const rawText = String(req.body?.rawText || "");
+    const count = Math.min(Math.max(Number(req.body?.count) || 5, 1), 20);
+    const difficulty = String(req.body?.difficulty || "medium").toLowerCase();
     const file = req.file;
 
     if (!file && !rawText.trim()) {
@@ -37,9 +36,12 @@ router.post("/generate-quiz", upload.single("document"), async (req, res) => {
 
     let pdfBase64 = null;
     let extractedText = rawText;
+    const fileName = file?.originalname || null;
 
     if (file) {
-      if (file.mimetype === "application/pdf" || file.originalname?.toLowerCase().endsWith(".pdf")) {
+      const isPdf = file.mimetype === "application/pdf"
+        || (fileName && fileName.toLowerCase().endsWith(".pdf"));
+      if (isPdf) {
         pdfBase64 = file.buffer.toString("base64");
       } else {
         extractedText = `${rawText}\n${file.buffer.toString("utf-8")}`.trim();
@@ -48,7 +50,7 @@ router.post("/generate-quiz", upload.single("document"), async (req, res) => {
 
     pushMonitorLog("AI_REST", "POST /api/ai/generate-quiz", {
       hasPdf: Boolean(pdfBase64),
-      fileName: file?.originalname || null,
+      fileName,
       count,
       difficulty
     });
@@ -56,8 +58,15 @@ router.post("/generate-quiz", upload.single("document"), async (req, res) => {
     const quizDraft = await generateQuizFromMaterial({
       pdfBase64,
       rawText: extractedText,
+      fileName,
       count,
       difficulty
+    });
+
+    pushMonitorLog("AI_REST", "AI_QUIZ_GENERATED", {
+      title: quizDraft.title,
+      questions: quizDraft.questions?.length || 0,
+      model: quizDraft.generatedBy
     });
 
     return res.json({
@@ -83,14 +92,15 @@ router.post("/study-feedback", async (req, res) => {
 
     pushMonitorLog("AI_REST", "POST /api/ai/study-feedback", {
       quizTitle,
-      result: `${correctCount}/${totalQuestions}`
+      result: `${correctCount}/${totalQuestions}`,
+      wrongCount: Array.isArray(wrongQuestions) ? wrongQuestions.length : 0
     });
 
     const result = await generateStudyFeedback({
       quizTitle,
       correctCount,
       totalQuestions,
-      wrongQuestions
+      wrongQuestions: Array.isArray(wrongQuestions) ? wrongQuestions : []
     });
 
     return res.json({
@@ -98,6 +108,7 @@ router.post("/study-feedback", async (req, res) => {
       data: result
     });
   } catch (error) {
+    pushMonitorLog("AI_REST", "AI_FEEDBACK_ERROR", error.message);
     return res.status(500).json({
       success: false,
       message: error.message || "Không thể tạo nhận xét AI."

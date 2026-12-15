@@ -14,7 +14,7 @@
         android:theme="@style/Theme.QuizArena"
         android:usesCleartextTraffic="true">
 
-        <!-- Tắt tự động khởi chạy Facebook SDK khi chưa điền facebook_app_id thật để tránh crash trên máy mới clone -->
+        <!-- Đã cấu hình facebook_app_id & client_token thật trong strings.xml -> bật AutoInit để Facebook SDK sẵn sàng ngay -->
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="@string/facebook_app_id" />
@@ -23,7 +23,7 @@
             android:value="@string/facebook_client_token" />
         <meta-data
             android:name="com.facebook.sdk.AutoInitEnabled"
-            android:value="false" />
+            android:value="true" />
 
         <!-- ================================================================ -->
         <!-- Hub phát triển vẫn có thể mở trực tiếp khi cần test độc lập.     -->
@@ -36,17 +36,31 @@
         <!-- ================================================================ -->
         <!-- PHÂN HỆ THÀNH VIÊN 1 (Lê Quang Huy): AI PDF, Firestore & Solo    -->
         <!-- ================================================================ -->
-        <activity android:name=".ui.quiz.MainActivity" android:exported="false" />
-        <activity android:name=".ui.quiz.AiGenerateActivity" android:exported="false" />
-        <activity android:name=".ui.quiz.QuizDetailActivity" android:exported="false" />
-        <activity android:name=".ui.quiz.SoloQuizActivity" android:exported="false" />
+        <activity
+            android:name=".ui.quiz.MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.AiGenerateActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.QuizDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.SoloQuizActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
 
         <!-- ================================================================ -->
         <!-- PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Social Auth & Đấu trường PIN -->
         <!-- ================================================================ -->
         <activity
             android:name=".ui.auth.LoginActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.QuizArena.EdgeToEdge"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

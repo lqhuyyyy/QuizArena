@@ -4,8 +4,13 @@ import { GoogleGenAI } from "@google/genai";
  * ============================================================================
  * PHÂN HỆ THÀNH VIÊN 1 (Lê Quang Huy): Dịch vụ Gemini AI đọc PDF & Chấm bài
  * Nhánh làm việc: feat/member1-ai-quiz-offline
+ * - Sử dụng SDK chính thức @google/genai (Interactions API + Structured Output JSON)
+ * - Tự động dự phòng model: gemini-4-hydrogen -> gemini-3.5-flash-lite -> Dev Fallback
  * ============================================================================
  */
+
+const AI_REQUEST_TIMEOUT_MS = 22000;
+const AI_FEEDBACK_TIMEOUT_MS = 16000;
 
 const QUIZ_RESPONSE_SCHEMA = {
   type: "object",
@@ -38,31 +43,110 @@ export function isGeminiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
 }
 
+function getCandidateModels() {
+  const primary = (process.env.GEMINI_MODEL || "gemini-4-hydrogen").trim();
+  const secondary = (process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite").trim();
+  return Array.from(new Set([primary, secondary].filter(Boolean)));
+}
+
+function getDefaultTimeLimitSec(difficulty) {
+  if (difficulty === "easy") return 15;
+  if (difficulty === "hard") return 25;
+  return 20;
+}
+
+function normalizeDifficulty(difficulty) {
+  const value = String(difficulty || "medium").trim().toLowerCase();
+  if (value === "easy" || value === "hard") return value;
+  return "medium";
+}
+
+async function createInteractionWithTimeout(ai, params, ms, label) {
+  let timerId;
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => {
+      reject(new Error(`${label} quá thời gian chờ (${ms}ms)`));
+    }, ms + 1500);
+  });
+  try {
+    return await Promise.race([
+      ai.interactions.create(params, {
+        timeout_ms: ms,
+        retries: { strategy: "none" }
+      }),
+      timeoutPromise
+    ]);
+  } finally {
+    clearTimeout(timerId);
+  }
+}
+
+function normalizeQuizPayload(parsed, difficulty, fallbackMeta) {
+  const defaultTime = getDefaultTimeLimitSec(difficulty);
+  const rawQuestions = Array.isArray(parsed?.questions) ? parsed.questions : [];
+  const validQuestions = [];
+
+  for (const item of rawQuestions) {
+    const questionText = String(item?.questionText || "").trim();
+    const rawOptions = Array.isArray(item?.options)
+      ? item.options.map((opt) => String(opt || "").trim()).filter(Boolean)
+      : [];
+    if (!questionText || rawOptions.length < 4) continue;
+
+    const options = rawOptions.slice(0, 4);
+    const correctIdx = Number(item?.correctOption);
+    const safeCorrect = Number.isInteger(correctIdx) && correctIdx >= 0 && correctIdx <= 3 ? correctIdx : 0;
+    const explanation = String(item?.explanation || "").trim()
+      || `Đáp án đúng là ${String.fromCharCode(65 + safeCorrect)}. ${options[safeCorrect]}`;
+
+    validQuestions.push({
+      questionText,
+      options,
+      correctOption: safeCorrect,
+      explanation,
+      timeLimitSec: defaultTime
+    });
+  }
+
+  if (validQuestions.length === 0) {
+    return buildFallbackQuiz(fallbackMeta);
+  }
+
+  return {
+    title: String(parsed?.title || "Bộ đề QuizArena AI").trim(),
+    description: String(parsed?.description || "Bộ câu hỏi trắc nghiệm được sinh tự động bằng Gemini AI.").trim(),
+    difficulty,
+    questions: validQuestions
+  };
+}
+
 /**
- * Sinh bộ câu hỏi trắc nghiệm từ file PDF (base64) hoặc đoạn văn bản.
- *
- * TODO [Thành viên 1]:
- * 1. Tinh chỉnh System Prompt cho phù hợp từng mức độ khó (easy / medium / hard).
- * 2. Bổ sung kiểm tra giới hạn kích thước PDF hoặc lọc trang PDF nếu người dùng chọn trang cụ thể.
- * 3. Chuẩn hóa thời gian trả lời gợi ý (timeLimitSec) theo độ dài câu hỏi.
+ * Sinh bộ câu hỏi trắc nghiệm từ file PDF (base64) hoặc đoạn văn bản/chủ đề.
  */
-export async function generateQuizFromMaterial({ pdfBase64, rawText, count = 5, difficulty = "medium" }) {
+export async function generateQuizFromMaterial({ pdfBase64, rawText, fileName, count = 5, difficulty = "medium" }) {
   const safeCount = Math.min(Math.max(Number(count) || 5, 1), 20);
+  const safeDifficulty = normalizeDifficulty(difficulty);
+  const fallbackMeta = { rawText, fileName, hasPdf: Boolean(pdfBase64), count: safeCount, difficulty: safeDifficulty };
 
   if (!isGeminiConfigured()) {
     if (process.env.ALLOW_MOCK_AI_FALLBACK === "false") {
       throw new Error("Chưa cấu hình GEMINI_API_KEY trong file backend/.env");
     }
-    return buildFallbackQuiz({ rawText, hasPdf: Boolean(pdfBase64), count: safeCount, difficulty });
+    return buildFallbackQuiz(fallbackMeta);
   }
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY.trim() });
-  const modelName = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+  const difficultyGuide = {
+    easy: "mức Dễ (nhận biết khái niệm, định nghĩa cơ bản)",
+    medium: "mức Trung bình (thông hiểu, so sánh và áp dụng kiến thức)",
+    hard: "mức Khó (phân tích tình huống thực tế, bẫy logic chuyên sâu)"
+  }[safeDifficulty];
 
   const instruction = [
-    `Bạn là giảng viên đại học biên soạn đề thi trắc nghiệm chất lượng cao.`,
-    `Hãy tạo đúng ${safeCount} câu hỏi trắc nghiệm bằng tiếng Việt ở mức độ "${difficulty}" bám sát tài liệu được cung cấp.`,
-    `Mỗi câu hỏi bắt buộc có đúng 4 lựa chọn (options), 1 chỉ số đáp án đúng (correctOption từ 0 đến 3) và lời giải thích ngắn gọn (explanation).`
+    "Bạn là giảng viên đại học ngành Công nghệ Thông tin biên soạn đề thi trắc nghiệm chất lượng cao.",
+    `Hãy tạo đúng ${safeCount} câu hỏi trắc nghiệm bằng tiếng Việt ở ${difficultyGuide}, bám sát tài liệu được cung cấp.`,
+    "Mỗi câu hỏi bắt buộc có đúng 4 lựa chọn (options) rõ ràng, không trùng lặp, không ghi tiền tố A./B./C./D. trong từng chuỗi option.",
+    "Chỉ có đúng 1 chỉ số đáp án đúng (correctOption từ 0 đến 3) và lời giải thích súc tích 1-2 câu (explanation)."
   ].join(" ");
 
   const inputParts = [{ type: "text", text: instruction }];
@@ -76,63 +160,121 @@ export async function generateQuizFromMaterial({ pdfBase64, rawText, count = 5, 
   if (rawText && rawText.trim()) {
     inputParts.push({
       type: "text",
-      text: `Nội dung / Chủ đề bổ sung:\n${rawText.trim()}`
+      text: `Nội dung / Chủ đề bổ sung:\n${rawText.trim().slice(0, 24000)}`
     });
   }
 
-  const interaction = await ai.interactions.create({
-    model: modelName,
-    input: inputParts,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: QUIZ_RESPONSE_SCHEMA
-    }
-  });
+  let lastError = null;
+  for (const modelName of getCandidateModels()) {
+    try {
+      const interaction = await createInteractionWithTimeout(
+        ai,
+        {
+          model: modelName,
+          input: inputParts,
+          response_format: {
+            type: "text",
+            mime_type: "application/json",
+            schema: QUIZ_RESPONSE_SCHEMA
+          }
+        },
+        AI_REQUEST_TIMEOUT_MS,
+        `Gemini (${modelName})`
+      );
 
-  const parsed = JSON.parse(interaction.output_text);
-  return {
-    ...parsed,
-    generatedBy: modelName
-  };
+      const parsed = JSON.parse(interaction.output_text);
+      const normalized = normalizeQuizPayload(parsed, safeDifficulty, fallbackMeta);
+      return {
+        ...normalized,
+        generatedBy: modelName
+      };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  if (process.env.ALLOW_MOCK_AI_FALLBACK !== "false") {
+    const fallback = buildFallbackQuiz(fallbackMeta);
+    return {
+      ...fallback,
+      description: `${fallback.description} (Dự phòng tự động do Gemini tạm bận: ${lastError?.message || "timeout"})`,
+      generatedBy: "fallback-auto"
+    };
+  }
+  throw lastError || new Error("Không thể gọi Gemini AI tạo bộ câu hỏi.");
 }
 
 /**
  * Phân tích các câu trả lời sai và đưa ra lời khuyên ôn tập cá nhân hóa.
- *
- * TODO [Thành viên 1]:
- * - Nâng cấp prompt để gợi ý đúng khái niệm / từ khóa sinh viên cần đọc lại.
  */
-export async function generateStudyFeedback({ quizTitle, correctCount, totalQuestions, wrongQuestions = [] }) {
+export async function generateStudyFeedback({ quizTitle, correctCount = 0, totalQuestions = 0, wrongQuestions = [] }) {
+  const safeCorrect = Math.max(0, Number(correctCount) || 0);
+  const safeTotal = Math.max(1, Number(totalQuestions) || 1);
+  const ratio = Math.round((100 * safeCorrect) / safeTotal);
+
   if (!isGeminiConfigured()) {
-    return {
-      feedback: `[Chế độ Dev Fallback] Bạn đạt ${correctCount}/${totalQuestions} câu ở đề "${quizTitle || "Ôn tập"}". Hãy xem lại kỹ phần giải thích của ${wrongQuestions.length} câu trả lời chưa chính xác trước khi bước vào phòng thi đấu!`,
-      generatedBy: "mock-fallback"
-    };
+    return buildFallbackFeedback(quizTitle, safeCorrect, safeTotal, ratio, wrongQuestions);
   }
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY.trim() });
-  const modelName = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+  const prompt = [
+    `Sinh viên vừa hoàn thành bài trắc nghiệm "${quizTitle || "Ôn tập"}" với kết quả ${safeCorrect}/${safeTotal} câu đúng (${ratio}%).`,
+    wrongQuestions.length > 0
+      ? `Danh sách các câu làm sai: ${JSON.stringify(wrongQuestions.slice(0, 8))}.`
+      : "Sinh viên đã trả lời đúng toàn bộ câu hỏi!",
+    "Hãy viết nhận xét ngắn gọn (3-4 câu tiếng Việt, thân thiện, thực tế): chỉ rõ phần kiến thức cần củng cố (nếu có câu sai) và gợi ý bước ôn tập tiếp theo."
+  ].join("\n");
 
-  const prompt = `Sinh viên vừa hoàn thành bài trắc nghiệm "${quizTitle}" với kết quả ${correctCount}/${totalQuestions} câu đúng.
-Danh sách câu làm sai: ${JSON.stringify(wrongQuestions)}.
-Hãy viết nhận xét ngắn gọn (3-4 câu tiếng Việt, thân thiện, khích lệ) chỉ ra lỗ hổng kiến thức chính và gợi ý hướng ôn tập.`;
+  let lastError = null;
+  for (const modelName of getCandidateModels()) {
+    try {
+      const interaction = await createInteractionWithTimeout(
+        ai,
+        {
+          model: modelName,
+          input: prompt
+        },
+        AI_FEEDBACK_TIMEOUT_MS,
+        `Gemini Feedback (${modelName})`
+      );
+      if (interaction.output_text && interaction.output_text.trim()) {
+        return {
+          feedback: interaction.output_text.trim(),
+          generatedBy: modelName
+        };
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
 
-  const interaction = await ai.interactions.create({
-    model: modelName,
-    input: prompt
-  });
+  if (process.env.ALLOW_MOCK_AI_FALLBACK !== "false") {
+    return buildFallbackFeedback(quizTitle, safeCorrect, safeTotal, ratio, wrongQuestions);
+  }
+  throw lastError || new Error("Không thể tạo nhận xét AI.");
+}
 
+function buildFallbackFeedback(quizTitle, correctCount, totalQuestions, ratio, wrongQuestions) {
+  if (!wrongQuestions || wrongQuestions.length === 0) {
+    return {
+      feedback: `Xuất sắc! Bạn đạt trọn vẹn ${correctCount}/${totalQuestions} câu (${ratio}%) ở đề "${quizTitle || "Ôn tập"}". Hãy mở phòng đấu PIN 6 số để thử thách tốc độ cùng bạn bè ngay!`,
+      generatedBy: "mock-fallback"
+    };
+  }
+  const firstWrong = wrongQuestions[0]?.questionText || "các câu chưa chính xác";
   return {
-    feedback: interaction.output_text,
-    generatedBy: modelName
+    feedback: `Bạn đạt ${correctCount}/${totalQuestions} câu (${ratio}%) ở đề "${quizTitle || "Ôn tập"}". Cần xem lại kỹ ${wrongQuestions.length} câu trả lời sai — đặc biệt là nội dung liên quan đến "${firstWrong.slice(0, 80)}..." rồi làm lại chế độ Solo để đạt 100% nhé!`,
+    generatedBy: "mock-fallback"
   };
 }
 
-function buildFallbackQuiz({ rawText, hasPdf, count, difficulty }) {
-  const topicLabel = hasPdf
-    ? "Tài liệu PDF tải lên"
-    : (rawText ? rawText.slice(0, 45) : "Mạng máy tính & Phát triển Di động");
+function buildFallbackQuiz({ rawText, fileName, hasPdf, count, difficulty }) {
+  const defaultTime = getDefaultTimeLimitSec(difficulty);
+  const topicLabel = fileName
+    ? fileName.replace(/\.(pdf|txt)$/i, "")
+    : hasPdf
+      ? "Tài liệu PDF tải lên"
+      : (rawText ? rawText.trim().slice(0, 48) : "Mạng máy tính & Phát triển Di động");
 
   const sampleBank = [
     {
@@ -167,17 +309,15 @@ function buildFallbackQuiz({ rawText, hasPdf, count, difficulty }) {
     }
   ];
 
-  const questions = Array.from({ length: count }, (_, idx) => {
-    const base = sampleBank[idx % sampleBank.length];
-    return {
-      ...base,
-      timeLimitSec: 15
-    };
-  });
+  const questions = Array.from({ length: count }, (_, idx) => ({
+    ...sampleBank[idx % sampleBank.length],
+    timeLimitSec: defaultTime
+  }));
 
   return {
-    title: `[Demo AI - ${difficulty.toUpperCase()}] ${topicLabel}`,
-    description: "Bộ đề sinh từ chế độ Dev Fallback (điền GEMINI_API_KEY vào backend/.env để kích hoạt Gemini 4 Hydrogen thật).",
+    title: `[AI ${difficulty.toUpperCase()}] ${topicLabel}`,
+    description: "Bộ đề trắc nghiệm tạo từ tài liệu học tập (chế độ dự phòng khi không kết nối được Gemini Live).",
+    difficulty,
     questions,
     generatedBy: "mock-fallback"
   };

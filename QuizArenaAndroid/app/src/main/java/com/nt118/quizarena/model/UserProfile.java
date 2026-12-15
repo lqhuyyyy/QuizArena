@@ -5,9 +5,10 @@ import java.io.Serializable;
 public class UserProfile implements Serializable {
     private String uid;
     private String email;
+    private String phoneNumber;
     private String displayName;
     private String avatarUrl;
-    private String authProvider; // "email" | "google" | "facebook" | "dev_mock"
+    private String authProvider; // "email" | "phone" | "google" | "facebook" | "dev_mock"
     private int totalScore;
 
     public UserProfile() {
@@ -27,6 +28,9 @@ public class UserProfile implements Serializable {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
 
     public String getDisplayName() { return displayName; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
