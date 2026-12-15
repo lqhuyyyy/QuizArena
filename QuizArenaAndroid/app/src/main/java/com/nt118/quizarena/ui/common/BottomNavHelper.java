@@ -102,7 +102,7 @@ public final class BottomNavHelper {
                     indicator.setTranslationX(fromX);
                     indicator.animate()
                             .translationX(toX)
-                            .setDuration(260L)
+                            .setDuration(320L)
                             .setInterpolator(new PathInterpolator(0.22f, 1f, 0.36f, 1f))
                             .start();
                 } else {

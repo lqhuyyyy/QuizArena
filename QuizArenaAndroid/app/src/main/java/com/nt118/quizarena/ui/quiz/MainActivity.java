@@ -395,7 +395,7 @@ public class MainActivity extends AppCompatActivity {
         rvQuizSets.animate()
                 .alpha(0f)
                 .translationY(offsetPx * 0.5f)
-                .setDuration(100L)
+                .setDuration(130L)
                 .setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f))
                 .withEndAction(() -> {
                     quizSetAdapter.submitList(nextItems);
@@ -403,7 +403,7 @@ public class MainActivity extends AppCompatActivity {
                     rvQuizSets.animate()
                             .alpha(1f)
                             .translationY(0f)
-                            .setDuration(220L)
+                            .setDuration(280L)
                             .setInterpolator(new PathInterpolator(0.22f, 1f, 0.36f, 1f))
                             .start();
                 })

@@ -265,14 +265,14 @@ public class LoginActivity extends AppCompatActivity {
                 ObjectAnimator.ofFloat(cardSplashLogo, View.SCALE_X, 0.75f, 1.05f),
                 ObjectAnimator.ofFloat(cardSplashLogo, View.SCALE_Y, 0.75f, 1.05f)
         );
-        pop.setDuration(420L);
-        pop.setInterpolator(new OvershootInterpolator(1.2f));
+        pop.setDuration(520L);
+        pop.setInterpolator(new OvershootInterpolator(1.15f));
         pop.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
                 if (isFinishing() || isDestroyed() || splashDismissed) return;
                 pendingSplashRunnable = LoginActivity.this::revealOnboardingFromSplash;
-                mainHandler.postDelayed(pendingSplashRunnable, 550L);
+                mainHandler.postDelayed(pendingSplashRunnable, 720L);
             }
         });
         pop.start();
@@ -289,7 +289,7 @@ public class LoginActivity extends AppCompatActivity {
         PathInterpolator decel = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
         ivOnboardingHero.setScaleX(1.06f);
         ivOnboardingHero.setScaleY(1.06f);
-        layoutOnboardingFooter.setTranslationY(dp(26));
+        layoutOnboardingFooter.setTranslationY(dp(28));
         layoutOnboardingFooter.setAlpha(0f);
 
         cardSplashLogo.animate()
@@ -297,13 +297,13 @@ public class LoginActivity extends AppCompatActivity {
                 .scaleY(0.55f)
                 .translationY(-dp(90))
                 .alpha(0f)
-                .setDuration(360L)
+                .setDuration(480L)
                 .setInterpolator(decel)
                 .start();
 
         layoutSplashOverlay.animate()
                 .alpha(0f)
-                .setDuration(340L)
+                .setDuration(460L)
                 .setInterpolator(decel)
                 .withEndAction(() -> layoutSplashOverlay.setVisibility(View.GONE))
                 .start();
@@ -311,15 +311,15 @@ public class LoginActivity extends AppCompatActivity {
         ivOnboardingHero.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(520L)
+                .setDuration(640L)
                 .setInterpolator(decel)
                 .start();
 
         layoutOnboardingFooter.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(120L)
-                .setDuration(420L)
+                .setStartDelay(160L)
+                .setDuration(520L)
                 .setInterpolator(decel)
                 .start();
     }
@@ -333,7 +333,7 @@ public class LoginActivity extends AppCompatActivity {
         }
         PathInterpolator decel = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
         PathInterpolator accel = new PathInterpolator(0.4f, 0f, 1f, 1f);
-        float sheetOffsetPx = dp(48);
+        float sheetOffsetPx = dp(52);
 
         layoutLoginStage.setVisibility(View.VISIBLE);
         layoutLoginStage.setAlpha(0f);
@@ -345,7 +345,7 @@ public class LoginActivity extends AppCompatActivity {
                 .alpha(0f)
                 .scaleX(1.04f)
                 .scaleY(1.04f)
-                .setDuration(220L)
+                .setDuration(300L)
                 .setInterpolator(accel)
                 .withEndAction(() -> layoutOnboardingHero.setVisibility(View.GONE))
                 .start();
@@ -357,8 +357,8 @@ public class LoginActivity extends AppCompatActivity {
                 ObjectAnimator.ofFloat(ivLoginMascotBanner, View.SCALE_Y, 1.07f, 1f),
                 ObjectAnimator.ofFloat(cardLoginSheet, View.TRANSLATION_Y, sheetOffsetPx, 0f)
         );
-        enter.setStartDelay(70L);
-        enter.setDuration(380L);
+        enter.setStartDelay(100L);
+        enter.setDuration(520L);
         enter.setInterpolator(decel);
         enter.start();
     }
@@ -369,7 +369,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (animate && areAnimationsEnabled()) {
             AutoTransition transition = new AutoTransition();
-            transition.setDuration(240L);
+            transition.setDuration(310L);
             transition.setInterpolator(new PathInterpolator(0.4f, 0f, 0.2f, 1f));
             TransitionManager.beginDelayedTransition(cardLoginSheet, transition);
         }
