@@ -36,17 +36,31 @@
         <!-- ================================================================ -->
         <!-- PHÂN HỆ THÀNH VIÊN 1 (Lê Quang Huy): AI PDF, Firestore & Solo    -->
         <!-- ================================================================ -->
-        <activity android:name=".ui.quiz.MainActivity" android:exported="false" />
-        <activity android:name=".ui.quiz.AiGenerateActivity" android:exported="false" />
-        <activity android:name=".ui.quiz.QuizDetailActivity" android:exported="false" />
-        <activity android:name=".ui.quiz.SoloQuizActivity" android:exported="false" />
+        <activity
+            android:name=".ui.quiz.MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.AiGenerateActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.QuizDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.SoloQuizActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
 
         <!-- ================================================================ -->
         <!-- PHÂN HỆ THÀNH VIÊN 2 (Nguyễn Thái Hùng): Social Auth & Đấu trường PIN -->
         <!-- ================================================================ -->
         <activity
             android:name=".ui.auth.LoginActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.QuizArena.EdgeToEdge"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

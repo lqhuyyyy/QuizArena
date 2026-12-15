@@ -1,15 +1,18 @@
 package com.nt118.quizarena.adapter;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizSet;
@@ -20,6 +23,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * Adapter hiển thị lưới 2 cột nền sáng mềm chuẩn phong cách VID_THAM_KHAO.mp4.
+ */
 public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHolder> {
 
     public interface OnQuizClickListener {
@@ -73,46 +79,47 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         QuizSet quiz = items.get(position);
-        holder.tvTitle.setText(quiz.getTitle() != null ? quiz.getTitle() : "Bộ đề QuizArena");
+        Context ctx = holder.itemView.getContext();
 
-        String generatedBy = quiz.getGeneratedBy() != null ? quiz.getGeneratedBy().toLowerCase(Locale.US) : "";
-        if (generatedBy.contains("gemini")) {
-            holder.tvCategory.setText("✨ Gemini AI");
-        } else if (quiz.getId() != null && quiz.getId().startsWith("seed_")) {
-            holder.tvCategory.setText("🎓 Mẫu NT118");
-        } else {
-            holder.tvCategory.setText("📚 Chuyên ngành");
-        }
-
-        String diff = quiz.getDifficulty() != null ? quiz.getDifficulty().toLowerCase(Locale.US) : "medium";
-        if ("easy".equals(diff)) {
-            holder.tvDifficulty.setText("Dễ");
-            holder.tvDifficulty.setBackgroundResource(R.drawable.bg_pill_green);
-            holder.tvDifficulty.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_success_text));
-        } else if ("hard".equals(diff)) {
-            holder.tvDifficulty.setText("Khó");
-            holder.tvDifficulty.setBackgroundResource(R.drawable.bg_pill_red);
-            holder.tvDifficulty.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_danger_text));
-        } else {
-            holder.tvDifficulty.setText("Trung bình");
-            holder.tvDifficulty.setBackgroundResource(R.drawable.bg_pill_amber);
-            holder.tvDifficulty.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_amber_text));
-        }
-
-        holder.tvVisibilityBadge.setVisibility(quiz.isPublicQuiz() ? View.GONE : View.VISIBLE);
+        holder.tvTitle.setText(quiz.getTitle() != null ? quiz.getTitle() : "Bộ đề Quiz Arena");
 
         List<Question> questions = quiz.getQuestions();
         int count = questions != null ? questions.size() : 0;
         int secPerQ = (questions != null && !questions.isEmpty() && questions.get(0) != null)
                 ? questions.get(0).getTimeLimitSec() : 15;
-        holder.tvQuestionMeta.setText("⏱ " + count + " câu • " + secPerQ + "s/câu");
 
+        String diff = quiz.getDifficulty() != null ? quiz.getDifficulty().toLowerCase(Locale.US) : "medium";
+        String diffLabel = "easy".equals(diff) ? "Dễ" : ("hard".equals(diff) ? "Khó" : "Trung bình");
         boolean isSavedOffline = quiz.getId() != null && offlineQuizIds.contains(quiz.getId());
-        holder.tvOfflineBadge.setVisibility(isSavedOffline ? View.VISIBLE : View.GONE);
+        String generatedBy = quiz.getGeneratedBy() != null ? quiz.getGeneratedBy().toLowerCase(Locale.US) : "";
+
+        // Phối màu huy hiệu tròn trực quan theo nguồn/độ khó
+        if (isSavedOffline) {
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_success_soft));
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_category_offline);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_success));
+            holder.tvOverlayBadge.setText("✓ SQLite • " + diffLabel);
+        } else if (generatedBy.contains("gemini")) {
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.brand_coral_soft));
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_ai);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.brand_coral));
+            holder.tvOverlayBadge.setText("AI • " + diffLabel);
+        } else if ("hard".equals(diff)) {
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_amber_soft));
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_arena);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_accent));
+            holder.tvOverlayBadge.setText("🔥 " + diffLabel);
+        } else {
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_primary_soft));
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_arena);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_primary));
+            holder.tvOverlayBadge.setText(diffLabel);
+        }
 
         String creator = quiz.getCreatorName() != null && !quiz.getCreatorName().isEmpty()
-                ? quiz.getCreatorName() : "QuizArena AI";
-        holder.tvCreator.setText("👤 " + creator);
+                ? quiz.getCreatorName() : "Quiz Arena AI";
+        holder.tvSubtitle.setText(quiz.isPublicQuiz() ? creator : "🔒 Riêng tư • " + creator);
+        holder.tvMetaStat.setText(count + " câu · " + secPerQ + "s");
 
         boolean isOwner = !currentUserUid.isEmpty()
                 && quiz.getCreatorUid() != null
@@ -120,7 +127,6 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
         boolean canDelete = deleteListener != null && (offlineTabMode || isOwner);
         if (canDelete) {
             holder.btnDelete.setVisibility(View.VISIBLE);
-            holder.btnDelete.setText(offlineTabMode ? "🗑 Gỡ" : "🗑 Xóa");
             holder.btnDelete.setOnClickListener(v -> deleteListener.onQuizDeleteRequested(quiz));
         } else {
             holder.btnDelete.setVisibility(View.GONE);
@@ -140,26 +146,24 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView tvCategory;
-        final TextView tvDifficulty;
-        final TextView tvVisibilityBadge;
+        final MaterialCardView cardMedallion;
+        final ImageView ivMedallionIcon;
+        final TextView tvOverlayBadge;
+        final ImageButton btnDelete;
         final TextView tvTitle;
-        final TextView tvQuestionMeta;
-        final TextView tvOfflineBadge;
-        final TextView tvCreator;
-        final MaterialButton btnDelete;
-        final MaterialButton btnPlayNow;
+        final TextView tvSubtitle;
+        final TextView tvMetaStat;
+        final ImageButton btnPlayNow;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvCategory = itemView.findViewById(R.id.tvItemCategory);
-            tvDifficulty = itemView.findViewById(R.id.tvItemDifficulty);
-            tvVisibilityBadge = itemView.findViewById(R.id.tvItemVisibilityBadge);
-            tvTitle = itemView.findViewById(R.id.tvItemQuizTitle);
-            tvQuestionMeta = itemView.findViewById(R.id.tvItemQuestionMeta);
-            tvOfflineBadge = itemView.findViewById(R.id.tvItemOfflineBadge);
-            tvCreator = itemView.findViewById(R.id.tvItemCreator);
+            cardMedallion = itemView.findViewById(R.id.cardQuizMedallion);
+            ivMedallionIcon = itemView.findViewById(R.id.ivItemMedallionIcon);
+            tvOverlayBadge = itemView.findViewById(R.id.tvItemOverlayBadge);
             btnDelete = itemView.findViewById(R.id.btnItemDelete);
+            tvTitle = itemView.findViewById(R.id.tvItemQuizTitle);
+            tvSubtitle = itemView.findViewById(R.id.tvItemSubtitle);
+            tvMetaStat = itemView.findViewById(R.id.tvItemMetaStat);
             btnPlayNow = itemView.findViewById(R.id.btnItemPlayNow);
         }
     }

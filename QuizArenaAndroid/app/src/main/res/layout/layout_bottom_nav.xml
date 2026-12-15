@@ -1,10 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.bottomnavigation.BottomNavigationView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/bottomNavView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/arena_surface"
-    app:elevation="8dp"
-    app:labelVisibilityMode="labeled"
-    app:menu="@menu/menu_bottom_nav" />
+    android:layout_gravity="bottom"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="16dp">
+
+    <!-- Floating Jet-Black Pill Bottom Dock (chuẩn thiết kế VID_THAM_KHAO.mp4) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardFloatingDock"
+        android:layout_width="292dp"
+        android:layout_height="64dp"
+        android:layout_gravity="center_horizontal"
+        app:cardBackgroundColor="@color/dock_bg"
+        app:cardCornerRadius="32dp"
+        app:cardElevation="12dp"
+        app:strokeColor="@color/dock_stroke"
+        app:strokeWidth="1dp">
+
+        <FrameLayout
+            android:id="@+id/dockTrack"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:paddingHorizontal="10dp">
+
+            <!-- Vòng tròn Cam San Hô #FF4D24 trượt mượt theo tab đang chọn -->
+            <View
+                android:id="@+id/viewDockActiveIndicator"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_gravity="start|center_vertical"
+                android:background="@drawable/bg_dock_active_circle" />
+
+            <!-- 4 Tab điều hướng -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:weightSum="4">
+
+                <FrameLayout
+                    android:id="@id/nav_home"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Trang chủ"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:id="@+id/ivDockHome"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_home"
+                        app:tint="@color/dock_icon_inactive" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@id/nav_ai"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Tạo đề AI"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:id="@+id/ivDockAi"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_ai"
+                        app:tint="@color/dock_icon_inactive" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@id/nav_arena"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Đấu trường"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:id="@+id/ivDockArena"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_arena"
+                        app:tint="@color/dock_icon_inactive" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@id/nav_history"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Lịch sử"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:id="@+id/ivDockHistory"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_profile"
+                        app:tint="@color/dock_icon_inactive" />
+                </FrameLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+</FrameLayout>

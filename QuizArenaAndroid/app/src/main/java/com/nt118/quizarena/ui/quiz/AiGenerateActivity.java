@@ -19,7 +19,6 @@ import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -104,17 +103,15 @@ public class AiGenerateActivity extends AppCompatActivity {
         setupPreviewList();
         setupActions();
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottomNavView);
+        View bottomNav = findViewById(R.id.bottomNavView);
         BottomNavHelper.setup(this, bottomNav, R.id.nav_ai);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        BottomNavigationView bottomNav = findViewById(R.id.bottomNavView);
-        if (bottomNav != null) {
-            bottomNav.setSelectedItemId(R.id.nav_ai);
-        }
+        View bottomNav = findViewById(R.id.bottomNavView);
+        BottomNavHelper.select(bottomNav, R.id.nav_ai);
     }
 
     @Override

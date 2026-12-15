@@ -1,158 +1,195 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/arena_bg"
-    android:orientation="vertical">
-
-    <!-- Top App Bar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/arena_surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="✨ Tạo Đề Bằng Gemini AI"
-            android:textColor="@color/arena_text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_pill_cyan"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:text="Gemini 4 Hydrogen"
-            android:textColor="@color/arena_secondary"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+    android:background="@color/canvas_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollAiGenerate"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="104dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="18dp">
 
-            <!-- Khung Dropzone tải PDF viền đứt nét chuẩn Stitch 02_ai_quiz_generator -->
+            <!-- Header Editorial -->
             <LinearLayout
-                android:id="@+id/layoutDropzonePdf"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_dashed_dropzone"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:background="@drawable/bg_circle_soft"
-                    android:gravity="center"
-                    android:text="📄"
-                    android:textSize="24sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Tải lên tài liệu học phần"
-                    android:textColor="@color/arena_text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="Hỗ trợ slide bài giảng PDF hoặc TXT tối đa 20MB"
-                    android:textColor="@color/arena_text_muted"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvSelectedFile"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_pill_indigo"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="Chưa chọn tài liệu đính kèm"
-                    android:textColor="@color/arena_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="-0.025"
+                        android:text="Tạo Đề Gemini AI"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="25sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tải slide PDF/TXT hoặc nhập chủ đề học phần"
+                        android:textColor="@color/ink_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPickPdf"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="Chọn file PDF / TXT"
-                        android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnClearSelectedFile"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="✕ Bỏ chọn"
-                        android:textAllCaps="false"
-                        android:textColor="@color/arena_danger_text"
-                        android:visibility="gone" />
-                </LinearLayout>
+                    android:background="@drawable/bg_pill_dark_overlay"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="✨ Gemini AI"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Ô nhập tóm tắt / chủ đề -->
+            <!-- Dropzone tải PDF nền mềm hiện đại -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                app:cardBackgroundColor="@color/surface_card_soft"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/stroke_subtle"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/layoutDropzonePdf"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        app:cardBackgroundColor="@color/brand_coral_soft"
+                        app:cardCornerRadius="28dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="📄"
+                            android:textSize="24sp" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Tải lên tài liệu PDF / TXT"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="15.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:gravity="center"
+                        android:text="Hỗ trợ slide bài giảng tối đa 20MB"
+                        android:textColor="@color/ink_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvSelectedFile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_pill_input"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:text="Chưa chọn tài liệu đính kèm"
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickPdf"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Chọn file PDF / TXT"
+                            android:textAllCaps="false"
+                            android:textColor="@color/ink_primary"
+                            app:backgroundTint="@color/surface_social_btn"
+                            app:cornerRadius="20dp"
+                            app:strokeColor="@color/stroke_subtle" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClearSelectedFile"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="✕ Bỏ chọn"
+                            android:textAllCaps="false"
+                            android:textColor="@color/brand_coral"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Ô nhập tóm tắt / chủ đề mềm -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="📝 Hoặc nhập chủ đề / ghi chú bài giảng:"
-                android:textColor="@color/arena_text_primary"
+                android:text="Hoặc nhập chủ đề / ghi chú bài giảng"
+                android:textColor="@color/ink_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/edtPromptTopic"
                 android:layout_width="match_parent"
-                android:layout_height="108dp"
+                android:layout_height="104dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_soft_input"
+                android:background="@drawable/bg_pill_input"
                 android:gravity="top|start"
                 android:hint="Ví dụ: Tầng Giao vận TCP/IP, bắt tay 3 bước SYN, SYN-ACK, ACK và kiểm soát luồng..."
                 android:inputType="textMultiLine"
                 android:padding="14dp"
-                android:textColor="@color/arena_text_primary"
-                android:textColorHint="@color/arena_text_muted"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_muted"
                 android:textSize="14sp" />
 
             <!-- Thẻ chọn Số câu & Độ khó -->
@@ -160,23 +197,23 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                app:cardBackgroundColor="@color/arena_surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/arena_border"
+                app:cardBackgroundColor="@color/surface_card_soft"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/surface_card_stroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:padding="16dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Số lượng câu hỏi trắc nghiệm:"
-                        android:textColor="@color/arena_text_primary"
+                        android:text="Số lượng câu hỏi"
+                        android:textColor="@color/ink_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -215,8 +252,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Độ khó kiến thức đánh giá:"
-                        android:textColor="@color/arena_text_primary"
+                        android:text="Độ khó kiến thức"
+                        android:textColor="@color/ink_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -253,20 +290,21 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Nút gọi Gemini AI -->
+            <!-- Nút chính Pill Cam San Hô #FF4D24 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGenerateQuizAi"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="54dp"
                 android:layout_marginTop="16dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="✨ Gọi Gemini AI Sinh Bộ Câu Hỏi"
                 android:textAllCaps="false"
+                android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/arena_primary_container"
-                app:cornerRadius="14dp" />
+                app:backgroundTint="@color/brand_coral"
+                app:cornerRadius="27dp" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progressAiGenerating"
@@ -275,7 +313,7 @@
                 android:layout_marginTop="10dp"
                 android:indeterminate="true"
                 android:visibility="gone"
-                app:indicatorColor="@color/arena_primary" />
+                app:indicatorColor="@color/brand_coral" />
 
             <TextView
                 android:id="@+id/tvAiLoadingStatus"
@@ -284,7 +322,7 @@
                 android:layout_marginTop="6dp"
                 android:gravity="center"
                 android:text="🤖 Gemini AI đang đọc tài liệu và biên soạn câu hỏi..."
-                android:textColor="@color/arena_primary"
+                android:textColor="@color/brand_coral"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -294,24 +332,24 @@
                 android:id="@+id/layoutDraftEditorSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="18dp"
                 android:orientation="vertical"
                 android:visibility="gone">
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/arena_surface"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="1dp"
-                    app:strokeColor="@color/arena_border"
+                    app:cardBackgroundColor="@color/surface_card_soft"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/surface_card_stroke"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="14dp">
+                        android:padding="16dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -324,7 +362,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="✏️ Chỉnh sửa trước khi lưu"
-                                android:textColor="@color/arena_text_primary"
+                                android:textColor="@color/ink_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
 
@@ -332,11 +370,11 @@
                                 android:id="@+id/tvDraftModelBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_pill_cyan"
-                                android:paddingHorizontal="8dp"
+                                android:background="@drawable/bg_pill_dark_overlay"
+                                android:paddingHorizontal="10dp"
                                 android:paddingVertical="3dp"
                                 android:text="✨ Gemini AI"
-                                android:textColor="@color/arena_secondary"
+                                android:textColor="#FFFFFF"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -344,15 +382,15 @@
                         <EditText
                             android:id="@+id/edtDraftQuizTitle"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_soft_input"
+                            android:background="@drawable/bg_pill_input"
                             android:hint="Tiêu đề bộ đề trắc nghiệm..."
                             android:inputType="textCapSentences"
                             android:maxLines="2"
-                            android:paddingHorizontal="12dp"
-                            android:textColor="@color/arena_text_primary"
-                            android:textColorHint="@color/arena_text_muted"
+                            android:paddingHorizontal="14dp"
+                            android:textColor="@color/ink_primary"
+                            android:textColorHint="@color/ink_muted"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -363,7 +401,7 @@
                             android:layout_marginTop="8dp"
                             android:checked="true"
                             android:text="Công khai bộ đề cho mọi người"
-                            android:textColor="@color/arena_text_secondary"
+                            android:textColor="@color/ink_secondary"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -374,7 +412,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:text="Xem trước câu hỏi vừa tạo"
-                    android:textColor="@color/arena_text_primary"
+                    android:textColor="@color/ink_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -388,15 +426,16 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveQuizFirestore"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="10dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="☁️ Lưu vào Ngân hàng đề &amp; Mở chi tiết"
                     android:textAllCaps="false"
+                    android:textColor="@color/cta_jet_text"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/arena_primary"
-                    app:cornerRadius="14dp" />
+                    app:backgroundTint="@color/cta_jet_bg"
+                    app:cornerRadius="27dp" />
             </LinearLayout>
 
         </LinearLayout>
@@ -404,4 +443,4 @@
 
     <include layout="@layout/layout_bottom_nav" />
 
-</LinearLayout>
+</FrameLayout>

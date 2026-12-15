@@ -4,48 +4,48 @@
     android:id="@+id/rootLoginFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/arena_bg"
-    android:clipChildren="false"
-    android:clipToPadding="false">
+    android:background="@color/canvas_bg">
 
-    <!-- Vầng sáng nhẹ phía sau logo ở pha mở màn (Minimalism + Ambient Glow) -->
-    <View
-        android:id="@+id/viewSplashGlow"
-        android:layout_width="240dp"
-        android:layout_height="240dp"
-        android:layout_gravity="center"
-        android:alpha="0"
-        android:background="@drawable/bg_splash_glow"
-        android:importantForAccessibility="no" />
-
+    <!-- ==================================================================== -->
+    <!-- LỚP 1: MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ (Banner Mascot 3D + Tấm thẻ trắng 32dp) -->
+    <!-- Luôn VISIBLE bên dưới để tương thích 100% với Espresso LoginActivityUiTest -->
+    <!-- ==================================================================== -->
     <ScrollView
-        android:id="@+id/scrollLoginRoot"
+        android:id="@+id/layoutLoginStage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        android:background="@color/canvas_bg"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
-        <LinearLayout
-            android:id="@+id/layoutLoginContainer"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="28dp"
-            android:paddingBottom="24dp">
+            android:layout_height="wrap_content">
 
-            <!-- Hero Logo duy nhất: bắt đầu phóng lớn ở chính giữa màn hình trống rồi thu nhỏ trượt lên đây -->
+            <!-- Banner Mascot 3D tràn viền nửa trên -->
+            <ImageView
+                android:id="@+id/ivLoginMascotBanner"
+                android:layout_width="0dp"
+                android:layout_height="240dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_hero_login_mascot"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!-- Huy hiệu logo Quiz Arena nhỏ ở góc trên trái của banner -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardLoginHeroLogo"
-                android:layout_width="68dp"
-                android:layout_height="68dp"
+                android:id="@+id/cardLoginMiniLogo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginTop="42dp"
                 app:cardBackgroundColor="@android:color/transparent"
-                app:cardCornerRadius="18dp"
+                app:cardCornerRadius="12dp"
                 app:cardElevation="6dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 app:strokeWidth="0dp">
 
                 <ImageView
@@ -56,302 +56,440 @@
                     android:src="@drawable/ic_app_logo" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Nhóm nội dung Đăng nhập / Đăng ký hiện dần mượt mà sau khi logo thu nhỏ -->
+            <!-- Tấm thẻ trắng bo góc lớn 32dp chồng mượt lên đáy banner Mascot 3D -->
             <LinearLayout
-                android:id="@+id/layoutAuthRevealGroup"
-                android:layout_width="match_parent"
+                android:id="@+id/cardLoginSheet"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+                android:layout_marginTop="-32dp"
+                android:background="@drawable/bg_login_sheet_top"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="24dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivLoginMascotBanner"
+                app:layout_constraintVertical_bias="0">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvAuthCardHeading"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:letterSpacing="-0.02"
-                    android:text="@string/app_name"
-                    android:textColor="@color/arena_text_primary"
-                    android:textSize="26sp"
+                    android:letterSpacing="-0.025"
+                    android:text="Chào mừng trở lại"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="27sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvAuthCardSubtitle"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="Ôn tập thông minh • Đấu trường thời gian thực"
-                    android:textColor="@color/arena_text_secondary"
+                    android:text="Đăng nhập để tiếp tục hành trình ôn tập &amp; thi đấu."
+                    android:textColor="@color/ink_muted"
                     android:textSize="13sp" />
 
-                <!-- Segmented Control (Qiaomu UI pattern): chuyển mượt Đăng nhập | Đăng ký -->
+                <!-- Ô Tên hiển thị (chỉ hiện mượt khi chuyển sang chế độ Đăng ký) -->
                 <LinearLayout
-                    android:id="@+id/layoutAuthSegment"
+                    android:id="@+id/boxInputName"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="18dp"
-                    android:background="@drawable/bg_segment_track"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_pill_input"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="4dp">
+                    android:paddingHorizontal="16dp"
+                    android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/btnTabLogin"
+                    <ImageView
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_input_person"
+                        app:tint="@color/ink_muted" />
+
+                    <EditText
+                        android:id="@+id/edtLoginDisplayName"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_segment_active"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="Đăng nhập"
-                        android:textColor="@color/arena_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:background="@null"
+                        android:hint="Tên hiển thị trong phòng đấu"
+                        android:inputType="textPersonName"
+                        android:maxLines="1"
+                        android:textColor="@color/ink_primary"
+                        android:textColorHint="@color/ink_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/btnTabRegister"
+                <!-- Ô nhập Email (nền xám mềm #F5F5F7, bo 16dp) -->
+                <LinearLayout
+                    android:id="@+id/boxInputEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_pill_input"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
+
+                    <ImageView
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_input_mail"
+                        app:tint="@color/ink_muted" />
+
+                    <EditText
+                        android:id="@+id/edtLoginEmail"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="Đăng ký"
-                        android:textColor="@color/arena_text_secondary"
-                        android:textSize="14sp"
+                        android:background="@null"
+                        android:hint="Email sinh viên"
+                        android:inputType="textEmailAddress"
+                        android:maxLines="1"
+                        android:textColor="@color/ink_primary"
+                        android:textColorHint="@color/ink_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <!-- Ô nhập Mật khẩu + nút mắt ẩn/hiện -->
+                <LinearLayout
+                    android:id="@+id/boxInputPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_pill_input"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="8dp">
+
+                    <ImageView
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_input_lock"
+                        app:tint="@color/ink_muted" />
+
+                    <EditText
+                        android:id="@+id/edtLoginPassword"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="Mật khẩu"
+                        android:inputType="textPassword"
+                        android:maxLines="1"
+                        android:textColor="@color/ink_primary"
+                        android:textColorHint="@color/ink_muted"
+                        android:textSize="14sp" />
+
+                    <ImageButton
+                        android:id="@+id/btnTogglePasswordVisibility"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Hiện/Ẩn mật khẩu"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_eye_toggle"
+                        app:tint="@color/ink_muted" />
+                </LinearLayout>
+
+                <!-- Hàng Ghi nhớ đăng nhập & Quên mật khẩu -->
+                <LinearLayout
+                    android:id="@+id/layoutLoginOptionsRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/cbRememberLogin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:checked="true"
+                        android:minHeight="36dp"
+                        android:text="Ghi nhớ đăng nhập"
+                        android:textColor="@color/ink_secondary"
+                        android:textSize="12.5sp"
+                        app:buttonTint="@color/brand_coral" />
+
+                    <TextView
+                        android:id="@+id/tvForgotPassword"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingVertical="6dp"
+                        android:text="Quên mật khẩu?"
+                        android:textColor="@color/brand_coral"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Thẻ biểu mẫu xác thực chuẩn Qiaomu Form Field -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardAuthForm"
+                <!-- Nút chính Pill Cam San Hô #FF4D24 -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLoginSubmit"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="14dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Đăng Nhập"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/brand_coral"
+                    app:cornerRadius="27dp" />
+
+                <!-- Dòng chia "Hoặc tiếp tục với" -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@color/arena_surface"
-                    app:cardCornerRadius="22dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="@color/arena_border"
-                    app:strokeWidth="1dp">
+                    android:layout_marginVertical="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:id="@+id/layoutAuthFormFields"
-                        android:layout_width="match_parent"
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="@color/stroke_subtle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
+                        android:layout_marginHorizontal="12dp"
+                        android:text="Hoặc tiếp tục với"
+                        android:textColor="@color/ink_muted"
+                        android:textSize="12sp" />
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="@color/stroke_subtle" />
+                </LinearLayout>
 
-                            <TextView
-                                android:id="@+id/tvAuthCardHeading"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Chào mừng trở lại"
-                                android:textColor="@color/arena_text_primary"
-                                android:textSize="18sp"
-                                android:textStyle="bold" />
+                <!-- 2 Nút Social Login đặt ngang song song chuẩn video (Google | Facebook) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="@drawable/bg_badge_soft_indigo"
-                                android:paddingHorizontal="10dp"
-                                android:paddingVertical="3dp"
-                                android:text="Cổng sinh viên"
-                                android:textColor="@color/arena_primary"
-                                android:textSize="11sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGoogleSignIn"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Google"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/surface_social_btn"
+                        app:cornerRadius="16dp"
+                        app:icon="@drawable/ic_social_google"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="20dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/stroke_subtle"
+                        app:strokeWidth="1dp" />
 
-                        <!-- Trường Tên hiển thị (chỉ mở mượt khi chuyển sang tab Đăng ký) -->
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilLoginDisplayName"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:hint="Tên hiển thị trong phòng đấu"
-                            android:visibility="gone"
-                            app:boxCornerRadiusBottomEnd="12dp"
-                            app:boxCornerRadiusBottomStart="12dp"
-                            app:boxCornerRadiusTopEnd="12dp"
-                            app:boxCornerRadiusTopStart="12dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFacebookSignIn"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Facebook"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/surface_social_btn"
+                        app:cornerRadius="16dp"
+                        app:icon="@drawable/ic_social_facebook"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="20dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/stroke_subtle"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtLoginDisplayName"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textPersonName"
-                                android:maxLines="1" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:hint="Email sinh viên"
-                            app:boxCornerRadiusBottomEnd="12dp"
-                            app:boxCornerRadiusBottomStart="12dp"
-                            app:boxCornerRadiusTopEnd="12dp"
-                            app:boxCornerRadiusTopStart="12dp">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtLoginEmail"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textEmailAddress"
-                                android:maxLines="1" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:hint="Mật khẩu"
-                            app:boxCornerRadiusBottomEnd="12dp"
-                            app:boxCornerRadiusBottomStart="12dp"
-                            app:boxCornerRadiusTopEnd="12dp"
-                            app:boxCornerRadiusTopStart="12dp"
-                            app:endIconMode="password_toggle">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtLoginPassword"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textPassword"
-                                android:maxLines="1" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <LinearLayout
-                            android:id="@+id/layoutLoginOptionsRow"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <CheckBox
-                                android:id="@+id/cbRememberLogin"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:checked="true"
-                                android:text="Ghi nhớ đăng nhập"
-                                android:textColor="@color/arena_text_secondary"
-                                android:textSize="13sp" />
-
-                            <TextView
-                                android:id="@+id/tvForgotPassword"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:paddingVertical="6dp"
-                                android:text="Quên mật khẩu?"
-                                android:textColor="@color/arena_primary"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnLoginSubmit"
-                            android:layout_width="match_parent"
-                            android:layout_height="50dp"
-                            android:layout_marginTop="10dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:text="Đăng Nhập"
-                            android:textAllCaps="false"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            app:backgroundTint="@color/arena_primary_container"
-                            app:cornerRadius="14dp" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginVertical="12dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <View
-                                android:layout_width="0dp"
-                                android:layout_height="1dp"
-                                android:layout_weight="1"
-                                android:background="@color/arena_border" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="10dp"
-                                android:text="Hoặc tiếp tục với"
-                                android:textColor="@color/arena_text_muted"
-                                android:textSize="12sp" />
-
-                            <View
-                                android:layout_width="0dp"
-                                android:layout_height="1dp"
-                                android:layout_weight="1"
-                                android:background="@color/arena_border" />
-                        </LinearLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnGoogleSignIn"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:text="Tiếp tục với Google"
-                            android:textAllCaps="false"
-                            android:textColor="@color/arena_text_primary"
-                            android:textSize="14sp"
-                            app:cornerRadius="14dp"
-                            app:strokeColor="@color/google_btn_stroke" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnFacebookSignIn"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_marginTop="8dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:text="Tiếp tục với Facebook"
-                            android:textAllCaps="false"
-                            android:textColor="@color/white"
-                            android:textSize="14sp"
-                            app:backgroundTint="@color/facebook_blue"
-                            app:cornerRadius="14dp" />
-
-                        <ProgressBar
-                            android:id="@+id/loginProgressBar"
-                            style="?android:attr/progressBarStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:layout_marginTop="10dp"
-                            android:visibility="gone" />
-
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGoRegister"
-                    style="@style/Widget.Material3.Button.TextButton"
+                <ProgressBar
+                    android:id="@+id/loginProgressBar"
+                    style="?android:attr/progressBarStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone" />
+
+                <!-- Chân trang: Chuyển Đăng ký + Khám phá chế độ Khách -->
+                <TextView
+                    android:id="@+id/btnGoRegister"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="18dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
                     android:text="Chưa có tài khoản? Đăng ký ngay"
-                    android:textAllCaps="false"
-                    android:textColor="@color/arena_primary" />
+                    android:textColor="@color/ink_muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnBrowseAsGuest"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="4dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:text="Khám phá nhanh (Chế độ Khách) →"
+                    android:textColor="@color/brand_coral"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
+
+    <!-- ==================================================================== -->
+    <!-- LỚP 2: MÀN HÌNH ONBOARDING HERO 3D (ẩn ngay khi tắt animation / test) -->
+    <!-- ==================================================================== -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutOnboardingHero"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/canvas_bg"
+        android:clickable="true"
+        android:elevation="14dp"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivOnboardingHero"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/app_name"
+            android:scaleType="centerCrop"
+            android:src="@drawable/img_hero_onboarding"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_percent="0.72"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Scrim phai mượt từ đáy ảnh 3D sang nền trắng -->
+        <View
+            android:layout_width="0dp"
+            android:layout_height="220dp"
+            android:background="@drawable/bg_onboarding_scrim"
+            app:layout_constraintBottom_toBottomOf="@id/ivOnboardingHero"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Cụm tiêu đề 2 dòng + nút pill đen tuyền "Bắt đầu ngay" -->
+        <LinearLayout
+            android:id="@+id/layoutOnboardingFooter"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingBottom="28dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:letterSpacing="-0.025"
+                android:lineSpacingExtra="2dp"
+                android:text="Chinh phục Tri thức,\nTừng Bước Một"
+                android:textColor="@color/ink_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="Tạo đề bằng Gemini AI, tự luyện Offline &amp; thi đấu PIN 6 số"
+                android:textColor="@color/ink_muted"
+                android:textSize="13.5sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGetStarted"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Bắt đầu ngay"
+                android:textAllCaps="false"
+                android:textColor="@color/cta_jet_text"
+                android:textSize="15.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/cta_jet_bg"
+                app:cornerRadius="28dp" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- ==================================================================== -->
+    <!-- LỚP 3: SPLASH LOGO NGẮN MỞ MÀN (Logo Quiz Arena phóng lớn rồi tan mượt) -->
+    <!-- ==================================================================== -->
+    <FrameLayout
+        android:id="@+id/layoutSplashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/canvas_bg"
+        android:clickable="true"
+        android:elevation="20dp"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSplashLogo"
+            android:layout_width="136dp"
+            android:layout_height="136dp"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="32dp"
+            app:cardElevation="10dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_name"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_app_logo" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
 </FrameLayout>

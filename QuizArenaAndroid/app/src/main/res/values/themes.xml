@@ -6,4 +6,19 @@
         <item name="android:windowBackground">@color/arena_bg</item>
         <item name="android:statusBarColor">@color/arena_primary_dark</item>
     </style>
+
+    <!-- Theme hiện đại nền sáng sạch (dành cho các màn hình redesign theo VID_THAM_KHAO) -->
+    <style name="Theme.QuizArena.Modern" parent="Theme.QuizArena">
+        <item name="colorPrimary">@color/brand_coral</item>
+        <item name="android:windowBackground">@color/canvas_bg</item>
+        <item name="android:statusBarColor">@color/canvas_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Theme tràn viền Edge-to-Edge cho màn hình Onboarding & Mascot Login -->
+    <style name="Theme.QuizArena.EdgeToEdge" parent="Theme.QuizArena.Modern">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>
