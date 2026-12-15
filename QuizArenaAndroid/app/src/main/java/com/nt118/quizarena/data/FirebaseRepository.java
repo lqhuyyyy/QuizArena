@@ -6,6 +6,7 @@ import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.SetOptions;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.QuizSet;
@@ -13,7 +14,9 @@ import com.nt118.quizarena.model.UserProfile;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -26,6 +29,17 @@ public class FirebaseRepository {
     public static final String COL_USERS = "users";
     public static final String COL_QUIZ_SETS = "quiz_sets";
     public static final String COL_ATTEMPTS = "attempts";
+    public static final String SUBCOL_SAVED_QUIZZES = "saved_quizzes";
+
+    public static final class UserAccountState {
+        public final int totalScore;
+        public final Boolean darkMode;
+
+        public UserAccountState(int totalScore, Boolean darkMode) {
+            this.totalScore = totalScore;
+            this.darkMode = darkMode;
+        }
+    }
 
     private static FirebaseRepository instance;
     private final List<QuizSet> fallbackQuizSets = new ArrayList<>();
@@ -145,8 +159,26 @@ public class FirebaseRepository {
 
     public void fetchUserTotalScore(Context context, String uid, DataCallback<Integer> callback) {
         if (callback == null) return;
-        if (uid == null || uid.trim().isEmpty() || !isFirebaseConfigured(context)) {
-            callback.onSuccess(0);
+        fetchUserAccountState(context, uid, new DataCallback<UserAccountState>() {
+            @Override
+            public void onSuccess(UserAccountState state) {
+                callback.onSuccess(state != null ? state.totalScore : 0);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+        });
+    }
+
+    /**
+     * Đọc trạng thái tài khoản trên Cloud Firestore (tổng XP + chế độ Dark Mode đã đồng bộ).
+     */
+    public void fetchUserAccountState(Context context, String uid, DataCallback<UserAccountState> callback) {
+        if (callback == null) return;
+        if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) {
+            callback.onSuccess(new UserAccountState(0, null));
             return;
         }
         FirebaseFirestore.getInstance()
@@ -155,9 +187,113 @@ public class FirebaseRepository {
                 .get()
                 .addOnSuccessListener(doc -> {
                     Long score = doc.getLong("totalScore");
-                    callback.onSuccess(score != null ? score.intValue() : 0);
+                    Boolean darkMode = doc.contains("darkMode") ? doc.getBoolean("darkMode") : null;
+                    callback.onSuccess(new UserAccountState(score != null ? score.intValue() : 0, darkMode));
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    /**
+     * Đồng bộ cài đặt Dark Mode của tài khoản lên Cloud Firestore (users/{uid}.darkMode).
+     */
+    public void saveUserDarkMode(Context context, String uid, boolean darkMode) {
+        if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) return;
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("uid", uid);
+        updates.put("darkMode", darkMode);
+        FirebaseFirestore.getInstance()
+                .collection(COL_USERS)
+                .document(uid)
+                .set(updates, SetOptions.merge());
+    }
+
+    /**
+     * Lưu một bộ đề vào danh sách đã lưu riêng của tài khoản trên Cloud Firestore (users/{uid}/saved_quizzes/{quizId}).
+     */
+    public void saveUserSavedQuiz(Context context, String uid, QuizSet quizSet, DataCallback<QuizSet> callback) {
+        if (quizSet == null || quizSet.getId() == null || quizSet.getId().trim().isEmpty()) {
+            if (callback != null) callback.onError("Bộ đề không hợp lệ.");
+            return;
+        }
+        if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) {
+            if (callback != null) callback.onSuccess(quizSet);
+            return;
+        }
+        FirebaseFirestore.getInstance()
+                .collection(COL_USERS)
+                .document(uid)
+                .collection(SUBCOL_SAVED_QUIZZES)
+                .document(quizSet.getId())
+                .set(quizSet)
+                .addOnSuccessListener(unused -> {
+                    if (callback != null) callback.onSuccess(quizSet);
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onError(e.getMessage());
+                });
+    }
+
+    /**
+     * Xóa bộ đề khỏi danh sách đã lưu riêng của tài khoản trên Cloud Firestore.
+     */
+    public void deleteUserSavedQuiz(Context context, String uid, String quizId, DataCallback<Void> callback) {
+        if (quizId == null || quizId.trim().isEmpty()) {
+            if (callback != null) callback.onError("ID bộ đề không hợp lệ.");
+            return;
+        }
+        if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) {
+            if (callback != null) callback.onSuccess(null);
+            return;
+        }
+        FirebaseFirestore.getInstance()
+                .collection(COL_USERS)
+                .document(uid)
+                .collection(SUBCOL_SAVED_QUIZZES)
+                .document(quizId)
+                .delete()
+                .addOnSuccessListener(unused -> {
+                    if (callback != null) callback.onSuccess(null);
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onError(e.getMessage());
+                });
+    }
+
+    /**
+     * Tải toàn bộ danh sách bộ đề đã lưu riêng của tài khoản từ Cloud Firestore (users/{uid}/saved_quizzes).
+     */
+    public void fetchUserSavedQuizzes(Context context, String uid, DataCallback<List<QuizSet>> callback) {
+        if (callback == null) return;
+        if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) {
+            callback.onSuccess(null);
+            return;
+        }
+        FirebaseFirestore.getInstance()
+                .collection(COL_USERS)
+                .document(uid)
+                .collection(SUBCOL_SAVED_QUIZZES)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    List<QuizSet> list = new ArrayList<>();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        QuizSet set = doc.toObject(QuizSet.class);
+                        if (set != null) {
+                            if (set.getId() == null || set.getId().isEmpty()) {
+                                set.setId(doc.getId());
+                            }
+                            list.add(set);
+                        }
+                    }
+                    list.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+                    callback.onSuccess(list);
+                })
+                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+    }
+
+    private boolean isLocalOnlyUid(String uid) {
+        return uid == null || uid.trim().isEmpty()
+                || uid.startsWith("mock_")
+                || uid.startsWith("guest_");
     }
 
     public void saveAttempt(Context context, QuizAttempt attempt, DataCallback<QuizAttempt> callback) {

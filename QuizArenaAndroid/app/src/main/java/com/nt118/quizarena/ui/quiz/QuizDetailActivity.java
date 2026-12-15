@@ -44,6 +44,7 @@ public class QuizDetailActivity extends AppCompatActivity {
 
     private QuizSet quizSet;
     private boolean offlineMode = false;
+    private String currentUserUid = "";
     private OfflineQuizDbHelper offlineDbHelper;
     private MaterialButton btnSaveSqliteOffline;
 
@@ -52,6 +53,7 @@ public class QuizDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_quiz_detail);
 
+        currentUserUid = SocialAuthHelper.resolvePlayerUid(this);
         offlineDbHelper = new OfflineQuizDbHelper(this);
         btnSaveSqliteOffline = findViewById(R.id.btnSaveSqliteOffline);
         findViewById(R.id.btnDetailBack).setOnClickListener(v -> finish());
@@ -172,16 +174,19 @@ public class QuizDetailActivity extends AppCompatActivity {
     }
 
     private void toggleOfflineStorage() {
-        boolean alreadySaved = quizSet.getId() != null && offlineDbHelper.isQuizSavedOffline(quizSet.getId());
+        boolean alreadySaved = quizSet.getId() != null
+                && offlineDbHelper.isQuizSavedOffline(currentUserUid, quizSet.getId());
         if (alreadySaved) {
-            boolean removed = offlineDbHelper.deleteOfflineQuiz(quizSet.getId());
+            boolean removed = offlineDbHelper.deleteOfflineQuiz(currentUserUid, quizSet.getId());
+            FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quizSet.getId(), null);
             if (removed) {
-                Toast.makeText(this, "Đã gỡ bộ đề khỏi bộ nhớ SQLite Offline.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Đã gỡ khỏi danh sách lưu (SQLite & tài khoản Cloud).", Toast.LENGTH_SHORT).show();
             }
         } else {
-            boolean saved = offlineDbHelper.saveQuizOffline(quizSet);
+            boolean saved = offlineDbHelper.saveQuizOffline(currentUserUid, quizSet);
             if (saved) {
-                Toast.makeText(this, "✓ Đã lưu bộ đề vào SQLite Offline để ôn tập không cần mạng!", Toast.LENGTH_SHORT).show();
+                FirebaseRepository.getInstance().saveUserSavedQuiz(this, currentUserUid, quizSet, null);
+                Toast.makeText(this, "✓ Đã lưu Offline (SQLite) & đồng bộ lên tài khoản Firestore!", Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(this, "Không thể lưu bộ đề vào SQLite.", Toast.LENGTH_SHORT).show();
             }
@@ -190,9 +195,10 @@ public class QuizDetailActivity extends AppCompatActivity {
     }
 
     private void refreshOfflineButtonState() {
-        boolean isSaved = quizSet.getId() != null && offlineDbHelper.isQuizSavedOffline(quizSet.getId());
+        boolean isSaved = quizSet.getId() != null
+                && offlineDbHelper.isQuizSavedOffline(currentUserUid, quizSet.getId());
         if (isSaved) {
-            btnSaveSqliteOffline.setText("✓ Đã lưu Offline (Gỡ)");
+            btnSaveSqliteOffline.setText("✓ Đã lưu (Cloud + Offline)");
             btnSaveSqliteOffline.setBackgroundTintList(
                     ColorStateList.valueOf(ContextCompat.getColor(this, R.color.arena_success_soft)));
             btnSaveSqliteOffline.setTextColor(ContextCompat.getColor(this, R.color.arena_success_text));
@@ -200,7 +206,7 @@ public class QuizDetailActivity extends AppCompatActivity {
             btnSaveSqliteOffline.setText("💾 Lưu Offline (SQLite)");
             btnSaveSqliteOffline.setBackgroundTintList(
                     ColorStateList.valueOf(ContextCompat.getColor(this, android.R.color.transparent)));
-            btnSaveSqliteOffline.setTextColor(ContextCompat.getColor(this, R.color.arena_primary));
+            btnSaveSqliteOffline.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
         }
     }
 
@@ -225,7 +231,8 @@ public class QuizDetailActivity extends AppCompatActivity {
                 .setMessage("Bộ đề \"" + quizSet.getTitle() + "\" sẽ bị xóa khỏi Cloud Firestore và bộ nhớ Offline (nếu có).")
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Xóa", (dialog, which) -> {
-                    offlineDbHelper.deleteOfflineQuiz(quizSet.getId());
+                    offlineDbHelper.deleteOfflineQuiz(currentUserUid, quizSet.getId());
+                    FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quizSet.getId(), null);
                     FirebaseRepository.getInstance().deleteQuizSet(this, quizSet.getId(),
                             new FirebaseRepository.DataCallback<Void>() {
                                 @Override

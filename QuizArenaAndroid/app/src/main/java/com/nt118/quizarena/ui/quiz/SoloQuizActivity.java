@@ -323,16 +323,14 @@ public class SoloQuizActivity extends AppCompatActivity {
                 ""
         );
 
-        if (!offlineMode) {
-            SocialAuthHelper.incrementUserTotalScore(this, uid, totalScore);
-        }
+        SocialAuthHelper.incrementUserTotalScore(this, uid, totalScore);
 
         if (offlineMode) {
             String localFeedback = buildLocalFeedback(accuracy, total);
             completedAttempt.setAiFeedback(localFeedback);
             progressSummaryAi.setVisibility(View.GONE);
             tvSummaryAiFeedback.setText(localFeedback);
-            tvSummarySaveStatus.setText("📴 Hoàn thành chế độ Offline (SQLite) — có thể xuất file .txt lưu kết quả");
+            tvSummarySaveStatus.setText("📴 Chế độ Offline — kết quả & XP sẽ tự đồng bộ lên Firestore khi có mạng");
             persistAttempt(false);
         } else {
             progressSummaryAi.setVisibility(View.VISIBLE);

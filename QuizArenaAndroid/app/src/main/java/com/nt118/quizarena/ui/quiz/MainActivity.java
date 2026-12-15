@@ -83,6 +83,7 @@ public class MainActivity extends AppCompatActivity {
     private FilterMode currentFilter = FilterMode.ALL;
     private String currentSearchQuery = "";
     private String currentUserUid = "";
+    private static String lastSyncedThemeUid = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -117,6 +118,7 @@ public class MainActivity extends AppCompatActivity {
         reloadOfflineCache();
         applyFilterAndSearch(false);
         loadCloudQuizSets();
+        syncSavedQuizzesFromCloud();
     }
 
     private void setupEditorialHeadline() {
@@ -143,18 +145,28 @@ public class MainActivity extends AppCompatActivity {
         tvAvatar.setText(String.valueOf(Character.toUpperCase(displayName.charAt(0))));
         btnToggleTheme.setText(sessionManager.isDarkMode() ? "☀️" : "🌙");
 
-        FirebaseRepository.getInstance().fetchUserTotalScore(this, currentUserUid,
-                new FirebaseRepository.DataCallback<Integer>() {
+        FirebaseRepository.getInstance().fetchUserAccountState(this, currentUserUid,
+                new FirebaseRepository.DataCallback<FirebaseRepository.UserAccountState>() {
                     @Override
-                    public void onSuccess(Integer totalScore) {
-                        int safeScore = totalScore != null ? totalScore : 0;
-                        String formatted = NumberFormat.getIntegerInstance(Locale.US).format(safeScore);
+                    public void onSuccess(FirebaseRepository.UserAccountState state) {
+                        if (isFinishing() || isDestroyed() || state == null) return;
+                        String formatted = NumberFormat.getIntegerInstance(Locale.US).format(state.totalScore);
                         tvUserXpBadge.setText("⚡ " + formatted + " XP");
+
+                        if (state.darkMode != null && !currentUserUid.equals(lastSyncedThemeUid)) {
+                            lastSyncedThemeUid = currentUserUid;
+                            if (state.darkMode != sessionManager.isDarkMode()) {
+                                sessionManager.setDarkMode(state.darkMode);
+                                AppCompatDelegate.setDefaultNightMode(
+                                        state.darkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
+                                );
+                            }
+                        }
                     }
 
                     @Override
                     public void onError(String message) {
-                        // Giữ nguyên XP đang hiển thị nếu tạm mất mạng
+                        // Giữ nguyên XP & giao diện đang hiển thị nếu tạm mất mạng
                     }
                 });
     }
@@ -216,6 +228,8 @@ public class MainActivity extends AppCompatActivity {
         btnToggleTheme.setOnClickListener(v -> {
             boolean nextDark = !sessionManager.isDarkMode();
             sessionManager.setDarkMode(nextDark);
+            lastSyncedThemeUid = currentUserUid;
+            FirebaseRepository.getInstance().saveUserDarkMode(this, currentUserUid, nextDark);
             AppCompatDelegate.setDefaultNightMode(
                     nextDark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
             );
@@ -282,9 +296,33 @@ public class MainActivity extends AppCompatActivity {
 
     private void reloadOfflineCache() {
         offlineQuizSets.clear();
-        offlineQuizSets.addAll(offlineDbHelper.getAllOfflineQuizzes());
+        offlineQuizSets.addAll(offlineDbHelper.getAllOfflineQuizzes(currentUserUid));
         offlineQuizIds.clear();
-        offlineQuizIds.addAll(offlineDbHelper.getOfflineQuizIds());
+        offlineQuizIds.addAll(offlineDbHelper.getOfflineQuizIds(currentUserUid));
+    }
+
+    /**
+     * Đồng bộ danh sách bộ đề đã lưu của riêng tài khoản từ Cloud Firestore về SQLite cục bộ.
+     */
+    private void syncSavedQuizzesFromCloud() {
+        final String uidSnapshot = currentUserUid;
+        FirebaseRepository.getInstance().fetchUserSavedQuizzes(this, uidSnapshot,
+                new FirebaseRepository.DataCallback<List<QuizSet>>() {
+                    @Override
+                    public void onSuccess(List<QuizSet> syncedList) {
+                        if (isFinishing() || isDestroyed() || syncedList == null) return;
+                        offlineDbHelper.replaceAllOfflineQuizzes(uidSnapshot, syncedList);
+                        if (uidSnapshot.equals(currentUserUid)) {
+                            reloadOfflineCache();
+                            applyFilterAndSearch(false);
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        // Khi không có mạng, giữ nguyên bộ nhớ đệm SQLite cục bộ
+                    }
+                });
     }
 
     private void loadCloudQuizSets() {
@@ -422,25 +460,30 @@ public class MainActivity extends AppCompatActivity {
         boolean isOfflineTab = (currentFilter == FilterMode.OFFLINE);
         String title = isOfflineTab ? "Gỡ bộ đề Offline?" : "Xóa bộ đề trên Cloud?";
         String message = isOfflineTab
-                ? "Gỡ \"" + quiz.getTitle() + "\" khỏi bộ nhớ SQLite cục bộ? (Dữ liệu Cloud vẫn giữ nguyên)."
+                ? "Gỡ \"" + quiz.getTitle() + "\" khỏi danh sách đã lưu (SQLite & tài khoản Firestore)?"
                 : "Xóa vĩnh viễn \"" + quiz.getTitle() + "\" khỏi Cloud Firestore?";
 
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(message)
                 .setNegativeButton("Hủy", null)
-                .setPositiveButton(isOfflineTab ? "Gỡ Offline" : "Xóa", (dialog, which) -> {
+                .setPositiveButton(isOfflineTab ? "Gỡ đã lưu" : "Xóa", (dialog, which) -> {
                     if (isOfflineTab) {
-                        offlineDbHelper.deleteOfflineQuiz(quiz.getId());
+                        offlineDbHelper.deleteOfflineQuiz(currentUserUid, quiz.getId());
+                        FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quiz.getId(), null);
                         reloadOfflineCache();
                         applyFilterAndSearch(true);
-                        Toast.makeText(this, "Đã gỡ bộ đề khỏi SQLite Offline.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Đã gỡ bộ đề khỏi danh sách đã lưu.", Toast.LENGTH_SHORT).show();
                     } else {
                         FirebaseRepository.getInstance().deleteQuizSet(this, quiz.getId(),
                                 new FirebaseRepository.DataCallback<Void>() {
                                     @Override
                                     public void onSuccess(Void unused) {
+                                        offlineDbHelper.deleteOfflineQuiz(currentUserUid, quiz.getId());
+                                        FirebaseRepository.getInstance().deleteUserSavedQuiz(
+                                                MainActivity.this, currentUserUid, quiz.getId(), null);
                                         cloudQuizSets.removeIf(q -> quiz.getId().equals(q.getId()));
+                                        reloadOfflineCache();
                                         applyFilterAndSearch(true);
                                         Toast.makeText(MainActivity.this, "Đã xóa bộ đề thành công.", Toast.LENGTH_SHORT).show();
                                     }
@@ -461,6 +504,7 @@ public class MainActivity extends AppCompatActivity {
                 .setMessage("Bạn có chắc muốn đăng xuất khỏi Quiz Arena không?")
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Đăng xuất", (dialog, which) -> {
+                    lastSyncedThemeUid = "";
                     SocialAuthHelper.signOut(this);
                     Intent intent = new Intent(this, LoginActivity.class);
                     intent.putExtra(LoginActivity.EXTRA_SKIP_ONBOARDING, true);
