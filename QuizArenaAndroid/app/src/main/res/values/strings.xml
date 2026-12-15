@@ -4,7 +4,7 @@
 
     <!-- Điền Google Web client ID và thông tin Facebook theo docs/FIREBASE_GOOGLE_FACEBOOK_SETUP.md -->
     <string name="google_web_client_id">550345236860-orrdne3nlk9l9d2b2ia67fq2udf9h3l5.apps.googleusercontent.com</string>
-    <string name="facebook_app_id">1817118359391022</string>
-    <string name="facebook_client_token">fed9bec68cd7c5896117a6829b95f465</string>
-    <string name="fb_login_protocol_scheme">fb1817118359391022</string>
+    <string name="facebook_app_id">1189608757159197</string>
+    <string name="facebook_client_token">80bf9afd96da2cd08de75c4d5250e854</string>
+    <string name="fb_login_protocol_scheme">fb1189608757159197</string>
 </resources>
