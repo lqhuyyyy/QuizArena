@@ -4,17 +4,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/arena_surface"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="1dp"
-    app:strokeColor="@color/arena_border"
+    app:cardBackgroundColor="@color/surface_card_soft"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/surface_card_stroke"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,12 +26,12 @@
                 android:id="@+id/tvPreviewIndex"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_indigo"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
+                android:background="@drawable/bg_pill_coral"
+                android:paddingHorizontal="11dp"
+                android:paddingVertical="4dp"
                 android:text="Câu 1"
-                android:textColor="@color/arena_primary"
-                android:textSize="12sp"
+                android:textColor="@color/brand_coral"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <View
@@ -45,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_green"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
+                android:paddingVertical="4dp"
                 android:text="Đáp án: B"
                 android:textColor="@color/arena_success_text"
                 android:textSize="11sp"
@@ -60,7 +60,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
+                android:paddingVertical="4dp"
                 android:text="✕ Xóa"
                 android:textColor="@color/arena_danger_text"
                 android:textSize="11sp"
@@ -72,9 +72,9 @@
             android:id="@+id/tvPreviewQuestionText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:text="Nội dung câu hỏi xem trước"
-            android:textColor="@color/arena_text_primary"
+            android:textColor="@color/ink_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -85,19 +85,20 @@
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:text="A. ...\nB. ..."
-            android:textColor="@color/arena_text_secondary"
+            android:textColor="@color/ink_secondary"
             android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tvPreviewExplanation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_pill_amber"
-            android:padding="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_pill_input"
+            android:lineSpacingExtra="2dp"
+            android:padding="12dp"
             android:text="💡 Giải thích từ Gemini AI"
-            android:textColor="@color/arena_amber_text"
-            android:textSize="12sp" />
+            android:textColor="@color/ink_secondary"
+            android:textSize="12.5sp" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

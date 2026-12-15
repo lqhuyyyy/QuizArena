@@ -10,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -127,6 +128,9 @@ public class LobbyActivity extends AppCompatActivity {
     private void updateConnectionBadge(boolean connected) {
         if (tvLobbySocketStatus == null) return;
         tvLobbySocketStatus.setText(connected ? "● WebSocket Đã Kết Nối" : "● Đang kết nối...");
+        tvLobbySocketStatus.setBackgroundResource(connected ? R.drawable.bg_pill_green : R.drawable.bg_pill_input);
+        tvLobbySocketStatus.setTextColor(ContextCompat.getColor(
+                this, connected ? R.color.arena_success_text : R.color.ink_secondary));
     }
 
     private void copyPinToClipboard() {

@@ -81,9 +81,9 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
             }
         } else {
             holder.tvAnswerBadge.setVisibility(View.VISIBLE);
-            holder.tvAnswerBadge.setBackgroundResource(R.drawable.bg_pill_cyan);
-            holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_secondary));
-            holder.tvAnswerBadge.setText(q.getTimeLimitSec() + " giây");
+            holder.tvAnswerBadge.setBackgroundResource(R.drawable.bg_pill_input);
+            holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+            holder.tvAnswerBadge.setText("⏱ " + q.getTimeLimitSec() + " giây");
             holder.tvOptions.setVisibility(View.GONE);
             holder.tvExplanation.setVisibility(View.GONE);
         }

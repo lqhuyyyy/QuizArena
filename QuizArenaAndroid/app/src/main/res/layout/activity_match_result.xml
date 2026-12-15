@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/canvas_bg"
     android:orientation="vertical">
 
     <ScrollView
@@ -15,21 +16,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
 
+            <!-- Hero Kết quả nền đen tuyền bo 28dp đồng bộ -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/google_btn_stroke"
+                app:cardBackgroundColor="@color/dock_bg"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/dock_stroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -40,24 +45,28 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_soft_indigo"
-                            android:paddingHorizontal="10dp"
+                            android:background="@drawable/bg_pin_input_glass"
+                            android:paddingHorizontal="11dp"
                             android:paddingVertical="4dp"
-                            android:text="KẾT QUẢ TRẬN ĐẤU"
-                            android:textColor="@color/arena_primary"
+                            android:text="🏆 KẾT QUẢ TRẬN ĐẤU"
+                            android:textColor="#FFFFFF"
                             android:textSize="11sp"
                             android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
 
                         <TextView
                             android:id="@+id/tvResultPinMeta"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/bg_badge_soft_teal"
+                            android:background="@drawable/bg_pin_input_glass"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="PIN: ------"
-                            android:textColor="#0E7490"
+                            android:textColor="@color/brand_coral"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -66,9 +75,11 @@
                         android:id="@+id/tvResultQuizTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
+                        android:letterSpacing="-0.02"
                         android:text="Bảng Vinh Danh Chung Cuộc"
-                        android:textSize="19sp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="21sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -77,20 +88,22 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Đang tải bảng xếp hạng…"
-                        android:textColor="@color/arena_text_secondary"
+                        android:textColor="#CBD5E1"
                         android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Bục vinh danh Top 3 -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardResultPodium"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:visibility="gone"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/google_btn_stroke"
+                app:cardBackgroundColor="@color/surface_card_soft"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/surface_card_stroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -99,8 +112,9 @@
                     android:baselineAligned="false"
                     android:gravity="bottom"
                     android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:padding="16dp">
 
+                    <!-- Hạng 2 -->
                     <LinearLayout
                         android:id="@+id/layoutPodium2"
                         android:layout_width="0dp"
@@ -113,13 +127,13 @@
 
                         <TextView
                             android:id="@+id/tvPodium2Initial"
-                            android:layout_width="42dp"
-                            android:layout_height="42dp"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_circle_avatar"
-                            android:backgroundTint="@color/arena_secondary"
+                            android:backgroundTint="@color/dock_bg"
                             android:gravity="center"
                             android:text="2"
-                            android:textColor="@color/white"
+                            android:textColor="#FFFFFF"
                             android:textStyle="bold" />
 
                         <TextView
@@ -131,6 +145,7 @@
                             android:gravity="center"
                             android:maxLines="1"
                             android:text="Hạng 2"
+                            android:textColor="@color/ink_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -139,22 +154,31 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0 đ"
-                            android:textColor="@color/arena_text_secondary"
+                            android:textColor="@color/ink_muted"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="56dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_badge_soft_teal"
-                            android:gravity="center"
-                            android:text="🥈 HẠNG 2"
-                            android:textColor="#0E7490"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/dock_bg"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:text="🥈 HẠNG 2"
+                                android:textColor="#FFFFFF"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
+                    <!-- Hạng 1 (Quán quân — Cam San Hô nổi bật) -->
                     <LinearLayout
                         android:id="@+id/layoutPodium1"
                         android:layout_width="0dp"
@@ -166,13 +190,13 @@
 
                         <TextView
                             android:id="@+id/tvPodium1Initial"
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
                             android:background="@drawable/bg_circle_avatar"
                             android:backgroundTint="@color/arena_accent"
                             android:gravity="center"
                             android:text="1"
-                            android:textColor="@color/white"
+                            android:textColor="#FFFFFF"
                             android:textSize="18sp"
                             android:textStyle="bold" />
 
@@ -185,6 +209,7 @@
                             android:gravity="center"
                             android:maxLines="1"
                             android:text="Quán quân"
+                            android:textColor="@color/ink_primary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -193,22 +218,31 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0 đ"
-                            android:textColor="@color/arena_primary"
+                            android:textColor="@color/brand_coral"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
-                            android:layout_height="82dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_arena_pin_gradient"
-                            android:gravity="center"
-                            android:text="👑 QUÁN QUÂN"
-                            android:textColor="@color/white"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:layout_height="84dp"
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/brand_coral"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:strokeWidth="0dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:text="👑 QUÁN QUÂN"
+                                android:textColor="#FFFFFF"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
+                    <!-- Hạng 3 -->
                     <LinearLayout
                         android:id="@+id/layoutPodium3"
                         android:layout_width="0dp"
@@ -224,10 +258,10 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:background="@drawable/bg_circle_avatar"
-                            android:backgroundTint="@color/arena_primary"
+                            android:backgroundTint="@color/ink_muted"
                             android:gravity="center"
                             android:text="3"
-                            android:textColor="@color/white"
+                            android:textColor="#FFFFFF"
                             android:textStyle="bold" />
 
                         <TextView
@@ -239,6 +273,7 @@
                             android:gravity="center"
                             android:maxLines="1"
                             android:text="Hạng 3"
+                            android:textColor="@color/ink_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -247,51 +282,62 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0 đ"
-                            android:textColor="@color/arena_text_secondary"
+                            android:textColor="@color/ink_muted"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_badge_soft_amber"
-                            android:gravity="center"
-                            android:text="🥉 HẠNG 3"
-                            android:textColor="#B45309"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="8dp"
+                            app:cardBackgroundColor="@color/surface_input_soft"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:text="🥉 HẠNG 3"
+                                android:textColor="@color/ink_secondary"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Thẻ Thành tích cá nhân -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="16dp"
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="@color/surface_card_soft"
+                app:cardCornerRadius="22dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/google_btn_stroke"
+                app:strokeColor="@color/surface_card_stroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:padding="18dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Thành tích cá nhân"
-                        android:textSize="14sp"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="14.5sp"
                         android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:orientation="horizontal">
 
                         <LinearLayout
@@ -304,16 +350,17 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Thứ hạng"
-                                android:textColor="@color/arena_text_secondary"
-                                android:textSize="11sp" />
+                                android:textColor="@color/ink_muted"
+                                android:textSize="11.5sp" />
 
                             <TextView
                                 android:id="@+id/tvMyRank"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:text="--"
-                                android:textColor="@color/arena_primary"
-                                android:textSize="17sp"
+                                android:textColor="@color/brand_coral"
+                                android:textSize="18sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -327,16 +374,17 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Tổng điểm"
-                                android:textColor="@color/arena_text_secondary"
-                                android:textSize="11sp" />
+                                android:textColor="@color/ink_muted"
+                                android:textSize="11.5sp" />
 
                             <TextView
                                 android:id="@+id/tvMyScore"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:text="0 đ"
                                 android:textColor="@color/arena_success"
-                                android:textSize="17sp"
+                                android:textSize="18sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -350,15 +398,17 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Chính xác"
-                                android:textColor="@color/arena_text_secondary"
-                                android:textSize="11sp" />
+                                android:textColor="@color/ink_muted"
+                                android:textSize="11.5sp" />
 
                             <TextView
                                 android:id="@+id/tvMyAccuracy"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:text="0%"
-                                android:textSize="17sp"
+                                android:textColor="@color/ink_primary"
+                                android:textSize="18sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
@@ -369,7 +419,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text=""
-                        android:textColor="@color/arena_text_secondary"
+                        android:textColor="@color/ink_muted"
                         android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -377,10 +427,11 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="10dp"
                 android:text="Bảng xếp hạng phòng đấu"
-                android:textSize="15sp"
+                android:textColor="@color/ink_primary"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -392,32 +443,45 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- 2 Nút Pill chân trang đồng bộ -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/canvas_bg"
         android:orientation="horizontal"
-        android:padding="16dp">
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnResultHistory"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="Xem Lịch Sử"
             android:textAllCaps="false"
-            app:cornerRadius="12dp" />
+            android:textColor="@color/ink_primary"
+            android:textStyle="bold"
+            app:cornerRadius="26dp"
+            app:strokeColor="@color/stroke_subtle" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnResultHome"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="Về Trang Chủ"
             android:textAllCaps="false"
-            app:cornerRadius="12dp" />
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            app:backgroundTint="@color/brand_coral"
+            app:cornerRadius="26dp" />
     </LinearLayout>
 
 </LinearLayout>

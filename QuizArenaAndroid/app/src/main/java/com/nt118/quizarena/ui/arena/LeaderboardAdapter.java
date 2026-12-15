@@ -83,11 +83,11 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
         if (entry.rank == 1) {
             badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_accent);
         } else if (entry.rank == 2) {
-            badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_secondary);
+            badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.dock_bg);
         } else if (entry.rank == 3) {
-            badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_primary);
+            badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral);
         } else {
-            badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_text_secondary);
+            badgeColor = ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_muted);
         }
         holder.tvRank.setBackgroundTintList(ColorStateList.valueOf(badgeColor));
 
@@ -101,8 +101,8 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
         holder.tvScore.setText(formattedScore + " đ");
 
         int strokeColor = isCurrentUser
-                ? ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_primary)
-                : ContextCompat.getColor(holder.itemView.getContext(), R.color.google_btn_stroke);
+                ? ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral)
+                : ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke);
         holder.card.setStrokeColor(strokeColor);
         holder.card.setStrokeWidth(isCurrentUser ? 4 : 2);
     }

@@ -3,68 +3,74 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/canvas_bg"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="24dp">
 
+        <!-- Header đồng bộ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+            <ImageButton
                 android:id="@+id/btnMatchExit"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:minWidth="0dp"
-                android:paddingHorizontal="12dp"
-                android:text="Thoát"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                app:cornerRadius="10dp" />
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_circle_action_btn"
+                android:contentDescription="Thoát trận"
+                android:padding="10dp"
+                android:src="@drawable/ic_back"
+                app:tint="@color/ink_primary" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="10dp"
+                android:layout_marginHorizontal="12dp"
                 android:layout_weight="1"
-                android:text="Đấu Trường Trực Tiếp"
-                android:textSize="17sp"
+                android:letterSpacing="-0.02"
+                android:text="Đấu Trường"
+                android:textColor="@color/ink_primary"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvMatchPinBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_soft_teal"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
+                android:background="@drawable/bg_pill_dark_overlay"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
                 android:text="PIN: ------"
-                android:textColor="#0E7490"
-                android:textSize="11sp"
+                android:textColor="#FFFFFF"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Thanh tiến độ & bộ đếm ngược -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="16dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/surface_card_soft"
+            app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/google_btn_stroke"
+            app:strokeColor="@color/surface_card_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -76,11 +82,11 @@
                         android:id="@+id/tvMatchQuestionCounter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge_soft_indigo"
+                        android:background="@drawable/bg_pill_input"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="Đang kết nối…"
-                        android:textColor="@color/arena_primary"
+                        android:textColor="@color/ink_primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -89,11 +95,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_badge_soft_amber"
+                        android:background="@drawable/bg_pill_amber"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="Chuỗi x0"
-                        android:textColor="#B45309"
+                        android:textColor="@color/arena_amber_text"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -107,8 +113,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="--"
-                        android:textColor="@color/arena_primary"
-                        android:textSize="14sp"
+                        android:textColor="@color/brand_coral"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -116,36 +122,52 @@
                     android:id="@+id/progressMatchTimer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:max="100"
                     android:progress="100"
-                    app:indicatorColor="@color/arena_primary"
+                    app:indicatorColor="@color/brand_coral"
+                    app:trackColor="@color/surface_input_soft"
                     app:trackCornerRadius="6dp"
                     app:trackThickness="8dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Thẻ Câu hỏi bo 24dp giống Solo Mode -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/google_btn_stroke"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/surface_card_soft"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/surface_card_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_input"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="⚔️ Trả lời nhanh để đạt tối đa 1.000 điểm"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvMatchQuestion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:lineSpacingExtra="3dp"
                     android:text="Đang chờ câu hỏi từ máy chủ…"
+                    android:textColor="@color/ink_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -158,13 +180,15 @@
             android:layout_marginTop="14dp"
             android:orientation="vertical" />
 
+        <!-- Phản hồi kết quả câu -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            app:cardCornerRadius="14dp"
+            app:cardBackgroundColor="@color/surface_card_soft"
+            app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/google_btn_stroke"
+            app:strokeColor="@color/stroke_subtle"
             app:strokeWidth="1dp">
 
             <TextView
@@ -173,32 +197,36 @@
                 android:layout_height="wrap_content"
                 android:padding="14dp"
                 android:text="Chọn một đáp án trước khi hết giờ."
-                android:textSize="13sp" />
+                android:textColor="@color/ink_secondary"
+                android:textSize="13.5sp" />
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Bảng xếp hạng tạm thời -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardMatchLeaderboard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:visibility="gone"
-            app:cardCornerRadius="16dp"
+            app:cardBackgroundColor="@color/surface_card_soft"
+            app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/google_btn_stroke"
+            app:strokeColor="@color/surface_card_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="Bảng xếp hạng tạm thời"
-                    android:textSize="15sp"
+                    android:text="🏆 Bảng xếp hạng tạm thời"
+                    android:textColor="@color/ink_primary"
+                    android:textSize="15.5sp"
                     android:textStyle="bold" />
 
                 <androidx.recyclerview.widget.RecyclerView
