@@ -22,13 +22,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.NumberFormat;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Kết quả trận đấu: hiện Podium Top 3, bảng xếp hạng đầy đủ và lưu kết quả vào lịch sử. */
 public class MatchResultActivity extends AppCompatActivity {
     public static final String EXTRA_MATCH_RESULT = "EXTRA_MATCH_RESULT";
     public static final String EXTRA_PLAYER_USER_ID = "EXTRA_PLAYER_USER_ID";
     private static final String STATE_SAVE_STATUS = "state_save_status";
+    private static final String STATE_SAVE_COMPLETED = "state_save_completed";
+    private static final String STATE_ATTEMPT_ID = "state_attempt_id";
 
     private TextView tvPinMeta;
     private TextView tvQuizTitle;
@@ -41,6 +45,8 @@ public class MatchResultActivity extends AppCompatActivity {
     private LeaderboardAdapter leaderboardAdapter;
     private JSONObject matchResult;
     private String playerUserId;
+    private String attemptId;
+    private boolean attemptSaveCompleted;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -87,11 +93,17 @@ public class MatchResultActivity extends AppCompatActivity {
 
         try {
             matchResult = new JSONObject(resultJson);
+            attemptId = savedInstanceState == null ? null : savedInstanceState.getString(STATE_ATTEMPT_ID);
+            if (attemptId == null || attemptId.trim().isEmpty()) {
+                attemptId = buildStableAttemptId(matchResult);
+            }
             renderResult(matchResult);
             if (savedInstanceState == null) {
                 saveCurrentUserAttempt(matchResult);
             } else {
                 tvSaveStatus.setText(savedInstanceState.getString(STATE_SAVE_STATUS, ""));
+                attemptSaveCompleted = savedInstanceState.getBoolean(STATE_SAVE_COMPLETED, false);
+                if (!attemptSaveCompleted) saveCurrentUserAttempt(matchResult);
             }
         } catch (JSONException e) {
             tvSummary.setText("Dữ liệu kết quả không hợp lệ.");
@@ -104,6 +116,8 @@ public class MatchResultActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         if (tvSaveStatus != null) {
             outState.putString(STATE_SAVE_STATUS, tvSaveStatus.getText().toString());
+            outState.putBoolean(STATE_SAVE_COMPLETED, attemptSaveCompleted);
+            outState.putString(STATE_ATTEMPT_ID, attemptId);
         }
     }
 
@@ -210,7 +224,7 @@ public class MatchResultActivity extends AppCompatActivity {
         String quizTitle = result.optString("quizTitle", "Trận đấu QuizArena");
 
         QuizAttempt attempt = new QuizAttempt(
-                null,
+                attemptId,
                 userUid,
                 displayName,
                 result.optString("quizSetId", ""),
@@ -226,16 +240,25 @@ public class MatchResultActivity extends AppCompatActivity {
         FirebaseRepository.getInstance().saveAttempt(this, attempt, new FirebaseRepository.DataCallback<QuizAttempt>() {
             @Override
             public void onSuccess(QuizAttempt savedAttempt) {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed() || isChangingConfigurations()) return;
+                attemptSaveCompleted = true;
                 SocialAuthHelper.incrementUserTotalScore(MatchResultActivity.this, userUid, earnedScore);
                 tvSaveStatus.setText("Đã lưu kết quả vào lịch sử.");
             }
 
             @Override
             public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed() || isChangingConfigurations()) return;
                 tvSaveStatus.setText("Không lưu được kết quả: " + message);
             }
         });
+    }
+
+    private String buildStableAttemptId(JSONObject result) {
+        long finishedAt = result.optLong("finishedAt", 0L);
+        if (finishedAt <= 0L) return "arena_" + UUID.randomUUID();
+        String identity = result.optString("roomPin", "") + ":" + finishedAt + ":" + playerUserId;
+        String stableSuffix = UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8)).toString();
+        return "arena_" + stableSuffix;
     }
 }

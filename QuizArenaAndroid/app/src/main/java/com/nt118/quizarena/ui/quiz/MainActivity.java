@@ -311,7 +311,7 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(List<QuizSet> syncedList) {
                         if (isFinishing() || isDestroyed() || syncedList == null) return;
-                        offlineDbHelper.replaceAllOfflineQuizzes(uidSnapshot, syncedList);
+                        offlineDbHelper.mergeSyncedOfflineQuizzes(uidSnapshot, syncedList);
                         if (uidSnapshot.equals(currentUserUid)) {
                             reloadOfflineCache();
                             applyFilterAndSearch(false);

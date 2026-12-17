@@ -64,6 +64,7 @@ public class SoloQuizActivity extends AppCompatActivity {
     private int correctCount = 0;
     private long questionStartMs = 0L;
     private boolean answeredCurrent = false;
+    private boolean scoreIncremented = false;
     private final List<Map<String, String>> wrongQuestions = new ArrayList<>();
     private QuizAttempt completedAttempt;
 
@@ -311,7 +312,7 @@ public class SoloQuizActivity extends AppCompatActivity {
         String mode = offlineMode ? "OFFLINE" : "SOLO";
 
         completedAttempt = new QuizAttempt(
-                "att_" + UUID.randomUUID().toString().substring(0, 8),
+                "att_" + UUID.randomUUID(),
                 uid,
                 displayName,
                 quizSet.getId(),
@@ -323,14 +324,16 @@ public class SoloQuizActivity extends AppCompatActivity {
                 ""
         );
 
-        SocialAuthHelper.incrementUserTotalScore(this, uid, totalScore);
-
         if (offlineMode) {
             String localFeedback = buildLocalFeedback(accuracy, total);
             completedAttempt.setAiFeedback(localFeedback);
             progressSummaryAi.setVisibility(View.GONE);
             tvSummaryAiFeedback.setText(localFeedback);
-            tvSummarySaveStatus.setText("📴 Chế độ Offline — kết quả & XP sẽ tự đồng bộ lên Firestore khi có mạng");
+            boolean canSyncCloud = FirebaseRepository.getInstance().isFirebaseConfigured(this)
+                    && !uid.startsWith("mock_") && !uid.startsWith("guest_");
+            tvSummarySaveStatus.setText(canSyncCloud
+                    ? "📴 Chế độ Offline — kết quả & XP sẽ đồng bộ lên Firestore khi có mạng"
+                    : "📴 Kết quả đã lưu trên thiết bị; tài khoản khách/fallback không đồng bộ Cloud.");
             persistAttempt(false);
         } else {
             progressSummaryAi.setVisibility(View.VISIBLE);
@@ -400,8 +403,19 @@ public class SoloQuizActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(QuizAttempt saved) {
                         if (isFinishing() || isDestroyed()) return;
+                        if (!scoreIncremented) {
+                            scoreIncremented = true;
+                            SocialAuthHelper.incrementUserTotalScore(
+                                    SoloQuizActivity.this, completedAttempt.getUserUid(), completedAttempt.getScore());
+                        }
                         if (showCloudStatus) {
-                            tvSummarySaveStatus.setText("☁️ Đã lưu lịch sử bài làm & cập nhật XP trên Cloud Firestore");
+                            boolean isLocalAccount = completedAttempt.getUserUid() != null
+                                    && (completedAttempt.getUserUid().startsWith("mock_")
+                                    || completedAttempt.getUserUid().startsWith("guest_"));
+                            tvSummarySaveStatus.setText(isLocalAccount
+                                    || !FirebaseRepository.getInstance().isFirebaseConfigured(SoloQuizActivity.this)
+                                    ? "Đã lưu lịch sử trên thiết bị."
+                                    : "☁️ Đã lưu lịch sử bài làm & cập nhật XP trên Cloud Firestore");
                         }
                     }
 

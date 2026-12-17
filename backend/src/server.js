@@ -80,10 +80,11 @@ export function createQuizArenaServer() {
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 if (isDirectRun) {
   const PORT = Number(process.env.PORT) || 3000;
+  const HOST = process.env.HOST || "127.0.0.1";
   const { httpServer } = createQuizArenaServer();
-  httpServer.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, HOST, () => {
     console.log("==============================================================");
-    console.log(`  QuizArena AI Backend dang chay tai: http://localhost:${PORT}`);
+    console.log(`  QuizArena AI Backend dang chay tai: http://${HOST}:${PORT}`);
     console.log(`  Giao dien Live Server Monitor     : http://localhost:${PORT}`);
     console.log(`  Gemini API Key da cau hinh        : ${isGeminiConfigured() ? "CO (Live AI)" : "CHUA (Che do Dev Fallback)"}`);
     console.log("==============================================================");

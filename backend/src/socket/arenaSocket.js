@@ -20,6 +20,7 @@ import { broadcastMonitorState, pushMonitorLog } from "../monitor/monitorBus.js"
  */
 const activeRooms = new Map();
 const RESULT_DISPLAY_MS = 3000;
+const RESULT_ROOM_RETENTION_MS = 120000;
 
 export function getActiveRoomsSummary() {
   return Array.from(activeRooms.values()).map((room) => ({
@@ -137,17 +138,30 @@ export function registerArenaSocketHandlers(io) {
         return;
       }
 
+      const incomingUserId = payload.userId ? String(payload.userId).trim() : "";
+      const existingEntry = incomingUserId
+        ? Array.from(room.players.entries()).find(([, existing]) => existing.userId === incomingUserId)
+        : null;
+
       if (room.status === "FINISHED") {
+        if (existingEntry && room.matchResult) {
+          const [oldSocketId, existingPlayer] = existingEntry;
+          existingPlayer.disconnected = false;
+          if (oldSocketId !== socket.id) {
+            room.players.delete(oldSocketId);
+            room.players.set(socket.id, existingPlayer);
+          }
+          socket.join(roomPin);
+          socket.emit("match_finished", room.matchResult);
+          pushMonitorLog("SOCKET", "match_finished_replayed", { roomPin, userId: incomingUserId });
+          if (typeof ack === "function") ack({ success: true, result: room.matchResult, reconnected: true });
+          return;
+        }
         const err = { success: false, message: "Phòng thi này đã kết thúc." };
         socket.emit("arena_error", err);
         if (typeof ack === "function") ack(err);
         return;
       }
-
-      const incomingUserId = payload.userId ? String(payload.userId).trim() : "";
-      const existingEntry = incomingUserId
-        ? Array.from(room.players.entries()).find(([, existing]) => existing.userId === incomingUserId)
-        : null;
 
       if (existingEntry) {
         const [oldSocketId, existingPlayer] = existingEntry;
@@ -187,7 +201,9 @@ export function registerArenaSocketHandlers(io) {
             options: currentQuestion.options,
             timeLimitSec: timeLimitMs / 1000,
             serverTime: Date.now(),
-            deadlineAt: room.deadlineAt
+            deadlineAt: room.deadlineAt,
+            alreadyAnswered: Boolean(room.answers.get(socket.id)),
+            selectedOption: room.answers.get(socket.id)?.selectedOption ?? -1
           });
         }
         return;
@@ -430,13 +446,23 @@ function finishMatch(io, room) {
   room.isResolvingQuestion = true;
 
   const leaderboard = buildLeaderboard(room);
-  io.to(room.roomPin).emit("match_finished", {
+  room.finishedAt = Date.now();
+  room.matchResult = {
     roomPin: room.roomPin,
     quizSetId: room.quizSetId,
     quizTitle: room.quizTitle,
+    finishedAt: room.finishedAt,
     totalQuestions: room.questions.length,
     leaderboard
-  });
+  };
+  room.resultCleanupTimer = setTimeout(() => {
+    if (activeRooms.get(room.roomPin) === room) {
+      clearRoomTimers(room);
+      activeRooms.delete(room.roomPin);
+      broadcastMonitorState();
+    }
+  }, RESULT_ROOM_RETENTION_MS);
+  io.to(room.roomPin).emit("match_finished", room.matchResult);
   pushMonitorLog("SOCKET", "match_finished", { roomPin: room.roomPin, leaderboard });
   broadcastMonitorState();
 }
@@ -502,6 +528,13 @@ function removePlayerFromRoom(io, socket, roomPin, room, disconnecting) {
     return true;
   }
 
+  if (disconnecting && room.status === "FINISHED") {
+    leaving.disconnected = true;
+    pushMonitorLog("SOCKET", "PLAYER_DISCONNECTED", { roomPin, player: leaving.displayName });
+    broadcastMonitorState();
+    return true;
+  }
+
   room.players.delete(socket.id);
   room.answers.delete(socket.id);
   if (!disconnecting) socket.leave(roomPin);
@@ -537,8 +570,10 @@ function acknowledge(ack, payload) {
 function clearRoomTimers(room) {
   clearTimeout(room.questionTimer);
   clearTimeout(room.transitionTimer);
+  clearTimeout(room.resultCleanupTimer);
   room.questionTimer = null;
   room.transitionTimer = null;
+  room.resultCleanupTimer = null;
 }
 
 function generateUniquePin() {
