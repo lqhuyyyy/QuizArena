@@ -28,12 +28,20 @@ import com.nt118.quizarena.network.SocketEvents;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import io.socket.client.Socket;
+import io.socket.emitter.Emitter;
 
 /** Phòng chờ và điều phối chuyển sang trận đấu khi server phát câu hỏi đầu tiên. */
 public class LobbyActivity extends AppCompatActivity {
 
+    private static final String STATE_CURRENT_PIN = "state_lobby_current_pin";
+    private static final String STATE_ROOM_REQUEST_SENT = "state_lobby_request_sent";
+
     private final Gson gson = new Gson();
+    private final Map<String, Emitter.Listener> socketListeners = new HashMap<>();
     private TextView tvLobbyPin;
     private TextView tvLobbySocketStatus;
     private TextView tvLobbyQuizTitle;
@@ -43,8 +51,15 @@ public class LobbyActivity extends AppCompatActivity {
     private MaterialButton btnStartMatch;
     private LobbyPlayerAdapter playerAdapter;
     private Socket socket;
+    private ArenaSocketManager socketManager;
     private String currentPin = "";
     private String currentUserId = "";
+    private String requestedMode;
+    private String requestedJoinPin;
+    private QuizSet quizSet;
+    private String displayName = "";
+    private boolean roomRequestSent;
+    private boolean socketConnectedHandled;
     private boolean isTransitioningToMatch;
 
     @Override
@@ -69,44 +84,34 @@ public class LobbyActivity extends AppCompatActivity {
         findViewById(R.id.btnLobbyLeave).setOnClickListener(v -> finish());
         findViewById(R.id.btnCopyPin).setOnClickListener(v -> copyPinToClipboard());
 
-        String mode = getIntent().getStringExtra("EXTRA_MODE");
-        String joinPin = getIntent().getStringExtra("EXTRA_ROOM_PIN");
-        QuizSet quizSet = (QuizSet) getIntent().getSerializableExtra("EXTRA_QUIZ_SET");
+        requestedMode = getIntent().getStringExtra("EXTRA_MODE");
+        requestedJoinPin = getIntent().getStringExtra("EXTRA_ROOM_PIN");
+        quizSet = (QuizSet) getIntent().getSerializableExtra("EXTRA_QUIZ_SET");
         if (quizSet == null) {
             quizSet = FirebaseRepository.getInstance().getDefaultSeedQuiz();
         }
 
-        currentUserId = SocialAuthHelper.resolvePlayerUid(this);
-        String displayName = SocialAuthHelper.resolveDisplayName(this);
-
-        ArenaSocketManager manager = ArenaSocketManager.getInstance();
-        socket = manager.connect(this);
-        updateConnectionBadge(socket != null && socket.connected());
-        manager.onMainThread(Socket.EVENT_CONNECT, args -> updateConnectionBadge(true));
-        manager.onMainThread(Socket.EVENT_DISCONNECT, args -> updateConnectionBadge(false));
-        manager.onMainThread(SocketEvents.ROOM_CREATED, args -> updateRoomUi(args));
-        manager.onMainThread(SocketEvents.ROOM_UPDATED, args -> updateRoomUi(args));
-        manager.onMainThread(SocketEvents.NEW_QUESTION, args -> enterMatchWithQuestion(args));
-        manager.onMainThread(SocketEvents.ARENA_ERROR, args -> showSocketError(args));
-
-        try {
-            if ("JOIN".equals(mode) && joinPin != null) {
-                JSONObject payload = new JSONObject();
-                payload.put("roomPin", joinPin);
-                payload.put("userId", currentUserId);
-                payload.put("displayName", displayName);
-                socket.emit(SocketEvents.JOIN_ROOM, payload);
-            } else {
-                JSONObject payload = new JSONObject(gson.toJson(quizSet));
-                payload.put("quizSetId", quizSet.getId());
-                payload.put("quizTitle", quizSet.getTitle());
-                payload.put("userId", currentUserId);
-                payload.put("displayName", displayName);
-                socket.emit(SocketEvents.CREATE_ROOM, payload);
-            }
-        } catch (JSONException e) {
-            Toast.makeText(this, "Không tạo được dữ liệu phòng: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        if (savedInstanceState != null) {
+            currentPin = savedInstanceState.getString(STATE_CURRENT_PIN, "");
+            roomRequestSent = savedInstanceState.getBoolean(STATE_ROOM_REQUEST_SENT, false);
         }
+
+        currentUserId = SocialAuthHelper.resolvePlayerUid(this);
+        displayName = SocialAuthHelper.resolveDisplayName(this);
+
+        socketManager = ArenaSocketManager.getInstance();
+        socket = socketManager.connect(this);
+        updateConnectionBadge(socket != null && socket.connected());
+        listen(Socket.EVENT_CONNECT, args -> onSocketConnected());
+        listen(Socket.EVENT_DISCONNECT, args -> onSocketDisconnected());
+        listen(SocketEvents.ROOM_CREATED, args -> updateRoomUi(args));
+        listen(SocketEvents.ROOM_UPDATED, args -> updateRoomUi(args));
+        listen(SocketEvents.NEW_QUESTION, args -> enterMatchWithQuestion(args));
+        listen(SocketEvents.ARENA_ERROR, args -> showSocketError(args));
+
+        // The Socket.IO client can buffer emits, but waiting for CONNECT lets us
+        // distinguish the first room request from a real reconnection.
+        if (socket != null && socket.connected()) onSocketConnected();
 
         btnStartMatch.setOnClickListener(v -> {
             if (currentPin.isEmpty()) {
@@ -123,6 +128,71 @@ public class LobbyActivity extends AppCompatActivity {
                 Toast.makeText(this, "Không gửi được yêu cầu bắt đầu trận.", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void onSocketConnected() {
+        if (isFinishing() || isDestroyed()) return;
+        if (socketConnectedHandled) return;
+        socketConnectedHandled = true;
+        updateConnectionBadge(true);
+        if (!roomRequestSent) {
+            roomRequestSent = true;
+            sendInitialRoomRequest();
+            return;
+        }
+
+        String pinToRejoin = !currentPin.isEmpty() ? currentPin : requestedJoinPin;
+        if (pinToRejoin != null && !pinToRejoin.trim().isEmpty()) {
+            emitJoinRoom(pinToRejoin.trim());
+        }
+    }
+
+    private void onSocketDisconnected() {
+        if (isFinishing() || isDestroyed()) return;
+        socketConnectedHandled = false;
+        updateConnectionBadge(false);
+    }
+
+    private void listen(String event, ArenaSocketManager.MainThreadListener listener) {
+        socketListeners.put(event, socketManager.onMainThread(event, listener));
+    }
+
+    private void removeSocketListeners() {
+        for (Map.Entry<String, Emitter.Listener> entry : socketListeners.entrySet()) {
+            socketManager.removeMainThreadListener(entry.getKey(), entry.getValue());
+        }
+        socketListeners.clear();
+    }
+
+    private void sendInitialRoomRequest() {
+        try {
+            if ("JOIN".equals(requestedMode) && requestedJoinPin != null) {
+                emitJoinRoom(requestedJoinPin);
+                return;
+            }
+
+            JSONObject payload = new JSONObject(gson.toJson(quizSet));
+            payload.put("quizSetId", quizSet.getId());
+            payload.put("quizTitle", quizSet.getTitle());
+            payload.put("userId", currentUserId);
+            payload.put("displayName", displayName);
+            socket.emit(SocketEvents.CREATE_ROOM, payload);
+        } catch (JSONException e) {
+            roomRequestSent = false;
+            Toast.makeText(this, "Không tạo được dữ liệu phòng: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void emitJoinRoom(String pin) {
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("roomPin", pin);
+            payload.put("userId", currentUserId);
+            payload.put("displayName", displayName);
+            socket.emit(SocketEvents.JOIN_ROOM, payload);
+        } catch (JSONException e) {
+            Toast.makeText(this, "Không gửi được yêu cầu vào lại phòng.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void updateConnectionBadge(boolean connected) {
@@ -145,7 +215,15 @@ public class LobbyActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_CURRENT_PIN, currentPin);
+        outState.putBoolean(STATE_ROOM_REQUEST_SENT, roomRequestSent);
+    }
+
     private void updateRoomUi(Object... args) {
+        if (isFinishing() || isDestroyed()) return;
         if (args.length == 0 || args[0] == null) return;
         RoomState state = gson.fromJson(args[0].toString(), RoomState.class);
         if (state == null) return;
@@ -195,6 +273,7 @@ public class LobbyActivity extends AppCompatActivity {
     }
 
     private void showSocketError(Object... args) {
+        if (isFinishing() || isDestroyed()) return;
         if (args.length == 0 || args[0] == null) return;
         String message = args[0].toString();
         try {
@@ -218,15 +297,8 @@ public class LobbyActivity extends AppCompatActivity {
                 }
             }
 
-            socket.off(Socket.EVENT_CONNECT);
-            socket.off(Socket.EVENT_DISCONNECT);
-            socket.off(SocketEvents.ROOM_CREATED);
-            socket.off(SocketEvents.ROOM_UPDATED);
-            if (!isTransitioningToMatch) {
-                socket.off(SocketEvents.NEW_QUESTION);
-                socket.off(SocketEvents.ARENA_ERROR);
-            }
         }
+        removeSocketListeners();
         super.onDestroy();
     }
 }

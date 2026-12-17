@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import com.google.gson.Gson;
+import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.QuizSet;
 
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ import java.util.UUID;
 public class OfflineQuizDbHelper extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "QuizArenaOffline.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 
     public static final String TABLE_OFFLINE_QUIZ = "offline_quiz_sets";
     public static final String COL_OWNER_UID = "owner_uid";
@@ -34,6 +35,12 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
     public static final String COL_DIFFICULTY = "difficulty";
     public static final String COL_JSON_PAYLOAD = "json_payload";
     public static final String COL_SAVED_AT = "saved_at";
+
+    public static final String TABLE_OFFLINE_ATTEMPTS = "offline_quiz_attempts";
+    private static final String COL_ATTEMPT_ID = "attempt_id";
+    private static final String COL_ATTEMPT_OWNER_UID = "owner_uid";
+    private static final String COL_ATTEMPT_JSON = "json_payload";
+    private static final String COL_COMPLETED_AT = "completed_at";
 
     private static final String DEFAULT_OWNER = "default_local";
 
@@ -45,6 +52,11 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
+        createOfflineQuizTable(db);
+        createOfflineAttemptTable(db);
+    }
+
+    private void createOfflineQuizTable(SQLiteDatabase db) {
         String createSql = "CREATE TABLE " + TABLE_OFFLINE_QUIZ + " ("
                 + COL_OWNER_UID + " TEXT NOT NULL, "
                 + COL_ID + " TEXT NOT NULL, "
@@ -56,14 +68,60 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
         db.execSQL(createSql);
     }
 
+    private void createOfflineAttemptTable(SQLiteDatabase db) {
+        String createSql = "CREATE TABLE IF NOT EXISTS " + TABLE_OFFLINE_ATTEMPTS + " ("
+                + COL_ATTEMPT_OWNER_UID + " TEXT NOT NULL, "
+                + COL_ATTEMPT_ID + " TEXT NOT NULL, "
+                + COL_ATTEMPT_JSON + " TEXT NOT NULL, "
+                + COL_COMPLETED_AT + " INTEGER NOT NULL, "
+                + "PRIMARY KEY (" + COL_ATTEMPT_OWNER_UID + ", " + COL_ATTEMPT_ID + "))";
+        db.execSQL(createSql);
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_OFFLINE_QUIZ);
-        onCreate(db);
+        if (oldVersion < 2) {
+            migrateVersionOneQuizTable(db);
+        }
+        if (oldVersion < 3) {
+            createOfflineAttemptTable(db);
+        }
+    }
+
+    private void migrateVersionOneQuizTable(SQLiteDatabase db) {
+        String legacyTable = TABLE_OFFLINE_QUIZ + "_v1";
+        db.execSQL("ALTER TABLE " + TABLE_OFFLINE_QUIZ + " RENAME TO " + legacyTable);
+        createOfflineQuizTable(db);
+        db.execSQL("INSERT INTO " + TABLE_OFFLINE_QUIZ + " ("
+                        + COL_OWNER_UID + ", " + COL_ID + ", " + COL_TITLE + ", "
+                        + COL_DIFFICULTY + ", " + COL_JSON_PAYLOAD + ", " + COL_SAVED_AT + ") "
+                        + "SELECT '" + DEFAULT_OWNER + "', " + COL_ID + ", " + COL_TITLE + ", "
+                        + COL_DIFFICULTY + ", " + COL_JSON_PAYLOAD + ", " + COL_SAVED_AT
+                        + " FROM " + legacyTable);
+        db.execSQL("DROP TABLE " + legacyTable);
     }
 
     private String safeOwner(String ownerUid) {
         return (ownerUid == null || ownerUid.trim().isEmpty()) ? DEFAULT_OWNER : ownerUid.trim();
+    }
+
+    private void claimLegacyQuizRows(SQLiteDatabase db, String ownerUid) {
+        String owner = safeOwner(ownerUid);
+        if (DEFAULT_OWNER.equals(owner)) return;
+        db.beginTransaction();
+        try {
+            db.execSQL("INSERT OR IGNORE INTO " + TABLE_OFFLINE_QUIZ + " ("
+                            + COL_OWNER_UID + ", " + COL_ID + ", " + COL_TITLE + ", "
+                            + COL_DIFFICULTY + ", " + COL_JSON_PAYLOAD + ", " + COL_SAVED_AT + ") "
+                            + "SELECT ?, " + COL_ID + ", " + COL_TITLE + ", " + COL_DIFFICULTY + ", "
+                            + COL_JSON_PAYLOAD + ", " + COL_SAVED_AT + " FROM " + TABLE_OFFLINE_QUIZ
+                            + " WHERE " + COL_OWNER_UID + " = ?",
+                    new Object[]{owner, DEFAULT_OWNER});
+            db.delete(TABLE_OFFLINE_QUIZ, COL_OWNER_UID + " = ?", new String[]{DEFAULT_OWNER});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public boolean saveQuizOffline(QuizSet quizSet) {
@@ -84,6 +142,7 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
         }
 
         SQLiteDatabase db = getWritableDatabase();
+        claimLegacyQuizRows(db, ownerUid);
         ContentValues values = new ContentValues();
         values.put(COL_OWNER_UID, safeOwner(ownerUid));
         values.put(COL_ID, quizId);
@@ -97,14 +156,14 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Đồng bộ danh sách bộ đề đã lưu từ Cloud Firestore xuống SQLite cho đúng tài khoản ownerUid.
+     * Gộp bộ đề từ Cloud Firestore vào cache SQLite mà không xóa các bộ đề chỉ có trên thiết bị.
      */
-    public void replaceAllOfflineQuizzes(String ownerUid, List<QuizSet> syncedQuizzes) {
+    public void mergeSyncedOfflineQuizzes(String ownerUid, List<QuizSet> syncedQuizzes) {
         String owner = safeOwner(ownerUid);
         SQLiteDatabase db = getWritableDatabase();
+        claimLegacyQuizRows(db, owner);
         db.beginTransaction();
         try {
-            db.delete(TABLE_OFFLINE_QUIZ, COL_OWNER_UID + " = ?", new String[]{owner});
             if (syncedQuizzes != null) {
                 long now = System.currentTimeMillis();
                 for (int i = 0; i < syncedQuizzes.size(); i++) {
@@ -137,7 +196,8 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
      */
     public List<QuizSet> getAllOfflineQuizzes(String ownerUid) {
         List<QuizSet> result = new ArrayList<>();
-        SQLiteDatabase db = getReadableDatabase();
+        SQLiteDatabase db = getWritableDatabase();
+        claimLegacyQuizRows(db, ownerUid);
         Cursor cursor = db.query(
                 TABLE_OFFLINE_QUIZ,
                 new String[]{COL_ID, COL_JSON_PAYLOAD},
@@ -177,7 +237,8 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
         if (quizId == null || quizId.trim().isEmpty()) {
             return false;
         }
-        SQLiteDatabase db = getReadableDatabase();
+        SQLiteDatabase db = getWritableDatabase();
+        claimLegacyQuizRows(db, ownerUid);
         Cursor cursor = db.query(
                 TABLE_OFFLINE_QUIZ,
                 new String[]{COL_ID},
@@ -204,7 +265,8 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
      */
     public Set<String> getOfflineQuizIds(String ownerUid) {
         Set<String> ids = new HashSet<>();
-        SQLiteDatabase db = getReadableDatabase();
+        SQLiteDatabase db = getWritableDatabase();
+        claimLegacyQuizRows(db, ownerUid);
         Cursor cursor = db.query(
                 TABLE_OFFLINE_QUIZ,
                 new String[]{COL_ID},
@@ -238,11 +300,62 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
             return false;
         }
         SQLiteDatabase db = getWritableDatabase();
+        claimLegacyQuizRows(db, ownerUid);
         int deletedRows = db.delete(
                 TABLE_OFFLINE_QUIZ,
                 COL_OWNER_UID + " = ? AND " + COL_ID + " = ?",
                 new String[]{safeOwner(ownerUid), quizId.trim()}
         );
         return deletedRows > 0;
+    }
+
+    public boolean saveAttemptOffline(QuizAttempt attempt) {
+        if (attempt == null || attempt.getUserUid() == null || attempt.getUserUid().trim().isEmpty()) {
+            return false;
+        }
+        if (attempt.getId() == null || attempt.getId().trim().isEmpty()) {
+            attempt.setId("att_" + UUID.randomUUID());
+        }
+        if (attempt.getCompletedAt() <= 0L) {
+            attempt.setCompletedAt(System.currentTimeMillis());
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(COL_ATTEMPT_OWNER_UID, safeOwner(attempt.getUserUid()));
+        values.put(COL_ATTEMPT_ID, attempt.getId());
+        values.put(COL_ATTEMPT_JSON, gson.toJson(attempt));
+        values.put(COL_COMPLETED_AT, attempt.getCompletedAt());
+        long rowId = getWritableDatabase().insertWithOnConflict(
+                TABLE_OFFLINE_ATTEMPTS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+        return rowId != -1L;
+    }
+
+    public List<QuizAttempt> getOfflineAttempts(String ownerUid) {
+        List<QuizAttempt> result = new ArrayList<>();
+        Cursor cursor = getReadableDatabase().query(
+                TABLE_OFFLINE_ATTEMPTS,
+                new String[]{COL_ATTEMPT_ID, COL_ATTEMPT_JSON},
+                COL_ATTEMPT_OWNER_UID + " = ?",
+                new String[]{safeOwner(ownerUid)},
+                null,
+                null,
+                COL_COMPLETED_AT + " DESC"
+        );
+        try {
+            int idIndex = cursor.getColumnIndexOrThrow(COL_ATTEMPT_ID);
+            int jsonIndex = cursor.getColumnIndexOrThrow(COL_ATTEMPT_JSON);
+            while (cursor.moveToNext()) {
+                QuizAttempt attempt = gson.fromJson(cursor.getString(jsonIndex), QuizAttempt.class);
+                if (attempt != null) {
+                    if (attempt.getId() == null || attempt.getId().isEmpty()) {
+                        attempt.setId(cursor.getString(idIndex));
+                    }
+                    result.add(attempt);
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        return result;
     }
 }

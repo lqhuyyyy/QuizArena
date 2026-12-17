@@ -7,6 +7,8 @@ import android.os.Looper;
 import com.nt118.quizarena.utils.SessionManager;
 
 import java.net.URISyntaxException;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.socket.client.IO;
 import io.socket.client.Socket;
@@ -21,6 +23,7 @@ public class ArenaSocketManager {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Socket socket;
     private String connectedUrl;
+    private final Map<String, Emitter.Listener> mainThreadListeners = new HashMap<>();
 
     public interface MainThreadListener {
         void onEvent(Object... args);
@@ -41,7 +44,9 @@ public class ArenaSocketManager {
             serverUrl = serverUrl.substring(0, serverUrl.length() - 1);
         }
 
-        if (socket != null && socket.connected() && serverUrl.equals(connectedUrl)) {
+        // Keep a disconnected socket for Socket.IO's automatic reconnection.
+        // Replacing it here would drop the reconnect attempt and its listeners.
+        if (socket != null && serverUrl.equals(connectedUrl)) {
             return socket;
         }
 
@@ -60,15 +65,26 @@ public class ArenaSocketManager {
         return socket;
     }
 
-    public void onMainThread(String event, MainThreadListener listener) {
-        if (socket == null) return;
-        socket.off(event);
-        socket.on(event, new Emitter.Listener() {
+    public synchronized Emitter.Listener onMainThread(String event, MainThreadListener listener) {
+        if (socket == null) return null;
+        Emitter.Listener previous = mainThreadListeners.remove(event);
+        if (previous != null) socket.off(event, previous);
+
+        Emitter.Listener registered = new Emitter.Listener() {
             @Override
             public void call(Object... args) {
                 mainHandler.post(() -> listener.onEvent(args));
             }
-        });
+        };
+        mainThreadListeners.put(event, registered);
+        socket.on(event, registered);
+        return registered;
+    }
+
+    public synchronized void removeMainThreadListener(String event, Emitter.Listener listener) {
+        if (socket == null || listener == null) return;
+        if (mainThreadListeners.get(event) == listener) mainThreadListeners.remove(event);
+        socket.off(event, listener);
     }
 
     public Socket getSocket() {
@@ -81,5 +97,6 @@ public class ArenaSocketManager {
             socket.disconnect();
             socket = null;
         }
+        mainThreadListeners.clear();
     }
 }

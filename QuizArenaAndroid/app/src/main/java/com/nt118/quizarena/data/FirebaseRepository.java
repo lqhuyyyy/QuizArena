@@ -11,6 +11,7 @@ import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.QuizSet;
 import com.nt118.quizarena.model.UserProfile;
+import com.nt118.quizarena.localdb.OfflineQuizDbHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,7 +44,6 @@ public class FirebaseRepository {
 
     private static FirebaseRepository instance;
     private final List<QuizSet> fallbackQuizSets = new ArrayList<>();
-    private final List<QuizAttempt> fallbackAttempts = new ArrayList<>();
 
     public interface DataCallback<T> {
         void onSuccess(T result);
@@ -297,16 +297,23 @@ public class FirebaseRepository {
     }
 
     public void saveAttempt(Context context, QuizAttempt attempt, DataCallback<QuizAttempt> callback) {
+        if (attempt == null || attempt.getUserUid() == null || attempt.getUserUid().trim().isEmpty()) {
+            if (callback != null) callback.onError("Không xác định được tài khoản để lưu lịch sử.");
+            return;
+        }
         if (attempt.getId() == null || attempt.getId().isEmpty()) {
-            attempt.setId("att_" + UUID.randomUUID().toString().substring(0, 8));
+            attempt.setId("att_" + UUID.randomUUID());
         }
         if (attempt.getCompletedAt() == 0L) {
             attempt.setCompletedAt(System.currentTimeMillis());
         }
 
-        if (!isFirebaseConfigured(context)) {
-            fallbackAttempts.add(0, attempt);
-            if (callback != null) callback.onSuccess(attempt);
+        if (isLocalOnlyUid(attempt.getUserUid()) || !isFirebaseConfigured(context)) {
+            boolean saved = new OfflineQuizDbHelper(context).saveAttemptOffline(attempt);
+            if (callback != null) {
+                if (saved) callback.onSuccess(attempt);
+                else callback.onError("Không thể lưu lịch sử vào SQLite trên thiết bị.");
+            }
             return;
         }
 
@@ -323,8 +330,9 @@ public class FirebaseRepository {
     }
 
     public void fetchUserAttempts(Context context, String userUid, DataCallback<List<QuizAttempt>> callback) {
-        if (!isFirebaseConfigured(context)) {
-            callback.onSuccess(new ArrayList<>(fallbackAttempts));
+        if (callback == null) return;
+        if (isLocalOnlyUid(userUid) || !isFirebaseConfigured(context)) {
+            callback.onSuccess(new OfflineQuizDbHelper(context).getOfflineAttempts(userUid));
             return;
         }
         FirebaseFirestore.getInstance()

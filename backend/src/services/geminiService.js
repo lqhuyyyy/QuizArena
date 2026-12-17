@@ -309,14 +309,17 @@ function buildFallbackQuiz({ rawText, fileName, hasPdf, count, difficulty }) {
     }
   ];
 
-  const questions = Array.from({ length: count }, (_, idx) => ({
+  // Keep fallback questions unique. The bundled sample bank is intentionally
+  // small, so never repeat the same question to satisfy a larger request.
+  const fallbackCount = Math.min(count, sampleBank.length);
+  const questions = Array.from({ length: fallbackCount }, (_, idx) => ({
     ...sampleBank[idx % sampleBank.length],
     timeLimitSec: defaultTime
   }));
 
   return {
     title: `[AI ${difficulty.toUpperCase()}] ${topicLabel}`,
-    description: "Bộ đề trắc nghiệm tạo từ tài liệu học tập (chế độ dự phòng khi không kết nối được Gemini Live).",
+    description: `Bộ đề mẫu dự phòng khi Gemini không khả dụng; hiện có tối đa ${sampleBank.length} câu khác nhau.`,
     difficulty,
     questions,
     generatedBy: "mock-fallback"

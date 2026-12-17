@@ -29,10 +29,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import io.socket.client.Socket;
+import io.socket.emitter.Emitter;
 
 /** Màn thi đấu: nhận câu hỏi, gửi đáp án và hiển thị xếp hạng từng câu. */
 public class LiveMatchActivity extends AppCompatActivity {
@@ -49,6 +52,7 @@ public class LiveMatchActivity extends AppCompatActivity {
 
     private final List<MaterialButton> answerButtons = new ArrayList<>();
     private final List<String> currentOptionTexts = new ArrayList<>();
+    private final Map<String, Emitter.Listener> socketListeners = new HashMap<>();
     private ArenaSocketManager socketManager;
     private Socket socket;
     private CountDownTimer questionTimer;
@@ -108,10 +112,11 @@ public class LiveMatchActivity extends AppCompatActivity {
 
         socketManager = ArenaSocketManager.getInstance();
         socket = socketManager.connect(this);
-        socketManager.onMainThread(SocketEvents.NEW_QUESTION, args -> handleNewQuestion(args));
-        socketManager.onMainThread(SocketEvents.QUESTION_RESULT, args -> handleQuestionResult(args));
-        socketManager.onMainThread(SocketEvents.MATCH_FINISHED, args -> handleMatchFinished(args));
-        socketManager.onMainThread(SocketEvents.ARENA_ERROR, args -> handleArenaError(args));
+        listen(Socket.EVENT_CONNECT, args -> emitRoomRejoin());
+        listen(SocketEvents.NEW_QUESTION, args -> handleNewQuestion(args));
+        listen(SocketEvents.QUESTION_RESULT, args -> handleQuestionResult(args));
+        listen(SocketEvents.MATCH_FINISHED, args -> handleMatchFinished(args));
+        listen(SocketEvents.ARENA_ERROR, args -> handleArenaError(args));
 
         if (savedInstanceState != null) {
             restoreSavedMatchState(savedInstanceState);
@@ -252,6 +257,13 @@ public class LiveMatchActivity extends AppCompatActivity {
             currentLocalDeadlineAt = System.currentTimeMillis() + remainingFromPacket;
         }
         startQuestionTimer(currentLocalDeadlineAt);
+
+        if (question.optBoolean("alreadyAnswered", false)) {
+            int serverSelectedOption = question.optInt("selectedOption", -1);
+            if (serverSelectedOption >= 0 && serverSelectedOption < answerButtons.size()) {
+                markOptionAsSelected(serverSelectedOption);
+            }
+        }
     }
 
     private void startQuestionTimer(long localDeadlineAt) {
@@ -452,16 +464,37 @@ public class LiveMatchActivity extends AppCompatActivity {
         }
     }
 
+    private void emitRoomRejoin() {
+        if (isFinishing() || isDestroyed()) return;
+        if (socket == null || roomPin.isEmpty() || playerUserId.isEmpty()) return;
+        try {
+            JSONObject request = new JSONObject();
+            request.put("roomPin", roomPin);
+            request.put("userId", playerUserId);
+            request.put("displayName", SocialAuthHelper.resolveDisplayName(this));
+            socket.emit(SocketEvents.JOIN_ROOM, request);
+        } catch (JSONException ignored) {
+        }
+    }
+
+    private void listen(String event, ArenaSocketManager.MainThreadListener listener) {
+        socketListeners.put(event, socketManager.onMainThread(event, listener));
+    }
+
+    private void removeSocketListeners() {
+        for (Map.Entry<String, Emitter.Listener> entry : socketListeners.entrySet()) {
+            socketManager.removeMainThreadListener(entry.getKey(), entry.getValue());
+        }
+        socketListeners.clear();
+    }
+
     @Override
     protected void onDestroy() {
         cancelQuestionTimer();
         if (socket != null) {
             if (isFinishing() && !finishingMatch) emitLeaveRoom();
-            socket.off(SocketEvents.NEW_QUESTION);
-            socket.off(SocketEvents.QUESTION_RESULT);
-            socket.off(SocketEvents.MATCH_FINISHED);
-            socket.off(SocketEvents.ARENA_ERROR);
         }
+        removeSocketListeners();
         super.onDestroy();
     }
 }
