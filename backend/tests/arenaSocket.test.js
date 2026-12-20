@@ -48,6 +48,40 @@ test("Arena Socket Logic: start_match, scoring >= 500, reconnect in progress, an
     assert.equal(joinAck.success, true);
     assert.equal(joinAck.room.players.length, 2);
 
+    // Non-host cannot change quiz in lobby
+    const playerChangeAck = await new Promise((res) =>
+      playerClient.emit(
+        "update_room_quiz",
+        { roomPin, quizSetId: "q_hack", quizTitle: "Hack", questions },
+        res
+      )
+    );
+    assert.equal(playerChangeAck.success, false);
+
+    // Host can change quiz while room is WAITING
+    const updatedQuestions = [
+      {
+        questionText: "HTTPS mặc định dùng cổng nào? (Đã đổi)",
+        options: ["80", "443", "22", "21"],
+        correctOption: 1,
+        explanation: "HTTPS dùng cổng 443.",
+        timeLimitSec: 15
+      }
+    ];
+    const roomUpdatedForPlayer = new Promise((res) => playerClient.once("room_updated", res));
+    const hostChangeAck = await new Promise((res) =>
+      hostClient.emit(
+        "update_room_quiz",
+        { roomPin, quizSetId: "quiz_updated", quizTitle: "Đề đã đổi", questions: updatedQuestions },
+        res
+      )
+    );
+    assert.equal(hostChangeAck.success, true);
+    assert.equal(hostChangeAck.room.quizTitle, "Đề đã đổi");
+    assert.equal(hostChangeAck.room.questionCount, 1);
+    const updatedState = await roomUpdatedForPlayer;
+    assert.equal(updatedState.quizTitle, "Đề đã đổi");
+
     const hostFirstQuestion = new Promise((res) => hostClient.once("new_question", res));
     const playerFirstQuestion = new Promise((res) => playerClient.once("new_question", res));
 

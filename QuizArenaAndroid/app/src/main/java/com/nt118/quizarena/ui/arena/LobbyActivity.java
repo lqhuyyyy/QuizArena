@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -19,6 +20,7 @@ import com.google.gson.Gson;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.data.FirebaseRepository;
+import com.nt118.quizarena.localdb.OfflineQuizDbHelper;
 import com.nt118.quizarena.model.QuizSet;
 import com.nt118.quizarena.model.RoomPlayer;
 import com.nt118.quizarena.model.RoomState;
@@ -28,7 +30,10 @@ import com.nt118.quizarena.network.SocketEvents;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import io.socket.client.Socket;
@@ -48,6 +53,7 @@ public class LobbyActivity extends AppCompatActivity {
     private TextView tvLobbyQuizMeta;
     private TextView tvLobbyPlayerCount;
     private TextView tvLobbyWaitHint;
+    private MaterialButton btnChangeQuiz;
     private MaterialButton btnStartMatch;
     private LobbyPlayerAdapter playerAdapter;
     private Socket socket;
@@ -73,6 +79,9 @@ public class LobbyActivity extends AppCompatActivity {
         tvLobbyQuizMeta = findViewById(R.id.tvLobbyQuizMeta);
         tvLobbyPlayerCount = findViewById(R.id.tvLobbyPlayerCount);
         tvLobbyWaitHint = findViewById(R.id.tvLobbyWaitHint);
+        btnChangeQuiz = findViewById(R.id.btnChangeLobbyQuiz);
+        btnChangeQuiz.setVisibility(View.GONE);
+        btnChangeQuiz.setOnClickListener(v -> showQuizPickerDialog());
         btnStartMatch = findViewById(R.id.btnStartArenaMatch);
         btnStartMatch.setVisibility(View.GONE);
 
@@ -251,11 +260,105 @@ public class LobbyActivity extends AppCompatActivity {
             }
         }
 
+        boolean canHostAct = currentUserIsHost && !currentPin.isEmpty() && "WAITING".equals(state.getStatus());
+        btnChangeQuiz.setVisibility(canHostAct ? View.VISIBLE : View.GONE);
+        btnChangeQuiz.setEnabled(canHostAct);
         btnStartMatch.setVisibility(currentUserIsHost ? View.VISIBLE : View.GONE);
         tvLobbyWaitHint.setVisibility(currentUserIsHost ? View.GONE : View.VISIBLE);
-        btnStartMatch.setEnabled(currentUserIsHost && !currentPin.isEmpty() && "WAITING".equals(state.getStatus()));
+        btnStartMatch.setEnabled(canHostAct);
         if (btnStartMatch.isEnabled()) {
             btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+        }
+    }
+
+    private void showQuizPickerDialog() {
+        if (currentPin.isEmpty()) {
+            Toast.makeText(this, "Đang chờ server tạo phòng…", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        btnChangeQuiz.setEnabled(false);
+        FirebaseRepository.getInstance().fetchQuizSets(this, new FirebaseRepository.DataCallback<List<QuizSet>>() {
+            @Override
+            public void onSuccess(List<QuizSet> remoteQuizzes) {
+                if (isFinishing() || isDestroyed()) return;
+                btnChangeQuiz.setEnabled(true);
+                presentQuizPicker(remoteQuizzes);
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                btnChangeQuiz.setEnabled(true);
+                presentQuizPicker(null);
+            }
+        });
+    }
+
+    private void presentQuizPicker(List<QuizSet> remoteQuizzes) {
+        Map<String, QuizSet> merged = new LinkedHashMap<>();
+        if (remoteQuizzes != null) {
+            for (QuizSet item : remoteQuizzes) {
+                addQuizCandidate(merged, item);
+            }
+        }
+        List<QuizSet> localQuizzes = new OfflineQuizDbHelper(this).getAllOfflineQuizzes(currentUserId);
+        for (QuizSet item : localQuizzes) {
+            addQuizCandidate(merged, item);
+        }
+        if (merged.isEmpty()) {
+            addQuizCandidate(merged, FirebaseRepository.getInstance().getDefaultSeedQuiz());
+        }
+
+        List<QuizSet> candidates = new ArrayList<>(merged.values());
+        if (candidates.isEmpty()) {
+            Toast.makeText(this, "Chưa có bộ đề nào để chọn.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String currentId = quizSet != null ? quizSet.getId() : null;
+        CharSequence[] labels = new CharSequence[candidates.size()];
+        for (int i = 0; i < candidates.size(); i++) {
+            QuizSet item = candidates.get(i);
+            int count = item.getQuestions() != null ? item.getQuestions().size() : 0;
+            String title = item.getTitle() != null ? item.getTitle().trim() : "Bộ đề QuizArena";
+            boolean isCurrent = currentId != null && currentId.equals(item.getId());
+            labels[i] = title + " (" + count + " câu)" + (isCurrent ? " • đang chọn" : "");
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Chọn bộ đề thi đấu")
+                .setItems(labels, (dialog, which) -> emitUpdateRoomQuiz(candidates.get(which)))
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void addQuizCandidate(Map<String, QuizSet> merged, QuizSet item) {
+        if (item == null || item.getQuestions() == null || item.getQuestions().isEmpty()) return;
+        String key = (item.getId() != null && !item.getId().trim().isEmpty())
+                ? item.getId().trim()
+                : String.valueOf(item.getTitle());
+        if (!merged.containsKey(key)) {
+            merged.put(key, item);
+        }
+    }
+
+    private void emitUpdateRoomQuiz(QuizSet selected) {
+        if (selected == null || selected.getQuestions() == null || selected.getQuestions().isEmpty()) {
+            Toast.makeText(this, "Bộ đề được chọn chưa có câu hỏi.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            JSONObject payload = new JSONObject(gson.toJson(selected));
+            payload.put("roomPin", currentPin);
+            payload.put("quizSetId", selected.getId());
+            payload.put("quizTitle", selected.getTitle());
+            quizSet = selected;
+            btnChangeQuiz.setEnabled(false);
+            socket.emit(SocketEvents.UPDATE_ROOM_QUIZ, payload);
+            Toast.makeText(this, "Đang đổi sang: " + selected.getTitle(), Toast.LENGTH_SHORT).show();
+        } catch (JSONException e) {
+            btnChangeQuiz.setEnabled(true);
+            Toast.makeText(this, "Không gửi được yêu cầu đổi bộ đề.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -281,6 +384,7 @@ public class LobbyActivity extends AppCompatActivity {
         } catch (JSONException ignored) {
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        btnChangeQuiz.setEnabled(true);
         btnStartMatch.setEnabled(true);
         btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
     }
