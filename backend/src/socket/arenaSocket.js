@@ -462,6 +462,7 @@ function finishMatch(io, room) {
       broadcastMonitorState();
     }
   }, RESULT_ROOM_RETENTION_MS);
+  room.resultCleanupTimer.unref?.();
   io.to(room.roomPin).emit("match_finished", room.matchResult);
   pushMonitorLog("SOCKET", "match_finished", { roomPin: room.roomPin, leaderboard });
   broadcastMonitorState();
