@@ -131,26 +131,52 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:padding="16dp">
 
-            <TextView
-                android:id="@+id/tvLobbyQuizTitle"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Đang tải bộ đề..."
-                android:textColor="@color/ink_primary"
-                android:textSize="15.5sp"
-                android:textStyle="bold" />
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvLobbyQuizMeta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Chờ dữ liệu từ máy chủ Socket.IO"
-                android:textColor="@color/ink_muted"
-                android:textSize="12.5sp" />
+                <TextView
+                    android:id="@+id/tvLobbyQuizTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đang tải bộ đề..."
+                    android:textColor="@color/ink_primary"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLobbyQuizMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Chờ dữ liệu từ máy chủ Socket.IO"
+                    android:textColor="@color/ink_muted"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangeLobbyQuiz"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="Đổi đề"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_coral"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="20dp"
+                app:strokeColor="@color/brand_coral" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

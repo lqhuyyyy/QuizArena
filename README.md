@@ -16,6 +16,50 @@
   * Giao diện trực quan **Live Server Monitor** tại `http://localhost:3000` (theo dõi trạng thái Gemini AI, danh sách phòng đấu PIN đang mở và luồng gói tin WebSocket trực tiếp).
   * Tích hợp **Google Gemini API (`@google/genai` - `gemini-4-hydrogen`)** đọc trực tiếp file PDF bài giảng sinh đề JSON Schema chuẩn và nhận xét lỗ hổng kiến thức.
 
+### Sơ đồ kiến trúc
+
+```mermaid
+flowchart LR
+    subgraph Android["Ứng dụng Android · Java + XML"]
+        UI["Giao diện<br/>Đăng nhập · Quiz · Đấu trường · Lịch sử"]
+        AUTH["Firebase Authentication<br/>Email · Google · Facebook"]
+        REPO["FirebaseRepository"]
+        SQLITE[("SQLite<br/>Bộ đề offline · Lịch sử local")]
+        RESTCLIENT["Retrofit REST Client"]
+        SOCKETCLIENT["Socket.IO Client"]
+        EXPORT["Xuất phiếu kết quả TXT"]
+
+        UI --> AUTH
+        UI --> REPO
+        REPO <--> SQLITE
+        UI --> RESTCLIENT
+        UI <--> SOCKETCLIENT
+        UI --> EXPORT
+    end
+
+    subgraph Firebase["Firebase"]
+        FIRESTORE[("Cloud Firestore<br/>users · quiz_sets · attempts")]
+    end
+
+    subgraph Backend["Node.js Backend · Express + Socket.IO"]
+        EXPRESS["Express REST API"]
+        AIROUTES["AI Routes"]
+        GEMINI["Gemini Service<br/>Sinh đề · Nhận xét bài làm"]
+        ARENA["Arena Socket Service<br/>Phòng PIN · Câu hỏi · Bảng điểm"]
+        MONITOR["Live Server Monitor"]
+
+        EXPRESS --> AIROUTES --> GEMINI
+        ARENA -. trạng thái và log .-> MONITOR
+        EXPRESS -. trạng thái phòng .-> MONITOR
+    end
+
+    REPO <--> FIRESTORE
+    RESTCLIENT <--> EXPRESS
+    SOCKETCLIENT <--> ARENA
+```
+
+Ứng dụng dùng Firebase cho đăng nhập và dữ liệu đám mây; SQLite giữ dữ liệu cần dùng trên thiết bị. Backend xử lý yêu cầu AI qua REST và điều phối trận PIN qua Socket.IO. Live Server Monitor hiển thị trạng thái backend, phòng đấu và hoạt động AI.
+
 ---
 
 ## 2. Cấu trúc thư mục (Directory Structure)

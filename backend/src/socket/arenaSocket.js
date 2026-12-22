@@ -236,6 +236,44 @@ export function registerArenaSocketHandlers(io) {
       if (typeof ack === "function") ack({ success: true, room: state });
     });
 
+    // 3b. Chỉ chủ phòng được đổi bộ đề khi phòng đang ở trạng thái chờ.
+    socket.on("update_room_quiz", (payload = {}, ack) => {
+      const roomPin = String(payload.roomPin || "").trim();
+      const room = activeRooms.get(roomPin);
+
+      if (!room) {
+        return sendArenaError(socket, ack, `Không tìm thấy phòng với mã PIN ${roomPin}`);
+      }
+      if (room.hostSocketId !== socket.id) {
+        return sendArenaError(socket, ack, "Chỉ chủ phòng mới có thể đổi bộ đề.");
+      }
+      if (room.status !== "WAITING") {
+        return sendArenaError(socket, ack, "Chỉ có thể đổi bộ đề khi phòng đang chờ.");
+      }
+      const nextQuestions = Array.isArray(payload.questions) ? payload.questions : [];
+      if (nextQuestions.length === 0) {
+        return sendArenaError(socket, ack, "Bộ đề được chọn chưa có câu hỏi.");
+      }
+      const invalidQuestionIndex = nextQuestions.findIndex((question) => !isValidQuestion(question));
+      if (invalidQuestionIndex !== -1) {
+        return sendArenaError(socket, ack, `Câu hỏi số ${invalidQuestionIndex + 1} thiếu nội dung, lựa chọn hoặc đáp án hợp lệ.`);
+      }
+
+      room.quizSetId = payload.quizSetId || room.quizSetId || "custom_quiz";
+      room.quizTitle = String(payload.quizTitle || "").trim() || "Phòng thi QuizArena";
+      room.questions = nextQuestions;
+
+      const state = serializeRoom(room);
+      pushMonitorLog("SOCKET", "update_room_quiz", {
+        roomPin,
+        quizTitle: room.quizTitle,
+        questionCount: room.questions.length
+      });
+      broadcastMonitorState();
+      io.to(roomPin).emit("room_updated", state);
+      acknowledge(ack, { success: true, room: state });
+    });
+
     // 4. Chỉ chủ phòng được bắt đầu trận.
     socket.on("start_match", (payload = {}, ack) => {
       const roomPin = String(payload.roomPin || "").trim();
@@ -462,6 +500,7 @@ function finishMatch(io, room) {
       broadcastMonitorState();
     }
   }, RESULT_ROOM_RETENTION_MS);
+  room.resultCleanupTimer.unref?.();
   io.to(room.roomPin).emit("match_finished", room.matchResult);
   pushMonitorLog("SOCKET", "match_finished", { roomPin: room.roomPin, leaderboard });
   broadcastMonitorState();
