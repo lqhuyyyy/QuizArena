@@ -5,6 +5,8 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,8 +37,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import io.socket.client.Socket;
+import io.socket.client.Ack;
 import io.socket.emitter.Emitter;
 
 /** Phòng chờ và điều phối chuyển sang trận đấu khi server phát câu hỏi đầu tiên. */
@@ -44,6 +48,9 @@ public class LobbyActivity extends AppCompatActivity {
 
     private static final String STATE_CURRENT_PIN = "state_lobby_current_pin";
     private static final String STATE_ROOM_REQUEST_SENT = "state_lobby_request_sent";
+    private static final String STATE_REQUEST_ID = "state_lobby_request_id";
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private String requestId = UUID.randomUUID().toString();
 
     private final Gson gson = new Gson();
     private final Map<String, Emitter.Listener> socketListeners = new HashMap<>();
@@ -67,6 +74,20 @@ public class LobbyActivity extends AppCompatActivity {
     private boolean roomRequestSent;
     private boolean socketConnectedHandled;
     private boolean isTransitioningToMatch;
+    private String currentQuizId;
+    private boolean quizUpdatePending;
+    private final Runnable retryRoomRequest = () -> {
+        if (!isFinishing() && !isDestroyed() && currentPin.isEmpty()
+                && socket != null && socket.connected()) {
+            sendInitialRoomRequest();
+            scheduleRoomRetry();
+        }
+    };
+    private final Runnable quizUpdateTimeout = () -> {
+        quizUpdatePending = false;
+        btnChangeQuiz.setEnabled(socket != null && socket.connected());
+        Toast.makeText(this, "Chưa nhận được xác nhận đổi đề. Hãy kiểm tra phòng và thử lại.", Toast.LENGTH_LONG).show();
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -103,6 +124,7 @@ public class LobbyActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             currentPin = savedInstanceState.getString(STATE_CURRENT_PIN, "");
             roomRequestSent = savedInstanceState.getBoolean(STATE_ROOM_REQUEST_SENT, false);
+            requestId = savedInstanceState.getString(STATE_REQUEST_ID, requestId);
         }
 
         currentUserId = SocialAuthHelper.resolvePlayerUid(this);
@@ -144,9 +166,10 @@ public class LobbyActivity extends AppCompatActivity {
         if (socketConnectedHandled) return;
         socketConnectedHandled = true;
         updateConnectionBadge(true);
-        if (!roomRequestSent) {
+        if (!roomRequestSent || currentPin.isEmpty()) {
             roomRequestSent = true;
             sendInitialRoomRequest();
+            scheduleRoomRetry();
             return;
         }
 
@@ -159,6 +182,7 @@ public class LobbyActivity extends AppCompatActivity {
     private void onSocketDisconnected() {
         if (isFinishing() || isDestroyed()) return;
         socketConnectedHandled = false;
+        handler.removeCallbacks(retryRoomRequest);
         updateConnectionBadge(false);
     }
 
@@ -185,11 +209,17 @@ public class LobbyActivity extends AppCompatActivity {
             payload.put("quizTitle", quizSet.getTitle());
             payload.put("userId", currentUserId);
             payload.put("displayName", displayName);
+            payload.put("requestId", requestId);
             socket.emit(SocketEvents.CREATE_ROOM, payload);
         } catch (JSONException e) {
             roomRequestSent = false;
             Toast.makeText(this, "Không tạo được dữ liệu phòng: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void scheduleRoomRetry() {
+        handler.removeCallbacks(retryRoomRequest);
+        handler.postDelayed(retryRoomRequest, 8000L);
     }
 
     private void emitJoinRoom(String pin) {
@@ -229,6 +259,7 @@ public class LobbyActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_CURRENT_PIN, currentPin);
         outState.putBoolean(STATE_ROOM_REQUEST_SENT, roomRequestSent);
+        outState.putString(STATE_REQUEST_ID, requestId);
     }
 
     private void updateRoomUi(Object... args) {
@@ -239,6 +270,8 @@ public class LobbyActivity extends AppCompatActivity {
 
         updateConnectionBadge(socket != null && socket.connected());
         currentPin = state.getRoomPin() == null ? "" : state.getRoomPin();
+        currentQuizId = state.getQuizSetId();
+        if (!currentPin.isEmpty()) handler.removeCallbacks(retryRoomRequest);
         tvLobbyPin.setText(currentPin.isEmpty() ? "------" : currentPin);
 
         String quizTitle = state.getQuizTitle() == null ? "QuizArena" : state.getQuizTitle();
@@ -262,7 +295,7 @@ public class LobbyActivity extends AppCompatActivity {
 
         boolean canHostAct = currentUserIsHost && !currentPin.isEmpty() && "WAITING".equals(state.getStatus());
         btnChangeQuiz.setVisibility(canHostAct ? View.VISIBLE : View.GONE);
-        btnChangeQuiz.setEnabled(canHostAct);
+        btnChangeQuiz.setEnabled(canHostAct && !quizUpdatePending);
         btnStartMatch.setVisibility(currentUserIsHost ? View.VISIBLE : View.GONE);
         tvLobbyWaitHint.setVisibility(currentUserIsHost ? View.GONE : View.VISIBLE);
         btnStartMatch.setEnabled(canHostAct);
@@ -315,7 +348,7 @@ public class LobbyActivity extends AppCompatActivity {
             return;
         }
 
-        String currentId = quizSet != null ? quizSet.getId() : null;
+        String currentId = currentQuizId;
         CharSequence[] labels = new CharSequence[candidates.size()];
         for (int i = 0; i < candidates.size(); i++) {
             QuizSet item = candidates.get(i);
@@ -352,9 +385,19 @@ public class LobbyActivity extends AppCompatActivity {
             payload.put("roomPin", currentPin);
             payload.put("quizSetId", selected.getId());
             payload.put("quizTitle", selected.getTitle());
-            quizSet = selected;
+            if (socket == null || !socket.connected()) {
+                Toast.makeText(this, "Mất kết nối. Hãy thử lại khi đã kết nối.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            quizUpdatePending = true;
             btnChangeQuiz.setEnabled(false);
-            socket.emit(SocketEvents.UPDATE_ROOM_QUIZ, payload);
+            handler.postDelayed(quizUpdateTimeout, 8000L);
+            socket.emit(SocketEvents.UPDATE_ROOM_QUIZ, payload, (Ack) args -> handler.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                handler.removeCallbacks(quizUpdateTimeout);
+                quizUpdatePending = false;
+                btnChangeQuiz.setEnabled(socket != null && socket.connected());
+            }));
             Toast.makeText(this, "Đang đổi sang: " + selected.getTitle(), Toast.LENGTH_SHORT).show();
         } catch (JSONException e) {
             btnChangeQuiz.setEnabled(true);
@@ -384,6 +427,9 @@ public class LobbyActivity extends AppCompatActivity {
         } catch (JSONException ignored) {
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        handler.removeCallbacks(quizUpdateTimeout);
+        quizUpdatePending = false;
+        if (currentPin.isEmpty()) handler.removeCallbacks(retryRoomRequest);
         btnChangeQuiz.setEnabled(true);
         btnStartMatch.setEnabled(true);
         btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
@@ -391,6 +437,8 @@ public class LobbyActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacks(retryRoomRequest);
+        handler.removeCallbacks(quizUpdateTimeout);
         if (socket != null) {
             if (isFinishing() && !isTransitioningToMatch) {
                 try {

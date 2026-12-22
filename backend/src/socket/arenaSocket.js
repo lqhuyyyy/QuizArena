@@ -21,6 +21,7 @@ import { broadcastMonitorState, pushMonitorLog } from "../monitor/monitorBus.js"
 const activeRooms = new Map();
 const RESULT_DISPLAY_MS = 3000;
 const RESULT_ROOM_RETENTION_MS = 120000;
+const LOBBY_RECONNECT_GRACE_MS = 15000;
 
 export function getActiveRoomsSummary() {
   return Array.from(activeRooms.values()).map((room) => ({
@@ -88,6 +89,27 @@ export function registerArenaSocketHandlers(io) {
 
     // 2. Chủ phòng tạo phòng mới (sinh mã PIN 6 số)
     socket.on("create_room", (payload = {}, ack) => {
+      const requestId = String(payload.requestId || "");
+      const existing = requestId && Array.from(activeRooms.values()).find((room) =>
+        room.createRequestId === requestId && room.createUserId === payload.userId);
+      if (existing && existing.status === "WAITING") {
+        const oldId = existing.hostSocketId;
+        const host = existing.players.get(oldId);
+        if (host) {
+          clearTimeout(existing.disconnectTimers?.get(oldId));
+          existing.disconnectTimers?.delete(oldId);
+          existing.players.delete(oldId);
+          host.disconnected = false;
+          existing.players.set(socket.id, host);
+          existing.hostSocketId = socket.id;
+          socket.join(existing.roomPin);
+          const state = serializeRoom(existing);
+          socket.emit("room_created", state);
+          io.to(existing.roomPin).emit("room_updated", state);
+          acknowledge(ack, { success: true, room: state });
+          return;
+        }
+      }
       const roomPin = generateUniquePin();
       const hostPlayer = {
         userId: payload.userId || socket.id,
@@ -100,6 +122,8 @@ export function registerArenaSocketHandlers(io) {
 
       const room = {
         roomPin,
+        createRequestId: requestId,
+        createUserId: payload.userId,
         quizSetId: payload.quizSetId || "custom_quiz",
         quizTitle: payload.quizTitle || "Phòng thi QuizArena",
         hostSocketId: socket.id,
@@ -165,6 +189,8 @@ export function registerArenaSocketHandlers(io) {
 
       if (existingEntry) {
         const [oldSocketId, existingPlayer] = existingEntry;
+        clearTimeout(room.disconnectTimers?.get(oldSocketId));
+        room.disconnectTimers?.delete(oldSocketId);
         existingPlayer.disconnected = false;
         if (payload.displayName) {
           existingPlayer.displayName = payload.displayName;
@@ -299,6 +325,14 @@ export function registerArenaSocketHandlers(io) {
 
       room.status = "IN_PROGRESS";
       room.currentQuestionIndex = 0;
+      // Players who did not reconnect to the lobby do not enter the match.
+      for (const [id, player] of room.players) {
+        if (player.disconnected) {
+          clearTimeout(room.disconnectTimers?.get(id));
+          room.disconnectTimers?.delete(id);
+          room.players.delete(id);
+        }
+      }
       room.players.forEach((player) => {
         player.score = 0;
         player.correctCount = 0;
@@ -556,13 +590,24 @@ function removePlayerFromRoom(io, socket, roomPin, room, disconnecting) {
     leaving.disconnected = true;
     pushMonitorLog("SOCKET", "PLAYER_DISCONNECTED", { roomPin, player: leaving.displayName });
 
-    const anyConnected = Array.from(room.players.values()).some((roomPlayer) => !roomPlayer.disconnected);
-    if (!anyConnected) {
-      clearRoomTimers(room);
-      activeRooms.delete(roomPin);
-    } else {
-      io.to(roomPin).emit("room_updated", serializeRoom(room));
-    }
+    // Keep the room until the match finishes so even the last player can rejoin.
+    io.to(roomPin).emit("room_updated", serializeRoom(room));
+    broadcastMonitorState();
+    return true;
+  }
+
+  if (disconnecting && room.status === "WAITING") {
+    leaving.disconnected = true;
+    room.disconnectTimers ??= new Map();
+    const timer = setTimeout(() => {
+      room.disconnectTimers.delete(socket.id);
+      if (activeRooms.get(roomPin) !== room || room.status !== "WAITING"
+          || !room.players.get(socket.id)?.disconnected) return;
+      removePlayerFromRoom(io, socket, roomPin, room, false);
+    }, LOBBY_RECONNECT_GRACE_MS);
+    timer.unref?.();
+    room.disconnectTimers.set(socket.id, timer);
+    io.to(roomPin).emit("room_updated", serializeRoom(room));
     broadcastMonitorState();
     return true;
   }
@@ -585,6 +630,7 @@ function removePlayerFromRoom(io, socket, roomPin, room, disconnecting) {
     activeRooms.delete(roomPin);
   } else {
     if (room.status === "WAITING" && room.hostSocketId === socket.id) {
+      room.createRequestId = null;
       for (const player of room.players.values()) player.isHost = false;
       const [nextHostSocketId, nextHost] = room.players.entries().next().value;
       room.hostSocketId = nextHostSocketId;
@@ -610,6 +656,8 @@ function clearRoomTimers(room) {
   clearTimeout(room.questionTimer);
   clearTimeout(room.transitionTimer);
   clearTimeout(room.resultCleanupTimer);
+  for (const timer of room.disconnectTimers?.values() || []) clearTimeout(timer);
+  room.disconnectTimers?.clear();
   room.questionTimer = null;
   room.transitionTimer = null;
   room.resultCleanupTimer = null;

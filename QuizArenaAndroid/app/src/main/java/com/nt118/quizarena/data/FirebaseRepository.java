@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
@@ -12,6 +13,7 @@ import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.QuizSet;
 import com.nt118.quizarena.model.UserProfile;
 import com.nt118.quizarena.localdb.OfflineQuizDbHelper;
+import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -181,6 +183,7 @@ public class FirebaseRepository {
             callback.onSuccess(new UserAccountState(0, null));
             return;
         }
+        retryPendingAttempts(context, uid);
         FirebaseFirestore.getInstance()
                 .collection(COL_USERS)
                 .document(uid)
@@ -317,16 +320,43 @@ public class FirebaseRepository {
             return;
         }
 
-        FirebaseFirestore.getInstance()
-                .collection(COL_ATTEMPTS)
-                .document(attempt.getId())
-                .set(attempt)
-                .addOnSuccessListener(unused -> {
-                    if (callback != null) callback.onSuccess(attempt);
-                })
-                .addOnFailureListener(e -> {
-                    if (callback != null) callback.onError(e.getMessage());
-                });
+        // Keep a local copy until the attempt and its XP have been saved together.
+        QuizAttempt snapshot = new Gson().fromJson(new Gson().toJson(attempt), QuizAttempt.class);
+        OfflineQuizDbHelper local = new OfflineQuizDbHelper(context);
+        if (!local.queueAttempt(snapshot)) {
+            if (callback != null) callback.onError("Không thể lưu kết quả chờ đồng bộ trên thiết bị.");
+            return;
+        }
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        var attemptRef = db.collection(COL_ATTEMPTS).document(snapshot.getId());
+        var userRef = db.collection(COL_USERS).document(snapshot.getUserUid());
+        db.runTransaction(transaction -> {
+            DocumentSnapshot existing = transaction.get(attemptRef);
+            if (!existing.exists()) {
+                transaction.set(attemptRef, snapshot);
+                if (snapshot.getScore() > 0) {
+                    Map<String, Object> updates = new HashMap<>();
+                    updates.put("uid", snapshot.getUserUid());
+                    updates.put("totalScore", FieldValue.increment(snapshot.getScore()));
+                    transaction.set(userRef, updates, SetOptions.merge());
+                }
+            } else if (snapshot.getAiFeedback() != null && !snapshot.getAiFeedback().isEmpty()) {
+                transaction.update(attemptRef, "aiFeedback", snapshot.getAiFeedback());
+            }
+            return null;
+        }).addOnSuccessListener(unused -> {
+            local.removePendingAttempt(snapshot);
+            if (callback != null) callback.onSuccess(snapshot);
+        }).addOnFailureListener(e -> {
+            if (callback != null) callback.onError("Đã lưu trên thiết bị, chờ đồng bộ. " + e.getMessage());
+        });
+    }
+
+    public void retryPendingAttempts(Context context, String uid) {
+        if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) return;
+        for (QuizAttempt attempt : new OfflineQuizDbHelper(context).getPendingAttempts(uid)) {
+            saveAttempt(context, attempt, null);
+        }
     }
 
     public void fetchUserAttempts(Context context, String userUid, DataCallback<List<QuizAttempt>> callback) {
@@ -335,6 +365,7 @@ public class FirebaseRepository {
             callback.onSuccess(new OfflineQuizDbHelper(context).getOfflineAttempts(userUid));
             return;
         }
+        retryPendingAttempts(context, userUid);
         FirebaseFirestore.getInstance()
                 .collection(COL_ATTEMPTS)
                 .whereEqualTo("userUid", userUid)
@@ -345,9 +376,16 @@ public class FirebaseRepository {
                         QuizAttempt item = doc.toObject(QuizAttempt.class);
                         if (item != null) list.add(item);
                     }
+                    for (QuizAttempt pending : new OfflineQuizDbHelper(context).getPendingAttempts(userUid)) {
+                        if (list.stream().noneMatch(item -> pending.getId().equals(item.getId()))) list.add(pending);
+                    }
                     callback.onSuccess(list);
                 })
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> {
+                    List<QuizAttempt> pending = new OfflineQuizDbHelper(context).getPendingAttempts(userUid);
+                    if (!pending.isEmpty()) callback.onSuccess(pending);
+                    else callback.onError(e.getMessage());
+                });
     }
 
     public QuizSet getDefaultSeedQuiz() {

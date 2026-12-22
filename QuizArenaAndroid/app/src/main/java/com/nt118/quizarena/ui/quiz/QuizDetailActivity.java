@@ -178,15 +178,29 @@ public class QuizDetailActivity extends AppCompatActivity {
                 && offlineDbHelper.isQuizSavedOffline(currentUserUid, quizSet.getId());
         if (alreadySaved) {
             boolean removed = offlineDbHelper.deleteOfflineQuiz(currentUserUid, quizSet.getId());
-            FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quizSet.getId(), null);
+            FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quizSet.getId(),
+                    new FirebaseRepository.DataCallback<Void>() {
+                        @Override public void onSuccess(Void unused) { }
+                        @Override public void onError(String message) {
+                            if (!isFinishing()) Toast.makeText(QuizDetailActivity.this,
+                                    "Đã gỡ trên thiết bị, chưa gỡ được trên Cloud: " + message, Toast.LENGTH_LONG).show();
+                        }
+                    });
             if (removed) {
-                Toast.makeText(this, "Đã gỡ khỏi danh sách lưu (SQLite & tài khoản Cloud).", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Đã gỡ khỏi danh sách trên thiết bị.", Toast.LENGTH_SHORT).show();
             }
         } else {
             boolean saved = offlineDbHelper.saveQuizOffline(currentUserUid, quizSet);
             if (saved) {
-                FirebaseRepository.getInstance().saveUserSavedQuiz(this, currentUserUid, quizSet, null);
-                Toast.makeText(this, "✓ Đã lưu Offline (SQLite) & đồng bộ lên tài khoản Firestore!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Đã lưu trên thiết bị.", Toast.LENGTH_SHORT).show();
+                FirebaseRepository.getInstance().saveUserSavedQuiz(this, currentUserUid, quizSet,
+                        new FirebaseRepository.DataCallback<QuizSet>() {
+                            @Override public void onSuccess(QuizSet saved) { }
+                            @Override public void onError(String message) {
+                                if (!isFinishing()) Toast.makeText(QuizDetailActivity.this,
+                                        "Chưa đồng bộ được lên Cloud: " + message, Toast.LENGTH_LONG).show();
+                            }
+                        });
             } else {
                 Toast.makeText(this, "Không thể lưu bộ đề vào SQLite.", Toast.LENGTH_SHORT).show();
             }
@@ -231,12 +245,13 @@ public class QuizDetailActivity extends AppCompatActivity {
                 .setMessage("Bộ đề \"" + quizSet.getTitle() + "\" sẽ bị xóa khỏi Cloud Firestore và bộ nhớ Offline (nếu có).")
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Xóa", (dialog, which) -> {
-                    offlineDbHelper.deleteOfflineQuiz(currentUserUid, quizSet.getId());
-                    FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quizSet.getId(), null);
                     FirebaseRepository.getInstance().deleteQuizSet(this, quizSet.getId(),
                             new FirebaseRepository.DataCallback<Void>() {
                                 @Override
                                 public void onSuccess(Void unused) {
+                                    offlineDbHelper.deleteOfflineQuiz(currentUserUid, quizSet.getId());
+                                    FirebaseRepository.getInstance().deleteUserSavedQuiz(
+                                            QuizDetailActivity.this, currentUserUid, quizSet.getId(), null);
                                     Toast.makeText(QuizDetailActivity.this, "Đã xóa bộ đề.", Toast.LENGTH_SHORT).show();
                                     finish();
                                 }
