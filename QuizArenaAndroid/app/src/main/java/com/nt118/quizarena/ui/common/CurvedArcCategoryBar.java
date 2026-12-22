@@ -52,7 +52,7 @@ public class CurvedArcCategoryBar extends ViewGroup {
         void onCategorySelected(int index, CategoryItem item);
     }
 
-    private static final float ACTIVE_SCALE = 1.08f;
+    private static final float ACTIVE_SCALE = 1.06f;
 
     private final List<CategoryItem> items = new ArrayList<>();
     private final List<NodeHolder> holders = new ArrayList<>();
@@ -84,9 +84,9 @@ public class CurvedArcCategoryBar extends ViewGroup {
         setClipChildren(false);
         setClipToPadding(false);
 
-        topSafetyPx = dp(12);
-        activeLiftPx = dp(8);
-        bottomSafetyPx = dp(10);
+        topSafetyPx = dp(6);
+        activeLiftPx = dp(5);
+        bottomSafetyPx = dp(4);
 
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeWidth(dpF(1.2f));
@@ -153,19 +153,19 @@ public class CurvedArcCategoryBar extends ViewGroup {
         if (item.iconTintColor != 0) {
             icon.setColorFilter(item.iconTintColor);
         }
-        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER);
+        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
         card.addView(icon, iconLp);
 
         TextView label = new TextView(ctx);
         label.setText(item.label);
-        label.setTextSize(11.5f);
+        label.setTextSize(10.5f);
         label.setMaxLines(1);
         label.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        labelLp.topMargin = dp(6);
+        labelLp.topMargin = dp(4);
 
-        root.addView(card, new LinearLayout.LayoutParams(dp(54), dp(54)));
+        root.addView(card, new LinearLayout.LayoutParams(dp(42), dp(42)));
         root.addView(label, labelLp);
         return new NodeHolder(root, card, label);
     }
@@ -180,8 +180,8 @@ public class CurvedArcCategoryBar extends ViewGroup {
         startXPx = getPaddingLeft() + (usableW - contentW) / 2f;
         slotWidthPx = contentW / n;
 
-        circleSizePx = Math.round(Math.min(dpF(56f), Math.max(dpF(42f), slotWidthPx - dpF(8f))));
-        arcDropPx = Math.max(dpF(22f), Math.min(dpF(34f), contentW * 0.09f));
+        circleSizePx = Math.round(Math.min(dpF(42f), Math.max(dpF(34f), slotWidthPx - dpF(14f))));
+        arcDropPx = Math.max(dpF(14f), Math.min(dpF(20f), contentW * 0.055f));
 
         int maxChildH = 0;
         int nodeW = Math.round(slotWidthPx);

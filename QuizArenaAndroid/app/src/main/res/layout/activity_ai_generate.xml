@@ -13,14 +13,14 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="104dp">
+        android:paddingBottom="80dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="18dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp">
 
             <!-- Header Editorial -->
             <LinearLayout
@@ -41,7 +41,7 @@
                         android:letterSpacing="-0.025"
                         android:text="Tạo Đề Gemini AI"
                         android:textColor="@color/ink_primary"
-                        android:textSize="25sp"
+                        android:textSize="20sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -50,7 +50,7 @@
                         android:layout_marginTop="2dp"
                         android:text="Tải slide PDF/TXT hoặc nhập chủ đề học phần"
                         android:textColor="@color/ink_muted"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
@@ -82,13 +82,13 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="14dp">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         app:cardBackgroundColor="@color/brand_coral_soft"
-                        app:cardCornerRadius="28dp"
+                        app:cardCornerRadius="22dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
 
@@ -97,16 +97,16 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:text="📄"
-                            android:textSize="24sp" />
+                            android:textSize="19sp" />
                     </com.google.android.material.card.MaterialCardView>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:text="Tải lên tài liệu PDF / TXT"
                         android:textColor="@color/ink_primary"
-                        android:textSize="15.5sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -294,17 +294,17 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGenerateQuizAi"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="16dp"
+                android:layout_height="46dp"
+                android:layout_marginTop="12dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="✨ Gọi Gemini AI Sinh Bộ Câu Hỏi"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="13.5sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/brand_coral"
-                app:cornerRadius="27dp" />
+                app:cornerRadius="23dp" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progressAiGenerating"
@@ -426,16 +426,17 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveQuizFirestore"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
+                    android:layout_height="46dp"
                     android:layout_marginTop="10dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="☁️ Lưu vào Ngân hàng đề &amp; Mở chi tiết"
                     android:textAllCaps="false"
                     android:textColor="@color/cta_jet_text"
+                    android:textSize="13.5sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/cta_jet_bg"
-                    app:cornerRadius="27dp" />
+                    app:cornerRadius="23dp" />
             </LinearLayout>
 
         </LinearLayout>

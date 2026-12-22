@@ -222,9 +222,9 @@ public class LiveMatchActivity extends AppCompatActivity {
         }
 
         float density = getResources().getDisplayMetrics().density;
-        int verticalPad = (int) (12 * density);
-        int horizontalPad = (int) (14 * density);
-        int cornerRadiusPx = (int) (16 * density);
+        int verticalPad = (int) (10 * density);
+        int horizontalPad = (int) (12 * density);
+        int cornerRadiusPx = (int) (14 * density);
 
         for (int i = 0; i < options.length(); i++) {
             final int optionIndex = i;
@@ -241,13 +241,13 @@ public class LiveMatchActivity extends AppCompatActivity {
             button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_social_btn)));
             button.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
             button.setPadding(horizontalPad, verticalPad, horizontalPad, verticalPad);
-            button.setTextSize(15f);
+            button.setTextSize(13.5f);
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            params.bottomMargin = (int) (10 * density);
+            params.bottomMargin = (int) (8 * density);
             answerContainer.addView(button, params);
             answerButtons.add(button);
             button.setOnClickListener(v -> submitAnswer(optionIndex));

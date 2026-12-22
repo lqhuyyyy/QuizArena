@@ -19,8 +19,8 @@ public class SessionManager {
     private static final String KEY_DARK_MODE = "dark_mode";
     private static final String KEY_SERVER_URL = "server_url";
 
-    // Mặc định dùng 127.0.0.1:3000 (hoạt động cho cả 2 cửa sổ LDPlayer nhờ adb reverse)
-    public static final String DEFAULT_SERVER_URL = "http://127.0.0.1:3000/";
+    // Mặc định trỏ thẳng về Backend Cloud trên Render (ai cài APK cũng dùng chung 24/7)
+    public static final String DEFAULT_SERVER_URL = "https://quizarena-8o22.onrender.com/";
 
     private final SharedPreferences prefs;
 

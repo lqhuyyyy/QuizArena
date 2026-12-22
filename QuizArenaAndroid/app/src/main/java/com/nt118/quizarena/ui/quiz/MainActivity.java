@@ -174,7 +174,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupRecyclerView() {
         rvQuizSets = findViewById(R.id.rvQuizSets);
         rvQuizSets.setLayoutManager(new GridLayoutManager(this, 2));
-        rvQuizSets.addItemDecoration(new GridSpacingItemDecoration(2, dp(12)));
+        rvQuizSets.addItemDecoration(new GridSpacingItemDecoration(2, dp(10)));
 
         quizSetAdapter = new QuizSetAdapter(
                 quizSet -> {

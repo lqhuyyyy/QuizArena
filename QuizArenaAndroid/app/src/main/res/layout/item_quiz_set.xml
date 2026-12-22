@@ -6,7 +6,7 @@
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/surface_card_soft"
-    app:cardCornerRadius="24dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/surface_card_stroke"
     app:strokeWidth="1dp">
@@ -16,32 +16,32 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="10dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
-        <!-- Huy hiệu tròn trung tâm + pill đen nổi chồng đáy (giống đĩa món + nhãn % trong video) -->
+        <!-- Huy hiệu tròn trung tâm gọn gàng + pill đen nổi chồng đáy -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="96dp"
+            android:layout_height="68dp"
             android:clipChildren="false"
             android:clipToPadding="false">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardQuizMedallion"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 app:cardBackgroundColor="@color/brand_coral_soft"
-                app:cardCornerRadius="38dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="26dp"
+                app:cardElevation="2dp"
                 app:strokeWidth="0dp">
 
                 <ImageView
                     android:id="@+id/ivItemMedallionIcon"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_nav_ai"
@@ -54,23 +54,23 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
                 android:background="@drawable/bg_pill_dark_overlay"
-                android:elevation="6dp"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
+                android:elevation="4dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
                 android:text="10 câu • Dễ"
                 android:textColor="#FFFFFF"
-                android:textSize="10.5sp"
+                android:textSize="9.5sp"
                 android:textStyle="bold" />
 
-            <!-- Nút xóa nhỏ ở góc trên phải (chỉ hiện khi là chủ đề hoặc tab Offline) -->
+            <!-- Nút xóa nhỏ ở góc trên phải -->
             <ImageButton
                 android:id="@+id/btnItemDelete"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_gravity="top|end"
                 android:background="@drawable/bg_circle_action_btn"
                 android:contentDescription="Xóa bộ đề"
-                android:padding="6dp"
+                android:padding="5dp"
                 android:src="@android:drawable/ic_menu_delete"
                 android:visibility="gone"
                 app:tint="@color/arena_danger" />
@@ -81,7 +81,7 @@
             android:id="@+id/tvItemQuizTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="7dp"
             android:ellipsize="end"
             android:gravity="center_horizontal"
             android:lineSpacingExtra="1dp"
@@ -89,10 +89,10 @@
             android:minLines="2"
             android:text="Mạng máy tính &amp; TCP/IP"
             android:textColor="@color/ink_primary"
-            android:textSize="14.5sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Phụ đề ngắn gọn (tác giả / quyền riêng tư) -->
+        <!-- Phụ đề ngắn gọn -->
         <TextView
             android:id="@+id/tvItemSubtitle"
             android:layout_width="match_parent"
@@ -103,13 +103,13 @@
             android:maxLines="1"
             android:text="Lê Quang Huy"
             android:textColor="@color/ink_muted"
-            android:textSize="11.5sp" />
+            android:textSize="10.5sp" />
 
-        <!-- Hàng chân thẻ: Thông số bên trái + nút tròn ▶ mở nhanh bên phải -->
+        <!-- Hàng chân thẻ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -122,17 +122,17 @@
                 android:maxLines="1"
                 android:text="10 câu · 15s"
                 android:textColor="@color/ink_primary"
-                android:textSize="13sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <ImageButton
                 android:id="@+id/btnItemPlayNow"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:background="@drawable/bg_circle_action_btn"
                 android:contentDescription="Thi ngay"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:padding="8dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_play_arrow"
                 app:tint="@color/ink_primary" />
         </LinearLayout>
