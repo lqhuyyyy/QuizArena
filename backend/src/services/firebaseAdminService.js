@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import admin from "firebase-admin";
+import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 
 const COL_USERS = "users";
 const COL_QUIZ_SETS = "quiz_sets";
@@ -245,14 +247,14 @@ export function ensureFirebaseAdminInitialized() {
       return false;
     }
 
-    const app = admin.apps.length
-      ? admin.app()
-      : admin.initializeApp({
-          credential: admin.credential.cert(serviceAccount)
+    const app = getApps().length > 0
+      ? getApp()
+      : initializeApp({
+          credential: cert(serviceAccount)
         });
 
-    authClient = app.auth();
-    dbClient = app.firestore();
+    authClient = getAuth(app);
+    dbClient = getFirestore(app);
     firebaseProjectId = serviceAccount.project_id || app.options?.projectId || null;
     firebaseReady = true;
     firebaseInitError = null;
