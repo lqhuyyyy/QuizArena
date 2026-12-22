@@ -20,45 +20,52 @@
 
 ```mermaid
 flowchart LR
-    subgraph Android["Ứng dụng Android · Java + XML"]
-        UI["Giao diện<br/>Đăng nhập · Quiz · Đấu trường · Lịch sử"]
-        AUTH["Firebase Authentication<br/>Email · Google · Facebook"]
+    subgraph Android["Android Client · Java 11 + XML (Material 3)"]
+        UI["14 Activities · 24 Layouts<br/>Auth · Quiz · Search · ArenaHub · Profile"]
+        THEME["Theme & Audio<br/>5 Themes · TTS · BGM · SFX"]
+        AUTH["Firebase Auth<br/>Email · Google · Facebook"]
         REPO["FirebaseRepository"]
-        SQLITE[("SQLite<br/>Bộ đề offline · Lịch sử local")]
-        RESTCLIENT["Retrofit REST Client"]
-        SOCKETCLIENT["Socket.IO Client"]
-        EXPORT["Xuất phiếu kết quả TXT"]
+        SQLITE[("SQLite v3<br/>QuizArenaOffline.db")]
+        RESTCLIENT["Retrofit 2.9 + OkHttp 4.12"]
+        SOCKETCLIENT["Socket.IO Client 2.1.1"]
 
+        UI --> THEME
         UI --> AUTH
         UI --> REPO
         REPO <--> SQLITE
         UI --> RESTCLIENT
         UI <--> SOCKETCLIENT
-        UI --> EXPORT
     end
 
-    subgraph Firebase["Firebase"]
-        FIRESTORE[("Cloud Firestore<br/>users · quiz_sets · attempts")]
+    subgraph Backend["Backend Node.js (Render) · Express 4.21 + Socket.IO 4.8"]
+        EXPRESS["Express REST API<br/>/api/health · /api/ai · Multer (20 MB)"]
+        ADMINAPI["Admin API & Auth<br/>/api/admin/* · HMAC-SHA256 (12h)"]
+        ARENA["Arena Socket Service<br/>PIN 6 số · Đổi đề · Chấm điểm"]
+        MONITOR["Namespace /monitor<br/>Live Server Monitor (/)"]
+
+        EXPRESS -. "trạng thái phòng" .-> MONITOR
+        ARENA -. "sự kiện & log" .-> MONITOR
     end
 
-    subgraph Backend["Node.js Backend · Express + Socket.IO"]
-        EXPRESS["Express REST API"]
-        AIROUTES["AI Routes"]
-        GEMINI["Gemini Service<br/>Sinh đề · Nhận xét bài làm"]
-        ARENA["Arena Socket Service<br/>Phòng PIN · Câu hỏi · Bảng điểm"]
-        MONITOR["Live Server Monitor"]
-
-        EXPRESS --> AIROUTES --> GEMINI
-        ARENA -. trạng thái và log .-> MONITOR
-        EXPRESS -. trạng thái phòng .-> MONITOR
+    subgraph WebAdmin["Web Admin Dashboard (/admin)"]
+        ADMINUI["KPI · CRUD User/Đề<br/>Đóng phòng · Audit Log · CSV"]
     end
 
-    REPO <--> FIRESTORE
-    RESTCLIENT <--> EXPRESS
-    SOCKETCLIENT <--> ARENA
+    subgraph External["Dịch vụ Đám mây"]
+        GEMINI["Gemini AI API<br/>@google/genai 3.5.0<br/>(gemini-4-hydrogen -> fallback)"]
+        FIREBASE[("Firebase Cloud<br/>Auth & Cloud Firestore<br/>users · saved_quizzes · quiz_sets<br/>attempts · admin_audit_logs")]
+    end
+
+    RESTCLIENT <--> |"REST / Multipart"| EXPRESS
+    SOCKETCLIENT <--> |"WebSocket"| ARENA
+    EXPRESS <--> |"JSON API"| GEMINI
+    ADMINAPI <--> |"firebase-admin 14.7"| FIREBASE
+    ADMINUI <--> |"Bearer Token"| ADMINAPI
+    AUTH -.-> |"Xác thực"| FIREBASE
+    REPO <-.-> |"Security Rules"| FIREBASE
 ```
 
-Ứng dụng dùng Firebase cho đăng nhập và dữ liệu đám mây; SQLite giữ dữ liệu cần dùng trên thiết bị. Backend xử lý yêu cầu AI qua REST và điều phối trận PIN qua Socket.IO. Live Server Monitor hiển thị trạng thái backend, phòng đấu và hoạt động AI.
+Ứng dụng Android kết nối trực tiếp **Firebase** cho xác thực và dữ liệu đám mây, đồng thời lưu bản sao bộ đề vào **SQLite v3** để học offline. **Backend Node.js** (triển khai trên **Render**) xử lý tạo đề AI qua **Gemini API**, điều phối phòng đấu mã PIN 6 số qua **Socket.IO**, phát dữ liệu giám sát qua namespace `/monitor` và phục vụ **Web Admin Dashboard (`/admin`)** thông qua `firebase-admin`.
 
 ---
 
