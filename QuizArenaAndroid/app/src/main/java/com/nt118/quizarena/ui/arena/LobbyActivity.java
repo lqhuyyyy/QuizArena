@@ -28,6 +28,9 @@ import com.nt118.quizarena.model.RoomPlayer;
 import com.nt118.quizarena.model.RoomState;
 import com.nt118.quizarena.network.ArenaSocketManager;
 import com.nt118.quizarena.network.SocketEvents;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.GameExperienceHelper;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -76,6 +79,7 @@ public class LobbyActivity extends AppCompatActivity {
     private boolean isTransitioningToMatch;
     private String currentQuizId;
     private boolean quizUpdatePending;
+    private GameExperienceHelper gameExperience;
     private final Runnable retryRoomRequest = () -> {
         if (!isFinishing() && !isDestroyed() && currentPin.isEmpty()
                 && socket != null && socket.connected()) {
@@ -113,6 +117,15 @@ public class LobbyActivity extends AppCompatActivity {
 
         findViewById(R.id.btnLobbyLeave).setOnClickListener(v -> finish());
         findViewById(R.id.btnCopyPin).setOnClickListener(v -> copyPinToClipboard());
+
+        gameExperience = new GameExperienceHelper(this);
+        QuizThemeCatalog.QuizTheme activeTheme = ThemeBinder.applyOrRecreateIfChanged(this);
+        if (activeTheme != null && activeTheme.atmospheric) {
+            ThemeBinder.styleBackdropIconButton(findViewById(R.id.btnLobbyLeave), activeTheme);
+            ThemeBinder.styleBackdropText(findViewById(R.id.tvLobbyHeaderTitle), activeTheme, false);
+            ThemeBinder.styleBackdropText(tvLobbyPlayerCount, activeTheme, false);
+            ThemeBinder.styleBackdropText(tvLobbyWaitHint, activeTheme, true);
+        }
 
         requestedMode = getIntent().getStringExtra("EXTRA_MODE");
         requestedJoinPin = getIntent().getStringExtra("EXTRA_ROOM_PIN");
@@ -300,7 +313,7 @@ public class LobbyActivity extends AppCompatActivity {
         tvLobbyWaitHint.setVisibility(currentUserIsHost ? View.GONE : View.VISIBLE);
         btnStartMatch.setEnabled(canHostAct);
         if (btnStartMatch.isEnabled()) {
-            btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+            btnStartMatch.setText("Bắt Đầu Trận Đấu");
         }
     }
 
@@ -309,42 +322,25 @@ public class LobbyActivity extends AppCompatActivity {
             Toast.makeText(this, "Đang chờ server tạo phòng…", Toast.LENGTH_SHORT).show();
             return;
         }
-        btnChangeQuiz.setEnabled(false);
-        FirebaseRepository.getInstance().fetchQuizSets(this, new FirebaseRepository.DataCallback<List<QuizSet>>() {
-            @Override
-            public void onSuccess(List<QuizSet> remoteQuizzes) {
-                if (isFinishing() || isDestroyed()) return;
-                btnChangeQuiz.setEnabled(true);
-                presentQuizPicker(remoteQuizzes);
-            }
-
-            @Override
-            public void onError(String message) {
-                if (isFinishing() || isDestroyed()) return;
-                btnChangeQuiz.setEnabled(true);
-                presentQuizPicker(null);
-            }
-        });
+        // Quy tắc Kho Online -> Lưu về máy: Chủ phòng chọn từ danh sách bộ đề đã lưu về thiết bị
+        List<QuizSet> savedQuizzes = new OfflineQuizDbHelper(this).getAllOfflineQuizzes(currentUserId);
+        presentQuizPicker(savedQuizzes);
     }
 
-    private void presentQuizPicker(List<QuizSet> remoteQuizzes) {
+    private void presentQuizPicker(List<QuizSet> savedQuizzes) {
         Map<String, QuizSet> merged = new LinkedHashMap<>();
-        if (remoteQuizzes != null) {
-            for (QuizSet item : remoteQuizzes) {
+        if (savedQuizzes != null) {
+            for (QuizSet item : savedQuizzes) {
                 addQuizCandidate(merged, item);
             }
         }
-        List<QuizSet> localQuizzes = new OfflineQuizDbHelper(this).getAllOfflineQuizzes(currentUserId);
-        for (QuizSet item : localQuizzes) {
-            addQuizCandidate(merged, item);
-        }
-        if (merged.isEmpty()) {
-            addQuizCandidate(merged, FirebaseRepository.getInstance().getDefaultSeedQuiz());
+        if (quizSet != null) {
+            addQuizCandidate(merged, quizSet);
         }
 
         List<QuizSet> candidates = new ArrayList<>(merged.values());
         if (candidates.isEmpty()) {
-            Toast.makeText(this, "Chưa có bộ đề nào để chọn.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Bạn chưa lưu bộ đề nào. Hãy lưu bộ đề từ Kho Online trước.", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -432,11 +428,30 @@ public class LobbyActivity extends AppCompatActivity {
         if (currentPin.isEmpty()) handler.removeCallbacks(retryRoomRequest);
         btnChangeQuiz.setEnabled(true);
         btnStartMatch.setEnabled(true);
-        btnStartMatch.setText("🚀 Bắt Đầu Trận Đấu");
+        btnStartMatch.setText("Bắt Đầu Trận Đấu");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (gameExperience != null) {
+            gameExperience.startBackgroundMusic();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (gameExperience != null) {
+            gameExperience.stopBackgroundMusic();
+        }
     }
 
     @Override
     protected void onDestroy() {
+        if (gameExperience != null) {
+            gameExperience.release();
+        }
         handler.removeCallbacks(retryRoomRequest);
         handler.removeCallbacks(quizUpdateTimeout);
         if (socket != null) {

@@ -41,6 +41,11 @@
             android:exported="false"
             android:theme="@style/Theme.QuizArena.Modern" />
         <activity
+            android:name=".ui.quiz.SearchActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
             android:name=".ui.quiz.AiGenerateActivity"
             android:exported="false"
             android:theme="@style/Theme.QuizArena.Modern" />
@@ -84,6 +89,16 @@
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
             android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.auth.ProfileActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.arena.ArenaHubActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.arena.LobbyActivity"
             android:exported="false"

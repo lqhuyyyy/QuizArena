@@ -12,10 +12,12 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.content.res.ColorStateList;
 import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizSet;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,7 +26,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Adapter hiển thị lưới 2 cột nền sáng mềm chuẩn phong cách VID_THAM_KHAO.mp4.
+ * Adapter hiển thị lưới 2 cột Editorial Bento (UI/UX Pro Max):
+ * - Căn trái editorial, viền hairline 1dp, squircle vector icon theo nguồn, tag độ khó tinh gọn không emoji.
  */
 public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHolder> {
 
@@ -42,6 +45,12 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
     private final OnQuizDeleteListener deleteListener;
     private String currentUserUid = "";
     private boolean offlineTabMode = false;
+    private QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+
+    public void setActiveTheme(QuizThemeCatalog.QuizTheme theme) {
+        this.activeTheme = theme != null ? theme : QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+        notifyDataSetChanged();
+    }
 
     public QuizSetAdapter(OnQuizClickListener listener) {
         this(listener, null);
@@ -80,6 +89,23 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         QuizSet quiz = items.get(position);
         Context ctx = holder.itemView.getContext();
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
+
+        if (holder.itemView instanceof MaterialCardView) {
+            MaterialCardView rootCard = (MaterialCardView) holder.itemView;
+            rootCard.setCardBackgroundColor(atmo
+                    ? activeTheme.cardSurfaceColor
+                    : ContextCompat.getColor(ctx, R.color.surface_card_soft));
+            rootCard.setStrokeColor(atmo
+                    ? activeTheme.cardStrokeColor
+                    : ContextCompat.getColor(ctx, R.color.surface_card_stroke));
+        }
+        holder.tvTitle.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(ctx, R.color.ink_primary));
+        holder.tvSubtitle.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_muted));
+        holder.tvMetaStat.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_secondary));
+        holder.btnPlayNow.setBackgroundTintList(atmo ? ColorStateList.valueOf(activeTheme.pillSurfaceColor) : null);
+        holder.btnPlayNow.setImageTintList(ColorStateList.valueOf(atmo
+                ? activeTheme.textPrimaryColor : ContextCompat.getColor(ctx, R.color.ink_primary)));
 
         holder.tvTitle.setText(quiz.getTitle() != null ? quiz.getTitle() : "Bộ đề Quiz Arena");
 
@@ -89,36 +115,54 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
                 ? questions.get(0).getTimeLimitSec() : 15;
 
         String diff = quiz.getDifficulty() != null ? quiz.getDifficulty().toLowerCase(Locale.US) : "medium";
-        String diffLabel = "easy".equals(diff) ? "Dễ" : ("hard".equals(diff) ? "Khó" : "Trung bình");
         boolean isSavedOffline = quiz.getId() != null && offlineQuizIds.contains(quiz.getId());
         String generatedBy = quiz.getGeneratedBy() != null ? quiz.getGeneratedBy().toLowerCase(Locale.US) : "";
 
-        // Phối màu huy hiệu tròn trực quan theo nguồn/độ khó
+        // Squircle vector icon theo nguồn bộ đề (không dùng emoji)
         if (isSavedOffline) {
             holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_success_soft));
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_category_offline);
             holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_success));
-            holder.tvOverlayBadge.setText("✓ SQLite • " + diffLabel);
-        } else if (generatedBy.contains("gemini")) {
+        } else if (generatedBy.contains("ai") || generatedBy.contains("gemini")) {
             holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.brand_coral_soft));
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_ai);
             holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.brand_coral));
-            holder.tvOverlayBadge.setText("AI • " + diffLabel);
         } else if ("hard".equals(diff)) {
             holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_amber_soft));
-            holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_arena);
-            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_accent));
-            holder.tvOverlayBadge.setText("🔥 " + diffLabel);
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_flame);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_amber_text));
         } else {
             holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.surface_input_soft));
-            holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_arena);
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_book_open);
             holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.ink_primary));
-            holder.tvOverlayBadge.setText(diffLabel);
         }
 
+        // Tag độ khó mềm tinh gọn, tương phản chuẩn WCAG AA
+        if ("easy".equals(diff)) {
+            holder.tvOverlayBadge.setText("Dễ");
+            holder.tvOverlayBadge.setBackgroundResource(R.drawable.bg_pill_green);
+            holder.tvOverlayBadge.setTextColor(ContextCompat.getColor(ctx, R.color.arena_success_text));
+        } else if ("hard".equals(diff)) {
+            holder.tvOverlayBadge.setText("Khó");
+            holder.tvOverlayBadge.setBackgroundResource(R.drawable.bg_pill_red);
+            holder.tvOverlayBadge.setTextColor(ContextCompat.getColor(ctx, R.color.arena_danger_text));
+        } else {
+            holder.tvOverlayBadge.setText("Trung bình");
+            holder.tvOverlayBadge.setBackgroundResource(R.drawable.bg_pill_amber);
+            holder.tvOverlayBadge.setTextColor(ContextCompat.getColor(ctx, R.color.arena_amber_text));
+        }
+
+        String cat = (quiz.getCategory() != null && !quiz.getCategory().trim().isEmpty())
+                ? quiz.getCategory().trim() : null;
         String creator = quiz.getCreatorName() != null && !quiz.getCreatorName().isEmpty()
-                ? quiz.getCreatorName() : "Quiz Arena AI";
-        holder.tvSubtitle.setText(quiz.isPublicQuiz() ? creator : "🔒 Riêng tư • " + creator);
+                ? quiz.getCreatorName() : "Quiz Arena";
+        if (isSavedOffline) {
+            holder.tvSubtitle.setText(cat != null ? ("Đã lưu · " + cat) : ("Đã lưu · " + creator));
+        } else if (!quiz.isPublicQuiz()) {
+            holder.tvSubtitle.setText("Riêng tư · " + (cat != null ? cat : creator));
+        } else {
+            holder.tvSubtitle.setText(cat != null ? ("Online · " + cat) : ("Online · " + creator));
+        }
         holder.tvMetaStat.setText(count + " câu · " + secPerQ + "s");
 
         boolean isOwner = !currentUserUid.isEmpty()

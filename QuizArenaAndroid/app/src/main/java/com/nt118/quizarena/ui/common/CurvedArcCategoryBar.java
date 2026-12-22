@@ -1,18 +1,12 @@
 package com.nt118.quizarena.ui.common;
 
-import android.animation.ObjectAnimator;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.view.animation.PathInterpolator;
-import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,18 +14,22 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Thanh chọn danh mục xếp theo vòng cung bán nguyệt (Curved Arc Category Selector)
- * chuẩn thiết kế từ video tham khảo VID_THAM_KHAO.mp4.
+ * Thanh lọc danh mục Editorial Pill Rail (chuẩn UI/UX Pro Max — Minimalism & Swiss Style):
+ * - Thiết kế pill đơn sắc thanh lịch (Active: Obsidian #18181B / Inactive: Elevated White + hairline 1dp)
+ * - Vector icon mảnh đồng nhất, không lạm dụng vòng tròn cầu vồng lòe loẹt
+ * - Cuộn ngang mượt mà, tự căn giữa mục đang chọn, giữ nguyên API cho MainActivity.
  */
-public class CurvedArcCategoryBar extends ViewGroup {
+public class CurvedArcCategoryBar extends HorizontalScrollView {
 
     public static final class CategoryItem {
         public final String key;
@@ -52,23 +50,12 @@ public class CurvedArcCategoryBar extends ViewGroup {
         void onCategorySelected(int index, CategoryItem item);
     }
 
-    private static final float ACTIVE_SCALE = 1.06f;
-
+    private final LinearLayout rowContainer;
     private final List<CategoryItem> items = new ArrayList<>();
-    private final List<NodeHolder> holders = new ArrayList<>();
-    private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path arcPath = new Path();
-
-    private int selectedIndex = 2;
+    private final List<PillHolder> holders = new ArrayList<>();
+    private int selectedIndex = 0;
     private OnCategorySelectedListener listener;
-
-    private float arcDropPx;
-    private int circleSizePx;
-    private final int topSafetyPx;
-    private final int activeLiftPx;
-    private final int bottomSafetyPx;
-    private float startXPx;
-    private float slotWidthPx;
+    private QuizThemeCatalog.QuizTheme activeQuizTheme = QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
 
     public CurvedArcCategoryBar(Context context) {
         this(context, null);
@@ -80,25 +67,23 @@ public class CurvedArcCategoryBar extends ViewGroup {
 
     public CurvedArcCategoryBar(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        setWillNotDraw(false);
-        setClipChildren(false);
+        setHorizontalScrollBarEnabled(false);
+        setOverScrollMode(OVER_SCROLL_NEVER);
         setClipToPadding(false);
+        setClipChildren(false);
 
-        topSafetyPx = dp(6);
-        activeLiftPx = dp(5);
-        bottomSafetyPx = dp(4);
-
-        arcPaint.setStyle(Paint.Style.STROKE);
-        arcPaint.setStrokeWidth(dpF(1.2f));
-        arcPaint.setStrokeCap(Paint.Cap.ROUND);
-        arcPaint.setColor(ContextCompat.getColor(context, R.color.arc_guide_line));
+        rowContainer = new LinearLayout(context);
+        rowContainer.setOrientation(LinearLayout.HORIZONTAL);
+        rowContainer.setGravity(Gravity.CENTER_VERTICAL);
+        rowContainer.setPadding(0, dp(4), 0, dp(6));
+        addView(rowContainer, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
     }
 
     public void setCategories(List<CategoryItem> categories, int defaultIndex, OnCategorySelectedListener l) {
         this.listener = l;
         items.clear();
         holders.clear();
-        removeAllViews();
+        rowContainer.removeAllViews();
 
         if (categories == null || categories.isEmpty()) return;
         items.addAll(categories);
@@ -106,23 +91,19 @@ public class CurvedArcCategoryBar extends ViewGroup {
 
         for (int i = 0; i < items.size(); i++) {
             final int idx = i;
-            NodeHolder holder = buildNodeView(items.get(i));
-            holder.root.setOnClickListener(v -> selectIndex(idx, true, true));
+            PillHolder holder = buildPillView(items.get(i), i == items.size() - 1);
+            holder.card.setOnClickListener(v -> selectIndex(idx, true, true));
             holders.add(holder);
-            addView(holder.root);
+            rowContainer.addView(holder.card);
         }
         applySelectionVisuals(false);
-        requestLayout();
     }
 
     public void selectIndex(int index, boolean animate, boolean notify) {
         if (index < 0 || index >= holders.size()) return;
-        int prev = selectedIndex;
         selectedIndex = index;
         applySelectionVisuals(animate);
-        if (animate && prev != index) {
-            triggerNeighborBounce(index);
-        }
+        scrollToPill(index);
         if (notify && listener != null) {
             listener.onCategorySelected(index, items.get(index));
         }
@@ -132,167 +113,105 @@ public class CurvedArcCategoryBar extends ViewGroup {
         return selectedIndex;
     }
 
-    private NodeHolder buildNodeView(CategoryItem item) {
+    public void applyQuizTheme(QuizThemeCatalog.QuizTheme theme) {
+        this.activeQuizTheme = theme != null ? theme : QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+        applySelectionVisuals(false);
+    }
+
+    private PillHolder buildPillView(CategoryItem item, boolean isLast) {
         Context ctx = getContext();
-        LinearLayout root = new LinearLayout(ctx);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setClipChildren(false);
-        root.setClipToPadding(false);
 
         MaterialCardView card = new MaterialCardView(ctx);
-        card.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.surface_arc_node));
-        card.setCardElevation(dpF(4f));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, dp(38));
+        cardLp.setMarginEnd(isLast ? 0 : dp(8));
+        card.setLayoutParams(cardLp);
+        card.setRadius(dpF(19f));
+        card.setClickable(true);
+        card.setFocusable(true);
         card.setStrokeWidth(dp(1));
-        card.setStrokeColor(ContextCompat.getColor(ctx, R.color.stroke_subtle));
-        card.setClickable(false);
+
+        LinearLayout inner = new LinearLayout(ctx);
+        inner.setOrientation(LinearLayout.HORIZONTAL);
+        inner.setGravity(Gravity.CENTER_VERTICAL);
+        inner.setPadding(dp(13), 0, dp(14), 0);
 
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(item.iconRes);
-        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        if (item.iconTintColor != 0) {
-            icon.setColorFilter(item.iconTintColor);
-        }
-        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
-        card.addView(icon, iconLp);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(15), dp(15));
+        iconLp.setMarginEnd(dp(6));
+        inner.addView(icon, iconLp);
 
         TextView label = new TextView(ctx);
         label.setText(item.label);
-        label.setTextSize(10.5f);
+        label.setTextSize(12.5f);
         label.setMaxLines(1);
-        label.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
-                LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        labelLp.topMargin = dp(4);
-
-        root.addView(card, new LinearLayout.LayoutParams(dp(42), dp(42)));
-        root.addView(label, labelLp);
-        return new NodeHolder(root, card, label);
-    }
-
-    @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int totalW = MeasureSpec.getSize(widthMeasureSpec);
-        int usableW = Math.max(0, totalW - getPaddingLeft() - getPaddingRight());
-        int n = Math.max(1, getChildCount());
-
-        float contentW = Math.min(usableW, dpF(420f));
-        startXPx = getPaddingLeft() + (usableW - contentW) / 2f;
-        slotWidthPx = contentW / n;
-
-        circleSizePx = Math.round(Math.min(dpF(42f), Math.max(dpF(34f), slotWidthPx - dpF(14f))));
-        arcDropPx = Math.max(dpF(14f), Math.min(dpF(20f), contentW * 0.055f));
-
-        int maxChildH = 0;
-        int nodeW = Math.round(slotWidthPx);
-        int childWSpec = MeasureSpec.makeMeasureSpec(nodeW, MeasureSpec.EXACTLY);
-        int childHSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
-
-        for (int i = 0; i < holders.size(); i++) {
-            NodeHolder h = holders.get(i);
-            LayoutParams cardLp = h.card.getLayoutParams();
-            if (cardLp.width != circleSizePx || cardLp.height != circleSizePx) {
-                cardLp.width = circleSizePx;
-                cardLp.height = circleSizePx;
-                h.card.setRadius(circleSizePx / 2f);
-            }
-            h.root.measure(childWSpec, childHSpec);
-            maxChildH = Math.max(maxChildH, h.root.getMeasuredHeight());
+        label.setIncludeFontPadding(false);
+        Typeface font = ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_semibold);
+        if (font != null) {
+            label.setTypeface(font);
         }
+        inner.addView(label, new LinearLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
-        int desiredH = Math.round(getPaddingTop() + topSafetyPx + activeLiftPx
-                + arcDropPx + maxChildH + bottomSafetyPx + getPaddingBottom());
-        setMeasuredDimension(totalW, resolveSize(desiredH, heightMeasureSpec));
-    }
-
-    @Override
-    protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        int n = holders.size();
-        if (n == 0) return;
-        float center = (n - 1) / 2f;
-
-        for (int i = 0; i < n; i++) {
-            View child = holders.get(i).root;
-            float u = (center == 0f) ? 0f : (i - center) / center;
-            float dy = arcDropPx * (u * u);
-
-            int cx = Math.round(startXPx + (i + 0.5f) * slotWidthPx);
-            int w = child.getMeasuredWidth();
-            int h = child.getMeasuredHeight();
-            int left = cx - (w / 2);
-            int top = Math.round(getPaddingTop() + topSafetyPx + activeLiftPx + dy);
-            child.layout(left, top, left + w, top + h);
-        }
-
-        float x0 = startXPx + 0.5f * slotWidthPx;
-        float x2 = startXPx + (n - 0.5f) * slotWidthPx;
-        float xm = (x0 + x2) / 2f;
-        float yCenter = getPaddingTop() + topSafetyPx + activeLiftPx + circleSizePx + dpF(2f);
-        float yEdge = yCenter + arcDropPx;
-        arcPath.reset();
-        arcPath.moveTo(x0, yEdge);
-        arcPath.quadTo(xm, yCenter - arcDropPx, x2, yEdge);
-    }
-
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        if (holders.size() >= 3) {
-            canvas.drawPath(arcPath, arcPaint);
-        }
+        card.addView(inner, new FrameLayoutParamsHelper().matchWrapCenter());
+        return new PillHolder(card, icon, label);
     }
 
     private void applySelectionVisuals(boolean animate) {
-        int activeStroke = ContextCompat.getColor(getContext(), R.color.arc_stroke_active);
-        int idleStroke = ContextCompat.getColor(getContext(), R.color.stroke_subtle);
-        int activeText = ContextCompat.getColor(getContext(), R.color.ink_primary);
-        int idleText = ContextCompat.getColor(getContext(), R.color.ink_muted);
+        Context ctx = getContext();
+        boolean atmo = activeQuizTheme != null && activeQuizTheme.atmospheric;
+        int activeBg = atmo ? activeQuizTheme.accentColor : ContextCompat.getColor(ctx, R.color.cta_jet_bg);
+        int activeInk = atmo ? 0xFFFFFFFF : ContextCompat.getColor(ctx, R.color.cta_jet_text);
+        int idleBg = atmo ? activeQuizTheme.cardSurfaceColor : ContextCompat.getColor(ctx, R.color.surface_card_soft);
+        int idleStroke = atmo ? activeQuizTheme.cardStrokeColor : ContextCompat.getColor(ctx, R.color.surface_card_stroke);
+        int idleInk = atmo ? activeQuizTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_secondary);
 
-        PathInterpolator settle = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
-        OvershootInterpolator pop = new OvershootInterpolator(1.6f);
+        PathInterpolator ease = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
+        Typeface boldFont = ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_semibold);
+        Typeface medFont = ResourcesCompat.getFont(ctx, R.font.plus_jakarta_sans_medium);
 
         for (int i = 0; i < holders.size(); i++) {
-            NodeHolder h = holders.get(i);
+            PillHolder h = holders.get(i);
             boolean active = (i == selectedIndex);
-            h.card.setStrokeWidth(active ? dp(2) : dp(1));
-            h.card.setStrokeColor(active ? activeStroke : idleStroke);
-            h.card.setCardElevation(active ? dpF(10f) : dpF(4f));
-            h.root.setZ(active ? dpF(6f) : 0f);
-            h.label.setTextColor(active ? activeText : idleText);
-            h.label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
 
-            float targetY = active ? -activeLiftPx : 0f;
-            float targetScale = active ? ACTIVE_SCALE : 1.0f;
+            h.card.setCardBackgroundColor(active ? activeBg : idleBg);
+            h.card.setStrokeColor(active ? activeBg : idleStroke);
+            h.card.setCardElevation(active ? dpF(2.5f) : dpF(0.5f));
+            h.icon.setColorFilter(active ? activeInk : idleInk);
+            h.label.setTextColor(active ? activeInk : idleInk);
+            if (active && boldFont != null) {
+                h.label.setTypeface(boldFont);
+            } else if (!active && medFont != null) {
+                h.label.setTypeface(medFont);
+            } else {
+                h.label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+            }
 
-            h.root.animate().cancel();
             if (animate) {
-                h.root.animate()
-                        .translationY(targetY)
+                h.card.animate().cancel();
+                float targetScale = active ? 1.02f : 1.0f;
+                h.card.animate()
                         .scaleX(targetScale)
                         .scaleY(targetScale)
-                        .setDuration(280L)
-                        .setInterpolator(active ? pop : settle)
+                        .setDuration(180L)
+                        .setInterpolator(ease)
                         .start();
             } else {
-                h.root.setTranslationY(targetY);
-                h.root.setScaleX(targetScale);
-                h.root.setScaleY(targetScale);
+                h.card.setScaleX(1f);
+                h.card.setScaleY(1f);
             }
         }
     }
 
-    private void triggerNeighborBounce(int activeIdx) {
-        PathInterpolator spring = new PathInterpolator(0.34f, 1.56f, 0.64f, 1f);
-        int[] neighbors = {activeIdx - 1, activeIdx + 1};
-        for (int nIdx : neighbors) {
-            if (nIdx >= 0 && nIdx < holders.size()) {
-                View v = holders.get(nIdx).root;
-                ObjectAnimator dip = ObjectAnimator.ofFloat(v, View.TRANSLATION_Y, 0f, dpF(2.5f), 0f);
-                dip.setDuration(250L);
-                dip.setInterpolator(spring);
-                dip.start();
-            }
-        }
+    private void scrollToPill(int index) {
+        if (index < 0 || index >= holders.size()) return;
+        View pill = holders.get(index).card;
+        post(() -> {
+            int targetX = pill.getLeft() - (getWidth() - pill.getWidth()) / 2;
+            smoothScrollTo(Math.max(0, targetX), 0);
+        });
     }
 
     private int dp(int v) {
@@ -303,14 +222,21 @@ public class CurvedArcCategoryBar extends ViewGroup {
         return v * getResources().getDisplayMetrics().density;
     }
 
-    private static final class NodeHolder {
-        final LinearLayout root;
+    private static final class FrameLayoutParamsHelper {
+        android.widget.FrameLayout.LayoutParams matchWrapCenter() {
+            return new android.widget.FrameLayout.LayoutParams(
+                    LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, Gravity.CENTER_VERTICAL);
+        }
+    }
+
+    private static final class PillHolder {
         final MaterialCardView card;
+        final ImageView icon;
         final TextView label;
 
-        NodeHolder(LinearLayout root, MaterialCardView card, TextView label) {
-            this.root = root;
+        PillHolder(MaterialCardView card, ImageView icon, TextView label) {
             this.card = card;
+            this.icon = icon;
             this.label = label;
         }
     }

@@ -225,6 +225,14 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
         }
     }
 
+    /**
+     * Xóa toàn bộ bộ đề đang lưu Offline (SQLite) của tài khoản hiện tại trên thiết bị.
+     */
+    public int clearOfflineQuizzes(String ownerUid) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.delete(TABLE_OFFLINE_QUIZ, COL_OWNER_UID + " = ?", new String[]{safeOwner(ownerUid)});
+    }
+
     public List<QuizSet> getAllOfflineQuizzes() {
         return getAllOfflineQuizzes(DEFAULT_OWNER);
     }

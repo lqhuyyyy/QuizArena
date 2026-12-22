@@ -3,42 +3,34 @@ package com.nt118.quizarena.ui.common;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
-import android.text.InputFilter;
-import android.text.InputType;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.animation.PathInterpolator;
-import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.nt118.quizarena.R;
-import com.nt118.quizarena.data.FirebaseRepository;
-import com.nt118.quizarena.model.QuizSet;
+import com.nt118.quizarena.ui.arena.ArenaHubActivity;
 import com.nt118.quizarena.ui.arena.HistoryActivity;
-import com.nt118.quizarena.ui.arena.LobbyActivity;
+import com.nt118.quizarena.ui.auth.ProfileActivity;
 import com.nt118.quizarena.ui.quiz.AiGenerateActivity;
 import com.nt118.quizarena.ui.quiz.MainActivity;
-import com.nt118.quizarena.utils.QuizValidator;
 
 /**
  * Bộ điều phối thanh điều hướng nổi dạng viên thuốc đen (Floating Jet-Black Pill Bottom Dock)
- * với vòng tròn cam san hô #FF4D24 trượt mượt giữa 4 tab (Trang chủ • Tạo đề AI • Đấu trường • Lịch sử).
+ * với vòng tròn cam san hô #FF4D24 trượt mượt giữa 5 tab (Trang chủ • Tạo đề AI • Đấu trường • Lịch sử • Hồ sơ).
  */
 public final class BottomNavHelper {
 
     private static final int[] TAB_IDS = {
-            R.id.nav_home, R.id.nav_ai, R.id.nav_arena, R.id.nav_history
+            R.id.nav_home, R.id.nav_ai, R.id.nav_arena, R.id.nav_history, R.id.nav_profile
     };
     private static final int[] ICON_IDS = {
-            R.id.ivDockHome, R.id.ivDockAi, R.id.ivDockArena, R.id.ivDockHistory
+            R.id.ivDockHome, R.id.ivDockAi, R.id.ivDockArena, R.id.ivDockHistory, R.id.ivDockProfile
     };
     private static int lastActiveIndex = 0;
 
@@ -52,16 +44,12 @@ public final class BottomNavHelper {
             if (slot == null) continue;
             slot.setOnClickListener(v -> {
                 if (tabId == selectedItemId) return;
-                if (tabId == R.id.nav_arena) {
-                    showArenaActions(activity);
-                    return;
-                }
                 Intent intent = buildIntent(activity, tabId);
                 if (intent != null) {
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     activity.startActivity(intent);
                     activity.overridePendingTransition(0, 0);
-                    if (!(activity instanceof MainActivity) && tabId != R.id.nav_arena) {
+                    if (!(activity instanceof MainActivity)) {
                         activity.finish();
                     }
                 }
@@ -139,58 +127,13 @@ public final class BottomNavHelper {
             return new Intent(activity, MainActivity.class);
         } else if (tabId == R.id.nav_ai) {
             return new Intent(activity, AiGenerateActivity.class);
+        } else if (tabId == R.id.nav_arena) {
+            return new Intent(activity, ArenaHubActivity.class);
         } else if (tabId == R.id.nav_history) {
             return new Intent(activity, HistoryActivity.class);
+        } else if (tabId == R.id.nav_profile) {
+            return new Intent(activity, ProfileActivity.class);
         }
         return null;
-    }
-
-    private static void showArenaActions(Activity activity) {
-        new AlertDialog.Builder(activity)
-                .setTitle("Đấu trường")
-                .setItems(new String[]{"Tạo phòng bằng đề mẫu", "Nhập mã PIN phòng"}, (dialog, which) -> {
-                    if (which == 0) {
-                        QuizSet sampleQuiz = FirebaseRepository.getInstance().getDefaultSeedQuiz();
-                        Intent intent = new Intent(activity, LobbyActivity.class);
-                        intent.putExtra("EXTRA_MODE", "HOST");
-                        intent.putExtra("EXTRA_QUIZ_SET", sampleQuiz);
-                        activity.startActivity(intent);
-                    } else {
-                        showJoinPinDialog(activity);
-                    }
-                })
-                .show();
-    }
-
-    private static void showJoinPinDialog(Activity activity) {
-        EditText pinInput = new EditText(activity);
-        pinInput.setHint("Mã PIN gồm 6 chữ số");
-        pinInput.setInputType(InputType.TYPE_CLASS_NUMBER);
-        pinInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-
-        LinearLayout container = new LinearLayout(activity);
-        int padding = Math.round(20 * activity.getResources().getDisplayMetrics().density);
-        container.setPadding(padding, padding / 2, padding, 0);
-        container.addView(pinInput);
-
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("Vào phòng đấu")
-                .setView(container)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Vào phòng", null)
-                .create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String pin = pinInput.getText().toString().trim();
-            if (!QuizValidator.isValidRoomPin(pin)) {
-                pinInput.setError("Mã PIN phải gồm đúng 6 chữ số");
-                return;
-            }
-            Intent intent = new Intent(activity, LobbyActivity.class);
-            intent.putExtra("EXTRA_MODE", "JOIN");
-            intent.putExtra("EXTRA_ROOM_PIN", pin);
-            activity.startActivity(intent);
-            dialog.dismiss();
-        }));
-        dialog.show();
     }
 }

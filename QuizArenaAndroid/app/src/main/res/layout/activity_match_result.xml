@@ -48,7 +48,7 @@
                             android:background="@drawable/bg_pin_input_glass"
                             android:paddingHorizontal="11dp"
                             android:paddingVertical="4dp"
-                            android:text="🏆 KẾT QUẢ TRẬN ĐẤU"
+                            android:text="KẾT QUẢ TRẬN ĐẤU"
                             android:textColor="#FFFFFF"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -171,7 +171,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:gravity="center"
-                                android:text="🥈 HẠNG 2"
+                                android:text="HẠNG 2"
                                 android:textColor="#FFFFFF"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -235,7 +235,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:gravity="center"
-                                android:text="👑 QUÁN QUÂN"
+                                android:text="QUÁN QUÂN"
                                 android:textColor="#FFFFFF"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
@@ -299,7 +299,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:gravity="center"
-                                android:text="🥉 HẠNG 3"
+                                android:text="HẠNG 3"
                                 android:textColor="@color/ink_secondary"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />

@@ -14,7 +14,7 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="80dp">
+        android:paddingBottom="88dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,9 +23,9 @@
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingTop="10dp">
+            android:paddingTop="12dp">
 
-            <!-- Header tinh gọn -->
+            <!-- Header Editorial tối giản: Avatar con vật (trái) + Dark Mode & Search vector (phải) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -33,170 +33,95 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:id="@+id/cardHomeAvatar"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:contentDescription="Mở hồ sơ cá nhân"
+                    android:focusable="true"
                     app:cardBackgroundColor="@color/brand_coral_soft"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="@color/surface_card_stroke"
+                    app:strokeWidth="1dp">
 
-                    <TextView
-                        android:id="@+id/tvHomeAvatarInitial"
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="H"
-                        android:textColor="@color/brand_coral"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:layout_height="match_parent">
+
+                        <TextView
+                            android:id="@+id/tvHomeAvatarInitial"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="🦊"
+                            android:textSize="20sp" />
+
+                        <ImageView
+                            android:id="@+id/ivHomeAvatarPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Ảnh đại diện"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <LinearLayout
+                <View
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Quiz Arena • "
-                            android:textColor="@color/ink_muted"
-                            android:textSize="10.5sp" />
-
-                        <TextView
-                            android:id="@+id/tvUserXpBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="⚡ 0 XP"
-                            android:textColor="@color/brand_coral"
-                            android:textSize="10.5sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvWelcomeUser"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="Sinh viên UIT"
-                        android:textColor="@color/ink_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnToggleThemeHome"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:contentDescription="Đổi giao diện Sáng/Tối"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:padding="0dp"
-                    android:text="🌙"
-                    android:textSize="13sp"
-                    app:backgroundTint="@color/surface_card_soft"
-                    app:cornerRadius="17dp"
-                    app:strokeColor="@color/stroke_subtle"
-                    app:strokeWidth="1dp" />
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
 
                 <ImageButton
-                    android:id="@+id/btnLogoutHome"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_marginStart="6dp"
+                    android:id="@+id/btnToggleThemeHome"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_circle_action_btn"
-                    android:contentDescription="Đăng xuất"
+                    android:contentDescription="Đổi giao diện Sáng/Tối"
                     android:foreground="?attr/selectableItemBackgroundBorderless"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_logout"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_moon"
+                    app:tint="@color/ink_primary" />
+
+                <ImageButton
+                    android:id="@+id/btnOpenSearchHome"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_circle_action_btn"
+                    android:contentDescription="Tìm kiếm bộ đề"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_search"
                     app:tint="@color/ink_primary" />
             </LinearLayout>
 
-            <!-- Tiêu đề 2 sắc độ gọn gàng -->
+            <!-- Tiêu đề Editorial 2 sắc độ -->
             <TextView
                 android:id="@+id/tvHomeEditorialHeadline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:letterSpacing="-0.025"
+                android:layout_marginTop="18dp"
+                android:letterSpacing="-0.03"
                 android:text="Sẵn sàng? Học &amp; Đấu."
                 android:textColor="@color/ink_primary"
-                android:textSize="22sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
-            <!-- Thanh tìm kiếm mềm dạng viên thuốc + Nút vào phòng PIN 6 số nhanh -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_search_pill"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="13dp"
-                android:paddingEnd="5dp">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_search"
-                    app:tint="@color/ink_muted" />
-
-                <EditText
-                    android:id="@+id/edtSearchQuiz"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:background="@null"
-                    android:hint="Tìm bộ đề trắc nghiệm..."
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:textColor="@color/ink_primary"
-                    android:textColorHint="@color/ink_muted"
-                    android:textSize="13sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnOpenPinDialog"
-                    android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:paddingHorizontal="11dp"
-                    android:text="PIN 6 số"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/brand_coral"
-                    app:cornerRadius="16dp" />
-            </LinearLayout>
-
-            <!-- THANH DANH MỤC VÒNG CUNG BÁN NGUYỆT -->
+            <!-- Thanh lọc danh mục Editorial Pill Rail -->
             <com.nt118.quizarena.ui.common.CurvedArcCategoryBar
                 android:id="@+id/arcCategoryBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="12dp" />
 
             <!-- Tiêu đề phần danh sách đề -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -205,37 +130,39 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:letterSpacing="-0.015"
                     android:text="Ngân hàng bộ đề"
                     android:textColor="@color/ink_primary"
-                    android:textSize="14.5sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvQuizListSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="(Đang tải...)"
-                    android:textColor="@color/brand_coral"
-                    android:textSize="11.5sp"
+                    android:text="Đang tải..."
+                    android:textColor="@color/ink_muted"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Lưới bộ đề 2 cột nền sáng mềm -->
+            <!-- Lưới bộ đề Editorial Bento 2 cột -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvQuizSets"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false" />
 
             <TextView
                 android:id="@+id/tvQuizEmptyState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:background="@drawable/bg_pill_input"
                 android:gravity="center"
-                android:padding="22dp"
+                android:lineSpacingExtra="3dp"
+                android:padding="24dp"
                 android:text="Chưa có bộ đề phù hợp."
                 android:textColor="@color/ink_muted"
                 android:textSize="13.5sp"
@@ -244,7 +171,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Thanh điều hướng nổi dạng viên thuốc đen (Floating Dark Pill Dock) -->
+    <!-- Thanh điều hướng nổi dạng viên thuốc đen (Floating Obsidian Dock) -->
     <include layout="@layout/layout_bottom_nav" />
 
 </FrameLayout>

@@ -32,6 +32,7 @@
                 app:tint="@color/ink_primary" />
 
             <TextView
+                android:id="@+id/tvMatchHeaderTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
@@ -57,6 +58,7 @@
 
         <!-- Thanh tiến độ & bộ đếm ngược -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardMatchTimer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -134,6 +136,7 @@
 
         <!-- Thẻ Câu hỏi bo 24dp giống Solo Mode -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardMatchQuestion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"

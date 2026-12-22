@@ -22,7 +22,9 @@ import com.nt118.quizarena.localdb.OfflineQuizDbHelper;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizSet;
 import com.nt118.quizarena.ui.arena.LobbyActivity;
+import com.nt118.quizarena.ui.common.ThemeBinder;
 import com.nt118.quizarena.utils.QuizExportUtils;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import java.io.File;
 import java.io.IOException;
@@ -47,6 +49,7 @@ public class QuizDetailActivity extends AppCompatActivity {
     private String currentUserUid = "";
     private OfflineQuizDbHelper offlineDbHelper;
     private MaterialButton btnSaveSqliteOffline;
+    private QuestionPreviewAdapter questionAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +71,20 @@ public class QuizDetailActivity extends AppCompatActivity {
         setupQuestionList();
         setupActions();
         refreshOfflineButtonState();
+        applyActiveTheme();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyActiveTheme();
+    }
+
+    private void applyActiveTheme() {
+        QuizThemeCatalog.QuizTheme theme = ThemeBinder.applyOrRecreateIfChanged(this);
+        if (questionAdapter != null) {
+            questionAdapter.setActiveTheme(theme);
+        }
     }
 
     private void bindQuizMetadata() {
@@ -88,45 +105,54 @@ public class QuizDetailActivity extends AppCompatActivity {
         }
 
         TextView tvModeTag = findViewById(R.id.tvDetailModeTag);
-        if (offlineMode) {
-            tvModeTag.setText("📴 Chế độ Offline (SQLite)");
+        String categoryLabel = (quizSet.getCategory() != null && !quizSet.getCategory().trim().isEmpty())
+                ? quizSet.getCategory().trim() : null;
+        if (categoryLabel != null) {
+            tvModeTag.setText(categoryLabel);
+            tvModeTag.setBackgroundResource(R.drawable.bg_pill_coral);
+            tvModeTag.setTextColor(ContextCompat.getColor(this, R.color.brand_coral));
+        } else if (offlineMode) {
+            tvModeTag.setText("Đã lưu Offline");
             tvModeTag.setBackgroundResource(R.drawable.bg_pill_green);
             tvModeTag.setTextColor(ContextCompat.getColor(this, R.color.arena_success_text));
         } else if (!quizSet.isPublicQuiz()) {
-            tvModeTag.setText("🔒 Bộ đề riêng tư");
+            tvModeTag.setText("Riêng tư");
             tvModeTag.setBackgroundResource(R.drawable.bg_pill_red);
             tvModeTag.setTextColor(ContextCompat.getColor(this, R.color.arena_danger_text));
-        } else if (quizSet.getGeneratedBy() != null && quizSet.getGeneratedBy().toLowerCase(Locale.US).contains("gemini")) {
-            tvModeTag.setText("✨ Sinh bởi Gemini AI");
+        } else if (quizSet.getGeneratedBy() != null
+                && (quizSet.getGeneratedBy().toLowerCase(Locale.US).contains("gemini")
+                || quizSet.getGeneratedBy().toLowerCase(Locale.US).contains("ai"))) {
+            tvModeTag.setText("Tạo bằng AI");
         } else {
-            tvModeTag.setText("🎓 Ngân hàng đề NT118");
+            tvModeTag.setText("Kho đề Online");
         }
 
         TextView tvDifficulty = findViewById(R.id.tvDetailDifficulty);
         String diff = quizSet.getDifficulty() != null ? quizSet.getDifficulty().toLowerCase(Locale.US) : "medium";
         if ("easy".equals(diff)) {
-            tvDifficulty.setText("🌱 Dễ");
+            tvDifficulty.setText("Dễ");
             tvDifficulty.setBackgroundResource(R.drawable.bg_pill_green);
             tvDifficulty.setTextColor(ContextCompat.getColor(this, R.color.arena_success_text));
         } else if ("hard".equals(diff)) {
-            tvDifficulty.setText("🔥 Khó");
+            tvDifficulty.setText("Khó");
             tvDifficulty.setBackgroundResource(R.drawable.bg_pill_red);
             tvDifficulty.setTextColor(ContextCompat.getColor(this, R.color.arena_danger_text));
         } else {
-            tvDifficulty.setText("⚡ Trung bình");
+            tvDifficulty.setText("Trung bình");
             tvDifficulty.setBackgroundResource(R.drawable.bg_pill_amber);
             tvDifficulty.setTextColor(ContextCompat.getColor(this, R.color.arena_amber_text));
         }
 
-        ((TextView) findViewById(R.id.tvDetailQuestionCount)).setText("📚 " + qCount + " câu hỏi");
-        ((TextView) findViewById(R.id.tvDetailTimeLimit)).setText("⏱ " + secPerQ + " giây/câu");
-        ((TextView) findViewById(R.id.tvDetailPreviewHeader)).setText("Danh sách câu hỏi xem trước (" + qCount + ")");
+        ((TextView) findViewById(R.id.tvDetailQuestionCount)).setText(qCount + " câu hỏi");
+        ((TextView) findViewById(R.id.tvDetailTimeLimit)).setText(secPerQ + " giây/câu");
+        ((TextView) findViewById(R.id.tvDetailPreviewHeader)).setText("Danh sách câu hỏi (" + qCount + ")");
 
         String creator = quizSet.getCreatorName() != null && !quizSet.getCreatorName().trim().isEmpty()
                 ? quizSet.getCreatorName().trim() : "Lê Quang Huy";
-        String sourceModel = quizSet.getGeneratedBy() != null && !quizSet.getGeneratedBy().trim().isEmpty()
-                ? quizSet.getGeneratedBy().trim() : "QuizArena AI";
-        ((TextView) findViewById(R.id.tvDetailAuthor)).setText("👤 " + creator + " • ✨ " + sourceModel);
+        String rawSource = quizSet.getGeneratedBy() != null && !quizSet.getGeneratedBy().trim().isEmpty()
+                ? quizSet.getGeneratedBy().trim() : "Quiz Arena";
+        String sourceModel = rawSource.toLowerCase(Locale.US).contains("gemini") ? "AI" : rawSource;
+        ((TextView) findViewById(R.id.tvDetailAuthor)).setText(creator + " · " + sourceModel);
 
         String currentUid = SocialAuthHelper.resolvePlayerUid(this);
         MaterialButton btnDelete = findViewById(R.id.btnDetailDelete);
@@ -141,9 +167,9 @@ public class QuizDetailActivity extends AppCompatActivity {
     private void setupQuestionList() {
         RecyclerView rvQuestions = findViewById(R.id.rvDetailQuestions);
         rvQuestions.setLayoutManager(new LinearLayoutManager(this));
-        QuestionPreviewAdapter adapter = new QuestionPreviewAdapter(false);
-        adapter.submitList(quizSet.getQuestions());
-        rvQuestions.setAdapter(adapter);
+        questionAdapter = new QuestionPreviewAdapter(false);
+        questionAdapter.submitList(quizSet.getQuestions());
+        rvQuestions.setAdapter(questionAdapter);
     }
 
     private void setupActions() {
@@ -152,10 +178,13 @@ public class QuizDetailActivity extends AppCompatActivity {
                 Toast.makeText(this, "Bộ đề chưa có câu hỏi nào.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            Intent intent = new Intent(this, SoloQuizActivity.class);
-            intent.putExtra("EXTRA_QUIZ_SET", quizSet);
-            intent.putExtra(EXTRA_OFFLINE_MODE, offlineMode);
-            startActivity(intent);
+            requireSavedBeforeAction(() -> {
+                boolean isOfflineNow = !FirebaseRepository.getInstance().isNetworkAvailable(this);
+                Intent intent = new Intent(this, SoloQuizActivity.class);
+                intent.putExtra("EXTRA_QUIZ_SET", quizSet);
+                intent.putExtra(EXTRA_OFFLINE_MODE, offlineMode || isOfflineNow);
+                startActivity(intent);
+            });
         });
 
         findViewById(R.id.btnHostArenaRoom).setOnClickListener(v -> {
@@ -163,14 +192,63 @@ public class QuizDetailActivity extends AppCompatActivity {
                 Toast.makeText(this, "Bộ đề chưa có câu hỏi để mở phòng.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            Intent intent = new Intent(this, LobbyActivity.class);
-            intent.putExtra("EXTRA_MODE", "HOST");
-            intent.putExtra("EXTRA_QUIZ_SET", quizSet);
-            startActivity(intent);
+            if (!FirebaseRepository.getInstance().isNetworkAvailable(this)) {
+                Toast.makeText(this, "Cần kết nối mạng để mở phòng thi đấu trực tuyến.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            requireSavedBeforeAction(() -> {
+                Intent intent = new Intent(this, LobbyActivity.class);
+                intent.putExtra("EXTRA_MODE", "HOST");
+                intent.putExtra("EXTRA_QUIZ_SET", quizSet);
+                startActivity(intent);
+            });
         });
 
         btnSaveSqliteOffline.setOnClickListener(v -> toggleOfflineStorage());
         findViewById(R.id.btnExportQuizTxt).setOnClickListener(v -> exportQuizToTxt());
+    }
+
+    private boolean isQuizSavedLocally() {
+        return quizSet != null
+                && quizSet.getId() != null
+                && offlineDbHelper.isQuizSavedOffline(currentUserUid, quizSet.getId());
+    }
+
+    /**
+     * Quy tắc Kho đề Online -> Lưu về máy:
+     * Người dùng muốn tự luyện hoặc tạo phòng thi với bộ đề từ kho Online cần lưu bộ đề về thiết bị trước.
+     */
+    private void requireSavedBeforeAction(Runnable onReady) {
+        if (isQuizSavedLocally()) {
+            onReady.run();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Lưu bộ đề về máy")
+                .setMessage("Bộ đề này đang ở Kho Online. Bạn cần lưu về máy để học Solo, học khi tắt mạng hoặc mở phòng thi đấu.")
+                .setNegativeButton("Để sau", null)
+                .setPositiveButton("Lưu & Tiếp tục", (d, w) -> {
+                    if (saveCurrentQuizLocallyAndCloud()) {
+                        refreshOfflineButtonState();
+                        onReady.run();
+                    }
+                })
+                .show();
+    }
+
+    private boolean saveCurrentQuizLocallyAndCloud() {
+        boolean saved = offlineDbHelper.saveQuizOffline(currentUserUid, quizSet);
+        if (saved) {
+            Toast.makeText(this, "Đã lưu bộ đề về máy (dùng được cả Offline).", Toast.LENGTH_SHORT).show();
+            FirebaseRepository.getInstance().saveUserSavedQuiz(this, currentUserUid, quizSet,
+                    new FirebaseRepository.DataCallback<QuizSet>() {
+                        @Override public void onSuccess(QuizSet s) {}
+                        @Override public void onError(String message) {}
+                    });
+        } else {
+            Toast.makeText(this, "Không thể lưu bộ đề về máy.", Toast.LENGTH_SHORT).show();
+        }
+        return saved;
     }
 
     private void toggleOfflineStorage() {
@@ -209,18 +287,23 @@ public class QuizDetailActivity extends AppCompatActivity {
     }
 
     private void refreshOfflineButtonState() {
-        boolean isSaved = quizSet.getId() != null
-                && offlineDbHelper.isQuizSavedOffline(currentUserUid, quizSet.getId());
+        boolean isSaved = isQuizSavedLocally();
         if (isSaved) {
-            btnSaveSqliteOffline.setText("✓ Đã lưu (Cloud + Offline)");
+            int okText = ContextCompat.getColor(this, R.color.arena_success_text);
+            btnSaveSqliteOffline.setText("Đã lưu về máy");
+            btnSaveSqliteOffline.setIconResource(R.drawable.ic_check);
+            btnSaveSqliteOffline.setIconTint(ColorStateList.valueOf(okText));
             btnSaveSqliteOffline.setBackgroundTintList(
                     ColorStateList.valueOf(ContextCompat.getColor(this, R.color.arena_success_soft)));
-            btnSaveSqliteOffline.setTextColor(ContextCompat.getColor(this, R.color.arena_success_text));
+            btnSaveSqliteOffline.setTextColor(okText);
         } else {
-            btnSaveSqliteOffline.setText("💾 Lưu Offline (SQLite)");
+            int coral = ContextCompat.getColor(this, R.color.brand_coral);
+            btnSaveSqliteOffline.setText("Lưu về máy");
+            btnSaveSqliteOffline.setIconResource(R.drawable.ic_download);
+            btnSaveSqliteOffline.setIconTint(ColorStateList.valueOf(coral));
             btnSaveSqliteOffline.setBackgroundTintList(
-                    ColorStateList.valueOf(ContextCompat.getColor(this, android.R.color.transparent)));
-            btnSaveSqliteOffline.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
+                    ColorStateList.valueOf(ContextCompat.getColor(this, R.color.brand_coral_soft)));
+            btnSaveSqliteOffline.setTextColor(coral);
         }
     }
 
@@ -228,7 +311,7 @@ public class QuizDetailActivity extends AppCompatActivity {
         try {
             File exportedFile = QuizExportUtils.exportAttemptSummary(this, quizSet, null);
             new AlertDialog.Builder(this)
-                    .setTitle("📄 Xuất file ôn tập thành công")
+                    .setTitle("Xuất file ôn tập thành công")
                     .setMessage("Tên file:\n" + exportedFile.getName()
                             + "\n\nĐường dẫn lưu (App-Specific Storage):\n"
                             + exportedFile.getAbsolutePath())

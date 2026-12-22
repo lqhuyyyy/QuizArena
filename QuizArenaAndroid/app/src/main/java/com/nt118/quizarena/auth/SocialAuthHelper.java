@@ -7,6 +7,7 @@ import android.util.Log;
 import com.facebook.FacebookSdk;
 import com.facebook.login.LoginManager;
 import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FacebookAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -19,6 +20,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.model.UserProfile;
+import com.nt118.quizarena.utils.AvatarHelper;
 import com.nt118.quizarena.utils.QuizValidator;
 import com.nt118.quizarena.utils.SessionManager;
 
@@ -97,6 +99,7 @@ public class SocialAuthHelper {
                     0
             );
             mock.setPhoneNumber(normalizedPhone);
+            mock.setAvatarUrl(AvatarHelper.pickRandomAvatarKey());
             callback.onSuccess(mock);
             return;
         }
@@ -118,6 +121,7 @@ public class SocialAuthHelper {
                             0
                     );
                     profile.setPhoneNumber(normalizedPhone);
+                    profile.setAvatarUrl(AvatarHelper.pickRandomAvatarKey());
                     saveProfile(context, profile, true, callback);
                 })
                 .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
@@ -186,9 +190,7 @@ public class SocialAuthHelper {
         if (phone != null && !phone.isEmpty()) {
             profile.setPhoneNumber(phone);
         }
-        if (fbUser.getPhotoUrl() != null) {
-            profile.setAvatarUrl(fbUser.getPhotoUrl().toString());
-        }
+        profile.setAvatarUrl(AvatarHelper.pickRandomAvatarKey());
         return profile;
     }
 
@@ -312,14 +314,25 @@ public class SocialAuthHelper {
         if (profile.getPhoneNumber() != null && !profile.getPhoneNumber().isEmpty()) {
             profileFields.put("phoneNumber", profile.getPhoneNumber());
         }
-        if (profile.getAvatarUrl() != null) {
-            profileFields.put("avatarUrl", profile.getAvatarUrl());
-        }
 
         userRef.get()
                 .addOnSuccessListener(snapshot -> {
                     if (!snapshot.exists()) {
                         profileFields.put("totalScore", 0);
+                        String chosenAvatar = AvatarHelper.isValidStoredAvatar(profile.getAvatarUrl())
+                                ? profile.getAvatarUrl()
+                                : AvatarHelper.pickRandomAvatarKey();
+                        profileFields.put("avatarUrl", chosenAvatar);
+                        profile.setAvatarUrl(chosenAvatar);
+                    } else {
+                        String existingAvatar = snapshot.getString("avatarUrl");
+                        if (!AvatarHelper.isValidStoredAvatar(existingAvatar)) {
+                            String chosenAvatar = AvatarHelper.pickRandomAvatarKey();
+                            profileFields.put("avatarUrl", chosenAvatar);
+                            profile.setAvatarUrl(chosenAvatar);
+                        } else {
+                            profile.setAvatarUrl(existingAvatar);
+                        }
                     }
                     userRef.set(profileFields, SetOptions.merge())
                             .addOnFailureListener(e -> Log.w(TAG, "Merge user profile failed: " + e.getMessage()));
@@ -366,6 +379,182 @@ public class SocialAuthHelper {
             return user.getDisplayName().trim();
         }
         return "Khách LDPlayer";
+    }
+
+    public interface SimpleCallback {
+        void onSuccess(String message);
+        void onError(String message);
+    }
+
+    /**
+     * Cập nhật Tên hiển thị, Số điện thoại & Avatar con vật đồng bộ lên Firebase Auth, Cloud Firestore và SessionManager.
+     */
+    public static void updateUserProfile(Context context, String newDisplayName, String newPhone, AuthResultCallback callback) {
+        updateUserProfile(context, newDisplayName, newPhone, null, callback);
+    }
+
+    public static void updateUserProfile(Context context, String newDisplayName, String newPhone,
+                                         String newAvatarKey, AuthResultCallback callback) {
+        SessionManager sessionManager = new SessionManager(context);
+        UserProfile current = sessionManager.getCurrentUser();
+        if (current == null) {
+            if (callback != null) callback.onError("Chưa có phiên tài khoản để cập nhật.");
+            return;
+        }
+
+        String trimmedName = newDisplayName == null ? "" : newDisplayName.trim();
+        if (trimmedName.length() < 2) {
+            if (callback != null) callback.onError("Tên hiển thị phải có ít nhất 2 ký tự.");
+            return;
+        }
+        String trimmedPhone = newPhone == null ? "" : newPhone.trim();
+        if (!trimmedPhone.isEmpty() && !QuizValidator.isValidPhone(trimmedPhone)) {
+            if (callback != null) callback.onError("Số điện thoại không hợp lệ.");
+            return;
+        }
+        String normalizedPhone = trimmedPhone.isEmpty() ? "" : QuizValidator.normalizePhone(trimmedPhone);
+
+        current.setDisplayName(trimmedName);
+        current.setPhoneNumber(normalizedPhone);
+        if (AvatarHelper.isValidStoredAvatar(newAvatarKey)) {
+            current.setAvatarUrl(newAvatarKey);
+        }
+        sessionManager.saveUser(current);
+
+        if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)
+                || current.getUid() == null
+                || current.getUid().startsWith("guest_")
+                || current.getUid().startsWith("mock_")) {
+            if (callback != null) callback.onSuccess(current);
+            return;
+        }
+
+        FirebaseUser fbUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (fbUser != null) {
+            fbUser.updateProfile(new UserProfileChangeRequest.Builder()
+                    .setDisplayName(trimmedName)
+                    .build());
+        }
+
+        Map<String, Object> patch = new HashMap<>();
+        patch.put("uid", current.getUid());
+        patch.put("displayName", trimmedName);
+        patch.put("phoneNumber", normalizedPhone);
+        if (AvatarHelper.isValidStoredAvatar(current.getAvatarUrl())) {
+            patch.put("avatarUrl", current.getAvatarUrl());
+        }
+
+        FirebaseFirestore.getInstance()
+                .collection(FirebaseRepository.COL_USERS)
+                .document(current.getUid())
+                .set(patch, SetOptions.merge())
+                .addOnSuccessListener(unused -> {
+                    if (callback != null) callback.onSuccess(current);
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onSuccess(current);
+                });
+    }
+
+    /**
+     * Đổi mật khẩu cho tài khoản đăng nhập bằng Email / SĐT (xác thực lại mật khẩu hiện tại trước khi đổi).
+     */
+    public static void changePassword(Context context, String currentPassword, String newPassword, SimpleCallback callback) {
+        if (newPassword == null || newPassword.length() < 6) {
+            if (callback != null) callback.onError("Mật khẩu mới phải từ 6 ký tự trở lên.");
+            return;
+        }
+        if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)) {
+            if (callback != null) callback.onError("Chức năng đổi mật khẩu cần kết nối Firebase.");
+            return;
+        }
+        FirebaseUser fbUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (fbUser == null || fbUser.getEmail() == null || fbUser.getEmail().trim().isEmpty()) {
+            if (callback != null) callback.onError("Chỉ hỗ trợ đổi mật khẩu cho tài khoản Email hoặc SĐT.");
+            return;
+        }
+        if (currentPassword == null || currentPassword.isEmpty()) {
+            if (callback != null) callback.onError("Vui lòng nhập mật khẩu hiện tại để xác nhận.");
+            return;
+        }
+
+        AuthCredential credential = EmailAuthProvider.getCredential(fbUser.getEmail(), currentPassword);
+        fbUser.reauthenticate(credential)
+                .addOnSuccessListener(unused -> fbUser.updatePassword(newPassword)
+                        .addOnSuccessListener(ok -> {
+                            if (callback != null) callback.onSuccess("Đã đổi mật khẩu thành công!");
+                        })
+                        .addOnFailureListener(e -> {
+                            if (callback != null) callback.onError(messageOrFallback(e));
+                        }))
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onError("Mật khẩu hiện tại không đúng hoặc phiên đã hết hạn: " + messageOrFallback(e));
+                });
+    }
+
+    /**
+     * Gửi email đặt lại mật khẩu cho tài khoản Email thật (không áp dụng cho SĐT ảo hoặc Social Login).
+     */
+    public static void sendPasswordResetForCurrentUser(Context context, SimpleCallback callback) {
+        if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)) {
+            if (callback != null) callback.onError("Cần cấu hình Firebase để gửi email đặt lại mật khẩu.");
+            return;
+        }
+        FirebaseUser fbUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (fbUser == null || fbUser.getEmail() == null || QuizValidator.isSyntheticPhoneEmail(fbUser.getEmail())) {
+            if (callback != null) callback.onError("Tài khoản này không dùng email mật khẩu — hãy dùng mục Đổi mật khẩu trực tiếp.");
+            return;
+        }
+        String email = fbUser.getEmail();
+        FirebaseAuth.getInstance().sendPasswordResetEmail(email)
+                .addOnSuccessListener(unused -> {
+                    if (callback != null) callback.onSuccess("Đã gửi liên kết đặt lại mật khẩu tới " + email);
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onError(messageOrFallback(e));
+                });
+    }
+
+    /**
+     * Xóa tài khoản hiện tại trên Firebase Auth & dọn hồ sơ trên Firestore.
+     */
+    public static void deleteCurrentAccount(Context context, SimpleCallback callback) {
+        UserProfile current = new SessionManager(context).getCurrentUser();
+        if (!FirebaseRepository.getInstance().isFirebaseConfigured(context)
+                || current == null
+                || current.getUid() == null
+                || current.getUid().startsWith("guest_")
+                || current.getUid().startsWith("mock_")) {
+            signOut(context);
+            if (callback != null) callback.onSuccess("Đã xóa phiên tài khoản trên thiết bị.");
+            return;
+        }
+
+        FirebaseUser fbUser = FirebaseAuth.getInstance().getCurrentUser();
+        String uid = current.getUid();
+        if (fbUser == null) {
+            signOut(context);
+            if (callback != null) callback.onSuccess("Đã đăng xuất tài khoản.");
+            return;
+        }
+
+        fbUser.delete()
+                .addOnSuccessListener(unused -> {
+                    FirebaseFirestore.getInstance()
+                            .collection(FirebaseRepository.COL_USERS)
+                            .document(uid)
+                            .delete();
+                    signOut(context);
+                    if (callback != null) callback.onSuccess("Đã xóa tài khoản vĩnh viễn.");
+                })
+                .addOnFailureListener(e -> {
+                    String msg = messageOrFallback(e);
+                    if (msg.contains("REQUIRES_RECENT_LOGIN") || msg.contains("recent authentication")) {
+                        if (callback != null) callback.onError("Vì lý do bảo mật, vui lòng đăng xuất rồi đăng nhập lại trước khi xóa tài khoản.");
+                    } else if (callback != null) {
+                        callback.onError(msg);
+                    }
+                });
     }
 
     public static void signOut(Context context) {

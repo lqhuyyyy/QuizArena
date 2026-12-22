@@ -93,7 +93,8 @@
                     android:gravity="center"
                     android:text="Đăng nhập để tiếp tục hành trình ôn tập &amp; thi đấu."
                     android:textColor="@color/ink_muted"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    android:visibility="gone" />
 
                 <!-- Ô Tên hiển thị (chỉ hiện mượt khi chuyển sang chế độ Đăng ký) -->
                 <LinearLayout
@@ -252,7 +253,7 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/brand_coral"
-                    app:cornerRadius="23dp" />
+                    app:cornerRadius="14dp" />
 
                 <!-- Dòng chia "Hoặc tiếp tục với" -->
                 <LinearLayout

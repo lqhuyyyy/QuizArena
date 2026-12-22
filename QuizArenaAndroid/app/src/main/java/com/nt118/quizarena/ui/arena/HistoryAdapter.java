@@ -9,8 +9,11 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.model.QuizAttempt;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -24,6 +27,12 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
 
     private final List<QuizAttempt> attempts = new ArrayList<>();
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+    private QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+
+    public void setActiveTheme(QuizThemeCatalog.QuizTheme theme) {
+        this.activeTheme = theme != null ? theme : QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+        notifyDataSetChanged();
+    }
 
     public void setAttempts(List<QuizAttempt> items) {
         attempts.clear();
@@ -45,18 +54,31 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
     public void onBindViewHolder(@NonNull HistoryViewHolder holder, int position) {
         QuizAttempt attempt = attempts.get(position);
         String mode = attempt.getMode() == null ? "SOLO" : attempt.getMode();
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
+        if (holder.itemView instanceof MaterialCardView) {
+            MaterialCardView card = (MaterialCardView) holder.itemView;
+            if (atmo) {
+                ThemeBinder.styleGlassCard(card, activeTheme);
+            } else {
+                card.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_soft));
+                card.setStrokeColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke));
+            }
+        }
+        holder.tvTitle.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_primary));
+        holder.tvDate.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_muted));
+        holder.tvFeedback.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
 
         if ("ARENA".equalsIgnoreCase(mode)) {
-            holder.tvModeBadge.setText("⚔️ Đấu trường PIN");
+            holder.tvModeBadge.setText("Đấu trường");
             holder.tvModeBadge.setBackgroundResource(R.drawable.bg_pill_dark_overlay);
             holder.tvModeBadge.setTextColor(0xFFFFFFFF);
         } else if ("OFFLINE".equalsIgnoreCase(mode)) {
-            holder.tvModeBadge.setText("📴 Offline SQLite");
+            holder.tvModeBadge.setText("Offline");
             holder.tvModeBadge.setBackgroundResource(R.drawable.bg_pill_green);
             holder.tvModeBadge.setTextColor(
                     ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_success_text));
         } else {
-            holder.tvModeBadge.setText("🎯 Tự luyện Solo");
+            holder.tvModeBadge.setText("Tự luyện");
             holder.tvModeBadge.setBackgroundResource(R.drawable.bg_pill_coral);
             holder.tvModeBadge.setTextColor(
                     ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral));
@@ -68,7 +90,15 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
                 : attempt.getQuizTitle());
 
         String formattedScore = NumberFormat.getNumberInstance(Locale.US).format(attempt.getScore());
-        holder.tvScore.setText("+" + formattedScore + " đ");
+        if ("ARENA".equalsIgnoreCase(mode)) {
+            holder.tvScore.setText("+" + formattedScore + " XP");
+            holder.tvScore.setTextColor(
+                    ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral));
+        } else {
+            holder.tvScore.setText(formattedScore + " đ (không XP)");
+            holder.tvScore.setTextColor(
+                    ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+        }
 
         int total = Math.max(0, attempt.getTotalQuestions());
         int correct = Math.max(0, attempt.getCorrectCount());

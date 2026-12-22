@@ -3,13 +3,20 @@ package com.nt118.quizarena.ui.arena;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.model.RoomPlayer;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.AvatarHelper;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
+import com.nt118.quizarena.utils.SessionManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +52,24 @@ public class LobbyPlayerAdapter extends RecyclerView.Adapter<LobbyPlayerAdapter.
                 ? "Người chơi"
                 : player.getDisplayName().trim();
         boolean isCurrentUser = !currentUserId.isEmpty() && currentUserId.equals(player.getUserId());
-
-        holder.tvInitial.setText(name.substring(0, 1).toUpperCase(Locale.getDefault()));
+        SessionManager sm = new SessionManager(holder.itemView.getContext());
+        QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(sm.getGameThemeId());
+        if (holder.itemView instanceof MaterialCardView) {
+            MaterialCardView rowCard = (MaterialCardView) holder.itemView;
+            if (activeTheme.atmospheric) {
+                ThemeBinder.styleGlassCard(rowCard, activeTheme);
+                holder.tvName.setTextColor(activeTheme.textPrimaryColor);
+                holder.tvRole.setTextColor(activeTheme.textSecondaryColor);
+            } else {
+                rowCard.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_soft));
+                rowCard.setStrokeColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke));
+                holder.tvName.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_primary));
+                holder.tvRole.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_muted));
+            }
+        }
+        String seed = player.getUserId() != null ? player.getUserId() : name;
+        String avatarKey = isCurrentUser ? AvatarHelper.resolveStoredAvatarKey(holder.itemView.getContext()) : null;
+        AvatarHelper.bindAvatar(holder.tvInitial, holder.ivPhoto, holder.cardAvatar, avatarKey, seed, sm.isDarkMode());
         holder.tvName.setText(isCurrentUser ? name + " (Bạn)" : name);
         holder.tvRole.setText(player.isHost() ? "Điều phối phòng đấu" : "Thành viên tham gia");
         holder.tvHostBadge.setVisibility(player.isHost() ? View.VISIBLE : View.GONE);
@@ -63,7 +86,9 @@ public class LobbyPlayerAdapter extends RecyclerView.Adapter<LobbyPlayerAdapter.
     }
 
     static class PlayerViewHolder extends RecyclerView.ViewHolder {
+        final MaterialCardView cardAvatar;
         final TextView tvInitial;
+        final ImageView ivPhoto;
         final TextView tvName;
         final TextView tvRole;
         final TextView tvHostBadge;
@@ -71,7 +96,9 @@ public class LobbyPlayerAdapter extends RecyclerView.Adapter<LobbyPlayerAdapter.
 
         PlayerViewHolder(@NonNull View itemView) {
             super(itemView);
+            cardAvatar = itemView.findViewById(R.id.cardLobbyPlayerAvatar);
             tvInitial = itemView.findViewById(R.id.tvPlayerInitial);
+            ivPhoto = itemView.findViewById(R.id.ivPlayerPhoto);
             tvName = itemView.findViewById(R.id.tvPlayerName);
             tvRole = itemView.findViewById(R.id.tvPlayerRole);
             tvHostBadge = itemView.findViewById(R.id.tvHostBadge);

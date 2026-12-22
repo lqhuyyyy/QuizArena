@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.QuizArena" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/arena_primary</item>
-        <item name="colorSecondary">@color/arena_secondary</item>
-        <item name="android:windowBackground">@color/arena_bg</item>
-        <item name="android:statusBarColor">@color/arena_primary_dark</item>
+        <item name="colorPrimary">@color/brand_coral</item>
+        <item name="colorSecondary">@color/cta_jet_bg</item>
+        <item name="android:windowBackground">@color/canvas_bg</item>
+        <item name="android:statusBarColor">@color/canvas_bg</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
-    <!-- Theme hiện đại nền sáng sạch (dành cho toàn bộ app đồng bộ theo VID_THAM_KHAO) -->
+    <!-- Theme Warm Swiss Editorial (UI/UX Pro Max — Light Mode) -->
     <style name="Theme.QuizArena.Modern" parent="Theme.QuizArena">
         <item name="colorPrimary">@color/brand_coral</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -23,10 +25,13 @@
         <item name="colorOutline">@color/stroke_subtle</item>
         <item name="android:windowBackground">@color/canvas_bg</item>
         <item name="android:statusBarColor">@color/canvas_bg</item>
+        <item name="android:navigationBarColor">@color/canvas_bg</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
-    <!-- Theme tràn viền Edge-to-Edge cho màn hình Onboarding & Mascot Login -->
+    <!-- Theme tràn viền Edge-to-Edge cho màn hình Onboarding & Login -->
     <style name="Theme.QuizArena.EdgeToEdge" parent="Theme.QuizArena.Modern">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
