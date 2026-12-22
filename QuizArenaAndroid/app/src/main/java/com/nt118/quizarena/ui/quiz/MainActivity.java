@@ -470,7 +470,15 @@ public class MainActivity extends AppCompatActivity {
                 .setPositiveButton(isOfflineTab ? "Gỡ đã lưu" : "Xóa", (dialog, which) -> {
                     if (isOfflineTab) {
                         offlineDbHelper.deleteOfflineQuiz(currentUserUid, quiz.getId());
-                        FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quiz.getId(), null);
+                        FirebaseRepository.getInstance().deleteUserSavedQuiz(this, currentUserUid, quiz.getId(),
+                                new FirebaseRepository.DataCallback<Void>() {
+                                    @Override public void onSuccess(Void unused) { }
+                                    @Override public void onError(String message) {
+                                        if (!isFinishing()) Toast.makeText(MainActivity.this,
+                                                "Đã gỡ trên thiết bị, chưa gỡ được trên Cloud: " + message,
+                                                Toast.LENGTH_LONG).show();
+                                    }
+                                });
                         reloadOfflineCache();
                         applyFilterAndSearch(true);
                         Toast.makeText(this, "Đã gỡ bộ đề khỏi danh sách đã lưu.", Toast.LENGTH_SHORT).show();
