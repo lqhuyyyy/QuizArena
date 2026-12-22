@@ -4,6 +4,9 @@
   "description": "QuizArena AI Backend - Gemini PDF Quiz Generator, Socket.IO Arena Engine & Live Server Monitor",
   "type": "module",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

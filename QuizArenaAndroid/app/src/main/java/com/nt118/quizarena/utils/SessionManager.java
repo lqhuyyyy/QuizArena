@@ -12,8 +12,10 @@ public class SessionManager {
     private static final String PREF_NAME = "quizarena_session_prefs";
     private static final String KEY_UID = "user_uid";
     private static final String KEY_EMAIL = "user_email";
+    private static final String KEY_PHONE = "user_phone";
     private static final String KEY_DISPLAY_NAME = "user_display_name";
     private static final String KEY_PROVIDER = "auth_provider";
+    private static final String KEY_KEEP_SIGNED_IN = "keep_signed_in";
     private static final String KEY_DARK_MODE = "dark_mode";
     private static final String KEY_SERVER_URL = "server_url";
 
@@ -31,6 +33,7 @@ public class SessionManager {
         prefs.edit()
                 .putString(KEY_UID, user.getUid())
                 .putString(KEY_EMAIL, user.getEmail())
+                .putString(KEY_PHONE, user.getPhoneNumber())
                 .putString(KEY_DISPLAY_NAME, user.getDisplayName())
                 .putString(KEY_PROVIDER, user.getAuthProvider())
                 .apply();
@@ -41,25 +44,40 @@ public class SessionManager {
         if (uid == null || uid.trim().isEmpty()) {
             return null;
         }
-        return new UserProfile(
+        UserProfile profile = new UserProfile(
                 uid,
                 prefs.getString(KEY_EMAIL, ""),
                 prefs.getString(KEY_DISPLAY_NAME, "Sinh viên UIT"),
                 prefs.getString(KEY_PROVIDER, "dev_mock"),
                 0
         );
+        String phone = prefs.getString(KEY_PHONE, null);
+        if (phone != null && !phone.trim().isEmpty()) {
+            profile.setPhoneNumber(phone);
+        }
+        return profile;
     }
 
     public boolean isLoggedIn() {
         return getCurrentUser() != null;
     }
 
+    public void setKeepSignedIn(boolean keepSignedIn) {
+        prefs.edit().putBoolean(KEY_KEEP_SIGNED_IN, keepSignedIn).apply();
+    }
+
+    public boolean isKeepSignedIn() {
+        return prefs.getBoolean(KEY_KEEP_SIGNED_IN, true);
+    }
+
     public void logout() {
         prefs.edit()
                 .remove(KEY_UID)
                 .remove(KEY_EMAIL)
+                .remove(KEY_PHONE)
                 .remove(KEY_DISPLAY_NAME)
                 .remove(KEY_PROVIDER)
+                .remove(KEY_KEEP_SIGNED_IN)
                 .apply();
     }
 

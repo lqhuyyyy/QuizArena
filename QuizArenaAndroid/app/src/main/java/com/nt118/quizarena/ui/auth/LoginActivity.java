@@ -77,6 +77,7 @@ import java.util.Arrays;
 public class LoginActivity extends AppCompatActivity {
 
     public static final String EXTRA_SKIP_ONBOARDING = "EXTRA_SKIP_ONBOARDING";
+    public static final String EXTRA_FORCE_LOGIN_SCREEN = "EXTRA_FORCE_LOGIN_SCREEN";
 
     private View rootLoginFrame;
     private View layoutSplashOverlay;
@@ -121,9 +122,23 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
 
         sessionManager = new SessionManager(this);
+        boolean forceLoginScreen = getIntent().getBooleanExtra(EXTRA_FORCE_LOGIN_SCREEN, false);
+        if (savedInstanceState == null && !forceLoginScreen) {
+            UserProfile restoredUser = SocialAuthHelper.restoreSavedSession(this);
+            if (restoredUser != null) {
+                Intent mainIntent = new Intent(this, MainActivity.class);
+                mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(mainIntent);
+                overridePendingTransition(0, 0);
+                finish();
+                return;
+            }
+        }
+
+        setContentView(R.layout.activity_login);
+
         credentialManager = CredentialManager.create(getApplicationContext());
         facebookCallbackManager = CallbackManager.Factory.create();
 
@@ -407,6 +422,7 @@ public class LoginActivity extends AppCompatActivity {
     private void continueAsGuest() {
         String guestUid = SocialAuthHelper.resolvePlayerUid(this);
         UserProfile guest = new UserProfile(guestUid, "", "Khách Quiz Arena", "guest", 0);
+        sessionManager.setKeepSignedIn(false);
         sessionManager.saveUser(guest);
         startActivity(new Intent(this, MainActivity.class));
         finish();
@@ -633,7 +649,10 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onSuccess(UserProfile profile) {
                 if (isFinishing() || isDestroyed()) return;
-                boolean remember = cbRememberLogin == null || cbRememberLogin.isChecked();
+                boolean isSocialOrRegister = "Google".equals(provider)
+                        || "Facebook".equals(provider)
+                        || "Đăng ký".equals(provider);
+                boolean remember = isSocialOrRegister || cbRememberLogin == null || cbRememberLogin.isChecked();
                 String typedIdentifier = edtEmail.getText() != null ? edtEmail.getText().toString().trim() : "";
                 String identifierToSave = !typedIdentifier.isEmpty()
                         ? typedIdentifier
@@ -645,6 +664,7 @@ public class LoginActivity extends AppCompatActivity {
                         .putBoolean("remember_login", remember)
                         .putString("last_login_identifier", remember && identifierToSave != null ? identifierToSave : "")
                         .apply();
+                sessionManager.setKeepSignedIn(remember);
                 sessionManager.saveUser(profile);
                 startActivity(new Intent(LoginActivity.this, MainActivity.class));
                 finish();

@@ -80,7 +80,7 @@ export function createQuizArenaServer() {
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 if (isDirectRun) {
   const PORT = Number(process.env.PORT) || 3000;
-  const HOST = process.env.HOST || "127.0.0.1";
+  const HOST = process.env.HOST || "0.0.0.0";
   const { httpServer } = createQuizArenaServer();
   httpServer.listen(PORT, HOST, () => {
     console.log("==============================================================");

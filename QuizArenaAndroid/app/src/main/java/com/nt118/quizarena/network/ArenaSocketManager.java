@@ -55,7 +55,7 @@ public class ArenaSocketManager {
         try {
             IO.Options options = new IO.Options();
             options.reconnection = true;
-            options.timeout = 8000;
+            options.timeout = 30000; // Chờ tối đa 30s khi server Render Free khởi động từ trạng thái ngủ
             socket = IO.socket(serverUrl, options);
             connectedUrl = serverUrl;
             socket.connect();

@@ -66,7 +66,9 @@ public class RegisterActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(UserProfile profile) {
                     if (isFinishing() || isDestroyed()) return;
-                    new SessionManager(RegisterActivity.this).saveUser(profile);
+                    SessionManager sessionManager = new SessionManager(RegisterActivity.this);
+                    sessionManager.setKeepSignedIn(true);
+                    sessionManager.saveUser(profile);
                     Intent intent = new Intent(RegisterActivity.this, MainActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
