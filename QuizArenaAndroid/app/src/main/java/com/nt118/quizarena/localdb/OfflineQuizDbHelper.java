@@ -26,7 +26,7 @@ import java.util.UUID;
 public class OfflineQuizDbHelper extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "QuizArenaOffline.db";
-    public static final int DATABASE_VERSION = 3;
+    public static final int DATABASE_VERSION = 4;
 
     public static final String TABLE_OFFLINE_QUIZ = "offline_quiz_sets";
     public static final String COL_OWNER_UID = "owner_uid";
@@ -37,6 +37,7 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
     public static final String COL_SAVED_AT = "saved_at";
 
     public static final String TABLE_OFFLINE_ATTEMPTS = "offline_quiz_attempts";
+    private static final String TABLE_PENDING_ATTEMPTS = "pending_attempts";
     private static final String COL_ATTEMPT_ID = "attempt_id";
     private static final String COL_ATTEMPT_OWNER_UID = "owner_uid";
     private static final String COL_ATTEMPT_JSON = "json_payload";
@@ -54,6 +55,13 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         createOfflineQuizTable(db);
         createOfflineAttemptTable(db);
+        createPendingAttemptTable(db);
+    }
+
+    private void createPendingAttemptTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PENDING_ATTEMPTS + " ("
+                + "owner_uid TEXT NOT NULL, attempt_id TEXT NOT NULL, json_payload TEXT NOT NULL, "
+                + "PRIMARY KEY (owner_uid, attempt_id))");
     }
 
     private void createOfflineQuizTable(SQLiteDatabase db) {
@@ -86,6 +94,35 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
         if (oldVersion < 3) {
             createOfflineAttemptTable(db);
         }
+        if (oldVersion < 4) createPendingAttemptTable(db);
+    }
+
+    public boolean queueAttempt(QuizAttempt attempt) {
+        ContentValues values = new ContentValues();
+        values.put("owner_uid", attempt.getUserUid());
+        values.put("attempt_id", attempt.getId());
+        values.put("json_payload", gson.toJson(attempt));
+        return getWritableDatabase().insertWithOnConflict(TABLE_PENDING_ATTEMPTS, null, values,
+                SQLiteDatabase.CONFLICT_REPLACE) != -1;
+    }
+
+    public List<QuizAttempt> getPendingAttempts(String uid) {
+        List<QuizAttempt> result = new ArrayList<>();
+        try (Cursor cursor = getReadableDatabase().query(TABLE_PENDING_ATTEMPTS,
+                new String[]{"json_payload"}, "owner_uid = ?", new String[]{uid},
+                null, null, null)) {
+            while (cursor.moveToNext()) {
+                QuizAttempt attempt = gson.fromJson(cursor.getString(0), QuizAttempt.class);
+                if (attempt != null) result.add(attempt);
+            }
+        }
+        return result;
+    }
+
+    public void removePendingAttempt(QuizAttempt attempt) {
+        getWritableDatabase().delete(TABLE_PENDING_ATTEMPTS,
+                "owner_uid = ? AND attempt_id = ? AND json_payload = ?",
+                new String[]{attempt.getUserUid(), attempt.getId(), gson.toJson(attempt)});
     }
 
     private void migrateVersionOneQuizTable(SQLiteDatabase db) {
@@ -178,7 +215,8 @@ public class OfflineQuizDbHelper extends SQLiteOpenHelper {
                     values.put(COL_DIFFICULTY, quiz.getDifficulty() != null ? quiz.getDifficulty() : "medium");
                     values.put(COL_JSON_PAYLOAD, gson.toJson(quiz));
                     values.put(COL_SAVED_AT, quiz.getCreatedAt() > 0L ? quiz.getCreatedAt() : (now - i));
-                    db.insertWithOnConflict(TABLE_OFFLINE_QUIZ, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+                    // A saved local snapshot takes precedence over an older cloud copy.
+                    db.insertWithOnConflict(TABLE_OFFLINE_QUIZ, null, values, SQLiteDatabase.CONFLICT_IGNORE);
                 }
             }
             db.setTransactionSuccessful();

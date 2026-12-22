@@ -242,7 +242,6 @@ public class MatchResultActivity extends AppCompatActivity {
             public void onSuccess(QuizAttempt savedAttempt) {
                 if (isFinishing() || isDestroyed() || isChangingConfigurations()) return;
                 attemptSaveCompleted = true;
-                SocialAuthHelper.incrementUserTotalScore(MatchResultActivity.this, userUid, earnedScore);
                 tvSaveStatus.setText("Đã lưu kết quả vào lịch sử.");
             }
 

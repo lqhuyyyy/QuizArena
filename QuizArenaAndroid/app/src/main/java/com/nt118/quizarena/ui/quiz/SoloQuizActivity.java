@@ -64,7 +64,6 @@ public class SoloQuizActivity extends AppCompatActivity {
     private int correctCount = 0;
     private long questionStartMs = 0L;
     private boolean answeredCurrent = false;
-    private boolean scoreIncremented = false;
     private final List<Map<String, String>> wrongQuestions = new ArrayList<>();
     private QuizAttempt completedAttempt;
 
@@ -347,6 +346,7 @@ public class SoloQuizActivity extends AppCompatActivity {
     }
 
     private void requestAiStudyFeedback(int accuracy, int total) {
+        final QuizAttempt requestedAttempt = completedAttempt;
         AiFeedbackRequest request = new AiFeedbackRequest(
                 quizSet.getTitle(),
                 correctCount,
@@ -359,7 +359,7 @@ public class SoloQuizActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse<AiFeedbackResponse>> call,
                                            @NonNull Response<ApiResponse<AiFeedbackResponse>> response) {
-                        if (isFinishing() || isDestroyed()) return;
+                        if (isFinishing() || isDestroyed() || completedAttempt != requestedAttempt) return;
                         progressSummaryAi.setVisibility(View.GONE);
 
                         String feedbackText = null;
@@ -383,7 +383,7 @@ public class SoloQuizActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<AiFeedbackResponse>> call,
                                           @NonNull Throwable t) {
-                        if (isFinishing() || isDestroyed()) return;
+                        if (isFinishing() || isDestroyed() || completedAttempt != requestedAttempt) return;
                         progressSummaryAi.setVisibility(View.GONE);
                         String fallback = buildLocalFeedback(accuracy, total)
                                 + "\n\n(Không kết nối được Backend AI lúc này — hiển thị nhận xét tự động cục bộ.)";
@@ -398,20 +398,16 @@ public class SoloQuizActivity extends AppCompatActivity {
 
     private void persistAttempt(boolean showCloudStatus) {
         if (completedAttempt == null) return;
-        FirebaseRepository.getInstance().saveAttempt(this, completedAttempt,
+        final QuizAttempt savingAttempt = completedAttempt;
+        FirebaseRepository.getInstance().saveAttempt(this, savingAttempt,
                 new FirebaseRepository.DataCallback<QuizAttempt>() {
                     @Override
                     public void onSuccess(QuizAttempt saved) {
-                        if (isFinishing() || isDestroyed()) return;
-                        if (!scoreIncremented) {
-                            scoreIncremented = true;
-                            SocialAuthHelper.incrementUserTotalScore(
-                                    SoloQuizActivity.this, completedAttempt.getUserUid(), completedAttempt.getScore());
-                        }
+                        if (isFinishing() || isDestroyed() || completedAttempt != savingAttempt) return;
                         if (showCloudStatus) {
-                            boolean isLocalAccount = completedAttempt.getUserUid() != null
-                                    && (completedAttempt.getUserUid().startsWith("mock_")
-                                    || completedAttempt.getUserUid().startsWith("guest_"));
+                            boolean isLocalAccount = savingAttempt.getUserUid() != null
+                                    && (savingAttempt.getUserUid().startsWith("mock_")
+                                    || savingAttempt.getUserUid().startsWith("guest_"));
                             tvSummarySaveStatus.setText(isLocalAccount
                                     || !FirebaseRepository.getInstance().isFirebaseConfigured(SoloQuizActivity.this)
                                     ? "Đã lưu lịch sử trên thiết bị."
@@ -421,7 +417,7 @@ public class SoloQuizActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(String message) {
-                        if (isFinishing() || isDestroyed()) return;
+                        if (isFinishing() || isDestroyed() || completedAttempt != savingAttempt) return;
                         if (showCloudStatus) {
                             tvSummarySaveStatus.setText("⚠️ Chưa đồng bộ được Cloud (" + message + ")");
                         }
