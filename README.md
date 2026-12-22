@@ -65,7 +65,7 @@ flowchart LR
     REPO <-.-> |"Security Rules"| FIREBASE
 ```
 
-Ứng dụng Android (`14 Activities`, `24 layouts`) kết nối trực tiếp **Firebase** cho xác thực và dữ liệu đám mây, đồng thời lưu bản sao bộ đề vào **SQLite v3** để học offline. **Backend Node.js** (triển khai trên **Render**) xử lý tạo đề AI qua **Gemini API**, điều phối phòng đấu mã PIN 6 số qua **Socket.IO**, phát dữ liệu giám sát qua namespace `/monitor` và phục vụ **Web Admin Dashboard (`/admin`)** thông qua `firebase-admin`.
+Ứng dụng Android kết nối trực tiếp **Firebase** cho xác thực và dữ liệu đám mây, đồng thời lưu bản sao bộ đề vào **SQLite v3** để học offline. **Backend Node.js** (triển khai trên **Render**) xử lý tạo đề AI qua **Gemini API**, điều phối phòng đấu mã PIN 6 số qua **Socket.IO**, phát dữ liệu giám sát qua namespace `/monitor` và phục vụ **Web Admin Dashboard (`/admin`)** thông qua `firebase-admin`.
 
 ---
 
