@@ -3,6 +3,8 @@ package com.nt118.quizarena.ui.arena;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.CountDownTimer;
 import android.view.Gravity;
 import android.view.View;
@@ -35,6 +37,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import io.socket.client.Socket;
+import io.socket.client.Ack;
 import io.socket.emitter.Emitter;
 
 /** Màn thi đấu: nhận câu hỏi, gửi đáp án và hiển thị xếp hạng từng câu. */
@@ -77,6 +80,9 @@ public class LiveMatchActivity extends AppCompatActivity {
     private int selectedOption = -1;
     private int currentStreak = 0;
     private boolean answerSubmitted;
+    private boolean answerPending;
+    private int answerRequestVersion;
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean finishingMatch;
 
     @Override
@@ -120,6 +126,7 @@ public class LiveMatchActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             restoreSavedMatchState(savedInstanceState);
+            if (socket != null && socket.connected()) emitRoomRejoin();
         } else {
             String initialQuestion = getIntent().getStringExtra(EXTRA_INITIAL_QUESTION);
             if (initialQuestion != null) {
@@ -188,6 +195,8 @@ public class LiveMatchActivity extends AppCompatActivity {
 
     private void displayQuestion(JSONObject question, long restoredLocalDeadlineAt) {
         cancelQuestionTimer();
+        answerRequestVersion++;
+        answerPending = false;
         roomPin = question.optString("roomPin", roomPin);
         updatePinBadge();
         currentQuestionIndex = question.optInt("questionIndex", -1);
@@ -299,7 +308,7 @@ public class LiveMatchActivity extends AppCompatActivity {
     }
 
     private void submitAnswer(int optionIndex) {
-        if (answerSubmitted || socket == null || !socket.connected()) {
+        if (answerSubmitted || answerPending || socket == null || !socket.connected()) {
             if (socket == null || !socket.connected()) {
                 Toast.makeText(this, "Mất kết nối tới phòng đấu.", Toast.LENGTH_SHORT).show();
             }
@@ -311,8 +320,30 @@ public class LiveMatchActivity extends AppCompatActivity {
             payload.put("roomPin", roomPin);
             payload.put("questionIndex", currentQuestionIndex);
             payload.put("selectedOption", optionIndex);
-            socket.emit(SocketEvents.SUBMIT_ANSWER, payload);
-            markOptionAsSelected(optionIndex);
+            answerPending = true;
+            int requestVersion = ++answerRequestVersion;
+            disableAnswerButtons();
+            tvFeedback.setText("Đang gửi đáp án…");
+            socket.emit(SocketEvents.SUBMIT_ANSWER, payload, (Ack) args -> handler.post(() -> {
+                if (isFinishing() || isDestroyed() || requestVersion != answerRequestVersion
+                        || !answerPending || lastResultJson != null) return;
+                answerPending = false;
+                boolean accepted = args.length > 0 && args[0] instanceof JSONObject
+                        && ((JSONObject) args[0]).optBoolean("success", false);
+                if (accepted) {
+                    markOptionAsSelected(optionIndex);
+                } else {
+                    boolean hasTime = System.currentTimeMillis() < currentLocalDeadlineAt;
+                    for (MaterialButton button : answerButtons) button.setEnabled(hasTime);
+                    tvFeedback.setText(hasTime ? "Chưa gửi được đáp án. Hãy thử lại." : "Đã hết giờ.");
+                }
+            }));
+            handler.postDelayed(() -> {
+                if (isFinishing() || isDestroyed() || requestVersion != answerRequestVersion
+                        || !answerPending || lastResultJson != null) return;
+                tvFeedback.setText("Đang kiểm tra trạng thái đáp án với máy chủ…");
+                if (socket.connected()) emitRoomRejoin();
+            }, 5000L);
         } catch (JSONException e) {
             Toast.makeText(this, "Không gửi được đáp án.", Toast.LENGTH_SHORT).show();
         }
@@ -344,6 +375,8 @@ public class LiveMatchActivity extends AppCompatActivity {
 
     private void applyQuestionResultJson(String resultJson, boolean updateStreak) {
         try {
+            answerPending = false;
+            answerRequestVersion++;
             JSONObject result = new JSONObject(resultJson);
             cancelQuestionTimer();
             disableAnswerButtons();
@@ -490,6 +523,7 @@ public class LiveMatchActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         cancelQuestionTimer();
         if (socket != null) {
             if (isFinishing() && !finishingMatch) emitLeaveRoom();

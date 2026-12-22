@@ -50,7 +50,11 @@ public class LobbyPlayerAdapter extends RecyclerView.Adapter<LobbyPlayerAdapter.
         holder.tvName.setText(isCurrentUser ? name + " (Bạn)" : name);
         holder.tvRole.setText(player.isHost() ? "Điều phối phòng đấu" : "Thành viên tham gia");
         holder.tvHostBadge.setVisibility(player.isHost() ? View.VISIBLE : View.GONE);
-        holder.tvStatus.setText("Sẵn sàng");
+        holder.tvStatus.setText(player.isDisconnected() ? "Đang kết nối lại" : "Sẵn sàng");
+        holder.tvStatus.setBackgroundResource(player.isDisconnected()
+                ? R.drawable.bg_pill_input : R.drawable.bg_pill_green);
+        holder.tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(),
+                player.isDisconnected() ? R.color.ink_secondary : R.color.arena_success_text));
     }
 
     @Override
