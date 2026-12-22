@@ -15,7 +15,10 @@
         <item name="colorOutline">@color/stroke_subtle</item>
         <item name="android:windowBackground">@color/canvas_bg</item>
         <item name="android:statusBarColor">@color/canvas_bg</item>
+        <item name="android:navigationBarColor">@color/canvas_bg</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
     <style name="Theme.QuizArena.EdgeToEdge" parent="Theme.QuizArena.Modern">

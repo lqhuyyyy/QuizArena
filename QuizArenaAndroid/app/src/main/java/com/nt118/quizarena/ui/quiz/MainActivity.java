@@ -4,18 +4,14 @@ import android.content.Intent;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.InputFilter;
-import android.text.InputType;
 import android.text.SpannableString;
 import android.text.Spanned;
-import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.view.View;
 import android.view.animation.PathInterpolator;
-import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,21 +23,22 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.adapter.QuizSetAdapter;
 import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.localdb.OfflineQuizDbHelper;
 import com.nt118.quizarena.model.QuizSet;
-import com.nt118.quizarena.ui.arena.LobbyActivity;
-import com.nt118.quizarena.ui.auth.LoginActivity;
+import com.nt118.quizarena.model.UserProfile;
+import com.nt118.quizarena.ui.auth.ProfileActivity;
 import com.nt118.quizarena.ui.common.BottomNavHelper;
 import com.nt118.quizarena.ui.common.CurvedArcCategoryBar;
-import com.nt118.quizarena.utils.QuizValidator;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.AvatarHelper;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 import com.nt118.quizarena.utils.SessionManager;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -52,10 +49,10 @@ import java.util.Set;
 /**
  * ============================================================================
  * PHÂN HỆ THÀNH VIÊN 1 (Lê Quang Huy): Trang chủ & Ngân hàng đề (MainActivity)
- * Giao diện hiện đại chuẩn VID_THAM_KHAO.mp4:
- * - Tiêu đề 2 sắc độ, thanh tìm kiếm mềm + vào nhanh phòng PIN 6 số
+ * Giao diện tối giản & hiện đại:
+ * - Header tinh gọn: Avatar con vật (bấm mở Hồ sơ) + Dark Mode + Tìm kiếm riêng
  * - Thanh chọn danh mục vòng cung bán nguyệt (CurvedArcCategoryBar)
- * - Lưới bộ đề 2 cột nền sáng mềm + Floating Jet-Black Pill Bottom Dock
+ * - Lưới bộ đề 2 cột nền sáng mềm + Floating Jet-Black Pill Bottom Dock (5 tab)
  * ============================================================================
  */
 public class MainActivity extends AppCompatActivity {
@@ -69,8 +66,12 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvSectionTitle;
     private TextView tvQuizListSummary;
     private TextView tvQuizEmptyState;
-    private TextView tvUserXpBadge;
-    private MaterialButton btnToggleTheme;
+    private MaterialCardView cardHomeAvatar;
+    private TextView tvHomeAvatarInitial;
+    private ImageView ivHomeAvatarPhoto;
+    private ImageButton btnToggleTheme;
+    private ImageButton btnOpenSearchHome;
+    private TextView tvHeadline;
     private CurvedArcCategoryBar arcCategoryBar;
     private View bottomDockView;
     private SessionManager sessionManager;
@@ -81,7 +82,6 @@ public class MainActivity extends AppCompatActivity {
     private final Set<String> offlineQuizIds = new HashSet<>();
 
     private FilterMode currentFilter = FilterMode.ALL;
-    private String currentSearchQuery = "";
     private String currentUserUid = "";
     private static String lastSyncedThemeUid = "";
 
@@ -96,8 +96,12 @@ public class MainActivity extends AppCompatActivity {
         tvSectionTitle = findViewById(R.id.tvSectionTitle);
         tvQuizListSummary = findViewById(R.id.tvQuizListSummary);
         tvQuizEmptyState = findViewById(R.id.tvQuizEmptyState);
-        tvUserXpBadge = findViewById(R.id.tvUserXpBadge);
+        cardHomeAvatar = findViewById(R.id.cardHomeAvatar);
+        tvHomeAvatarInitial = findViewById(R.id.tvHomeAvatarInitial);
+        ivHomeAvatarPhoto = findViewById(R.id.ivHomeAvatarPhoto);
         btnToggleTheme = findViewById(R.id.btnToggleThemeHome);
+        btnOpenSearchHome = findViewById(R.id.btnOpenSearchHome);
+        tvHeadline = findViewById(R.id.tvHomeEditorialHeadline);
         arcCategoryBar = findViewById(R.id.arcCategoryBar);
         bottomDockView = findViewById(R.id.bottomNavView);
 
@@ -114,6 +118,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         BottomNavHelper.select(bottomDockView, R.id.nav_home);
         currentUserUid = SocialAuthHelper.resolvePlayerUid(this);
+        applyActiveQuizTheme();
         bindHeader();
         reloadOfflineCache();
         applyFilterAndSearch(false);
@@ -121,13 +126,39 @@ public class MainActivity extends AppCompatActivity {
         syncSavedQuizzesFromCloud();
     }
 
+    private void applyActiveQuizTheme() {
+        QuizThemeCatalog.QuizTheme theme = ThemeBinder.applyOrRecreateIfChanged(this);
+        arcCategoryBar.applyQuizTheme(theme);
+        quizSetAdapter.setActiveTheme(theme);
+        setupEditorialHeadline(theme);
+
+        if (theme.atmospheric) {
+            tvSectionTitle.setTextColor(theme.textPrimaryColor);
+            tvQuizListSummary.setTextColor(theme.textSecondaryColor);
+            ThemeBinder.styleBackdropIconButton(btnToggleTheme, theme);
+            ThemeBinder.styleBackdropIconButton(btnOpenSearchHome, theme);
+        } else {
+            tvSectionTitle.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
+            tvQuizListSummary.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
+            int inkPrimary = ContextCompat.getColor(this, R.color.ink_primary);
+            btnToggleTheme.setBackgroundTintList(null);
+            btnToggleTheme.setImageTintList(android.content.res.ColorStateList.valueOf(inkPrimary));
+            btnOpenSearchHome.setBackgroundTintList(null);
+            btnOpenSearchHome.setImageTintList(android.content.res.ColorStateList.valueOf(inkPrimary));
+        }
+    }
+
     private void setupEditorialHeadline() {
-        TextView tvHeadline = findViewById(R.id.tvHomeEditorialHeadline);
+        setupEditorialHeadline(QuizThemeCatalog.resolve(sessionManager.getGameThemeId()));
+    }
+
+    private void setupEditorialHeadline(QuizThemeCatalog.QuizTheme theme) {
         String part1 = "Sẵn sàng? ";
         String part2 = "Học & Đấu.";
         SpannableString span = new SpannableString(part1 + part2);
-        int inkPrimary = ContextCompat.getColor(this, R.color.ink_primary);
-        int inkMuted = ContextCompat.getColor(this, R.color.ink_headline_muted);
+        boolean atmo = theme != null && theme.atmospheric;
+        int inkPrimary = atmo ? theme.textPrimaryColor : ContextCompat.getColor(this, R.color.ink_primary);
+        int inkMuted = atmo ? theme.textSecondaryColor : ContextCompat.getColor(this, R.color.ink_headline_muted);
 
         span.setSpan(new ForegroundColorSpan(inkPrimary), 0, part1.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         span.setSpan(new StyleSpan(Typeface.BOLD), 0, part1.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -137,21 +168,33 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void bindHeader() {
-        String displayName = SocialAuthHelper.resolveDisplayName(this);
-        TextView tvWelcome = findViewById(R.id.tvWelcomeUser);
-        TextView tvAvatar = findViewById(R.id.tvHomeAvatarInitial);
-
-        tvWelcome.setText(displayName);
-        tvAvatar.setText(String.valueOf(Character.toUpperCase(displayName.charAt(0))));
-        btnToggleTheme.setText(sessionManager.isDarkMode() ? "☀️" : "🌙");
+        boolean isDark = sessionManager.isDarkMode();
+        String avatarKey = AvatarHelper.resolveStoredAvatarKey(this);
+        AvatarHelper.bindAvatar(tvHomeAvatarInitial, ivHomeAvatarPhoto, cardHomeAvatar,
+                avatarKey, currentUserUid, isDark);
+        btnToggleTheme.setImageResource(isDark ? R.drawable.ic_sun : R.drawable.ic_moon);
 
         FirebaseRepository.getInstance().fetchUserAccountState(this, currentUserUid,
                 new FirebaseRepository.DataCallback<FirebaseRepository.UserAccountState>() {
                     @Override
                     public void onSuccess(FirebaseRepository.UserAccountState state) {
                         if (isFinishing() || isDestroyed() || state == null) return;
-                        String formatted = NumberFormat.getIntegerInstance(Locale.US).format(state.totalScore);
-                        tvUserXpBadge.setText("⚡ " + formatted + " XP");
+
+                        if (AvatarHelper.isValidStoredAvatar(state.avatarUrl)) {
+                            UserProfile cur = sessionManager.getCurrentUser();
+                            if (cur != null && !state.avatarUrl.equals(cur.getAvatarUrl())) {
+                                cur.setAvatarUrl(state.avatarUrl);
+                                sessionManager.saveUser(cur);
+                            }
+                            AvatarHelper.bindAvatar(
+                                    tvHomeAvatarInitial,
+                                    ivHomeAvatarPhoto,
+                                    cardHomeAvatar,
+                                    state.avatarUrl,
+                                    currentUserUid,
+                                    sessionManager.isDarkMode()
+                            );
+                        }
 
                         if (state.darkMode != null && !currentUserUid.equals(lastSyncedThemeUid)) {
                             lastSyncedThemeUid = currentUserUid;
@@ -166,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(String message) {
-                        // Giữ nguyên XP & giao diện đang hiển thị nếu tạm mất mạng
+                        // Giữ nguyên giao diện đang hiển thị nếu tạm mất mạng
                     }
                 });
     }
@@ -174,7 +217,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupRecyclerView() {
         rvQuizSets = findViewById(R.id.rvQuizSets);
         rvQuizSets.setLayoutManager(new GridLayoutManager(this, 2));
-        rvQuizSets.addItemDecoration(new GridSpacingItemDecoration(2, dp(12)));
+        rvQuizSets.addItemDecoration(new GridSpacingItemDecoration(2, dp(10)));
 
         quizSetAdapter = new QuizSetAdapter(
                 quizSet -> {
@@ -190,24 +233,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupCurvedCategoryArc() {
         List<CurvedArcCategoryBar.CategoryItem> categories = Arrays.asList(
-                new CurvedArcCategoryBar.CategoryItem(
-                        "MINE", "Của tôi", R.drawable.ic_input_person,
-                        ContextCompat.getColor(this, R.color.arena_primary)),
-                new CurvedArcCategoryBar.CategoryItem(
-                        "AI", "Gemini AI", R.drawable.ic_nav_ai,
-                        ContextCompat.getColor(this, R.color.brand_coral)),
-                new CurvedArcCategoryBar.CategoryItem(
-                        "ALL", "Tất cả", R.drawable.ic_category_all,
-                        ContextCompat.getColor(this, R.color.ink_primary)),
-                new CurvedArcCategoryBar.CategoryItem(
-                        "OFFLINE", "Offline", R.drawable.ic_category_offline,
-                        ContextCompat.getColor(this, R.color.arena_success)),
-                new CurvedArcCategoryBar.CategoryItem(
-                        "HARD", "Nâng cao", R.drawable.ic_nav_arena,
-                        ContextCompat.getColor(this, R.color.arena_accent))
+                new CurvedArcCategoryBar.CategoryItem("ALL", "Tất cả", R.drawable.ic_category_all, 0),
+                new CurvedArcCategoryBar.CategoryItem("OFFLINE", "Đã lưu", R.drawable.ic_category_offline, 0),
+                new CurvedArcCategoryBar.CategoryItem("MINE", "Của tôi", R.drawable.ic_input_person, 0),
+                new CurvedArcCategoryBar.CategoryItem("AI", "Đề AI", R.drawable.ic_nav_ai, 0),
+                new CurvedArcCategoryBar.CategoryItem("HARD", "Nâng cao", R.drawable.ic_flame, 0)
         );
 
-        arcCategoryBar.setCategories(categories, 2, (index, item) -> {
+        arcCategoryBar.setCategories(categories, 0, (index, item) -> {
             if ("MINE".equals(item.key)) {
                 currentFilter = FilterMode.MINE;
             } else if ("AI".equals(item.key)) {
@@ -225,6 +258,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupActions() {
+        cardHomeAvatar.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            overridePendingTransition(0, 0);
+        });
+
         btnToggleTheme.setOnClickListener(v -> {
             boolean nextDark = !sessionManager.isDarkMode();
             sessionManager.setDarkMode(nextDark);
@@ -235,63 +275,8 @@ public class MainActivity extends AppCompatActivity {
             );
         });
 
-        findViewById(R.id.btnLogoutHome).setOnClickListener(v -> confirmLogout());
-        findViewById(R.id.btnOpenPinDialog).setOnClickListener(v -> showQuickJoinPinDialog());
-
-        EditText edtSearch = findViewById(R.id.edtSearchQuiz);
-        edtSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentSearchQuery = s != null ? s.toString().trim() : "";
-                applyFilterAndSearch(false);
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-    }
-
-    private void showQuickJoinPinDialog() {
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(20);
-        container.setPadding(pad, dp(12), pad, dp(4));
-
-        EditText edtPin = new EditText(this);
-        edtPin.setHint("Nhập mã PIN 6 chữ số...");
-        edtPin.setInputType(InputType.TYPE_CLASS_NUMBER);
-        edtPin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-        edtPin.setBackgroundResource(R.drawable.bg_pill_input);
-        edtPin.setPadding(dp(16), dp(14), dp(16), dp(14));
-        edtPin.setLetterSpacing(0.15f);
-        edtPin.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
-        edtPin.setHintTextColor(ContextCompat.getColor(this, R.color.ink_muted));
-        container.addView(edtPin);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("⚔️ Vào phòng Đấu trường")
-                .setMessage("Nhập mã PIN 6 số từ người tạo phòng để thi đấu trực tuyến.")
-                .setView(container)
-                .setNegativeButton("Đóng", null)
-                .setPositiveButton("Vào Phòng →", null)
-                .create();
-
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String pin = edtPin.getText().toString().trim();
-            if (!QuizValidator.isValidRoomPin(pin)) {
-                edtPin.setError("Mã PIN phải gồm đúng 6 chữ số");
-                return;
-            }
-            dialog.dismiss();
-            Intent intent = new Intent(MainActivity.this, LobbyActivity.class);
-            intent.putExtra("EXTRA_MODE", "JOIN");
-            intent.putExtra("EXTRA_ROOM_PIN", pin);
-            startActivity(intent);
-        }));
-        dialog.show();
+        findViewById(R.id.btnOpenSearchHome).setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, SearchActivity.class)));
     }
 
     private void reloadOfflineCache() {
@@ -338,11 +323,8 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                if (currentFilter != FilterMode.OFFLINE) {
-                    Toast.makeText(MainActivity.this,
-                            "Không tải được đề Cloud (" + message + "). Chọn mục Offline trên vòng cung để học không cần mạng!",
-                            Toast.LENGTH_SHORT).show();
-                }
+                // Tắt mạng -> xóa sạch danh sách kho đề Online, chỉ giữ lại các đề người dùng đã lưu về máy (SQLite)
+                cloudQuizSets.clear();
                 applyFilterAndSearch(false);
             }
         });
@@ -350,31 +332,35 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyFilterAndSearch(boolean animateTransition) {
         List<QuizSet> source = new ArrayList<>();
-        String heading = "Ngân hàng bộ đề";
+        boolean isOfflineNow = !FirebaseRepository.getInstance().isNetworkAvailable(this) && cloudQuizSets.isEmpty();
+        String heading = isOfflineNow ? "Bộ đề đã lưu (Ngoại tuyến)" : "Kho đề Online";
 
         if (currentFilter == FilterMode.OFFLINE) {
-            heading = "Đã lưu Offline (SQLite)";
+            heading = "Bộ đề đã lưu Offline";
             source.addAll(offlineQuizSets);
         } else if (currentFilter == FilterMode.MINE) {
             heading = "Bộ đề của tôi";
-            for (QuizSet quiz : cloudQuizSets) {
+            List<QuizSet> pool = isOfflineNow ? offlineQuizSets : cloudQuizSets;
+            for (QuizSet quiz : pool) {
                 if (quiz != null && currentUserUid.equals(quiz.getCreatorUid())) {
                     source.add(quiz);
                 }
             }
         } else if (currentFilter == FilterMode.AI) {
-            heading = "Bộ đề sinh bằng Gemini AI";
-            for (QuizSet quiz : cloudQuizSets) {
+            heading = "Bộ đề tạo bằng AI";
+            List<QuizSet> pool = isOfflineNow ? offlineQuizSets : cloudQuizSets;
+            for (QuizSet quiz : pool) {
                 if (quiz != null && (quiz.isPublicQuiz() || currentUserUid.equals(quiz.getCreatorUid()))) {
                     String gen = quiz.getGeneratedBy() != null ? quiz.getGeneratedBy().toLowerCase(Locale.US) : "";
-                    if (gen.contains("gemini") || gen.contains("fallback")) {
+                    if (gen.contains("ai") || gen.contains("gemini") || gen.contains("fallback")) {
                         source.add(quiz);
                     }
                 }
             }
         } else if (currentFilter == FilterMode.HARD) {
             heading = "Thử thách Nâng cao";
-            for (QuizSet quiz : cloudQuizSets) {
+            List<QuizSet> pool = isOfflineNow ? offlineQuizSets : cloudQuizSets;
+            for (QuizSet quiz : pool) {
                 if (quiz != null && (quiz.isPublicQuiz() || currentUserUid.equals(quiz.getCreatorUid()))) {
                     if ("hard".equalsIgnoreCase(quiz.getDifficulty())) {
                         source.add(quiz);
@@ -382,39 +368,42 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         } else {
-            for (QuizSet quiz : cloudQuizSets) {
-                if (quiz != null && (quiz.isPublicQuiz() || currentUserUid.equals(quiz.getCreatorUid()))) {
+            // Mục Tất cả: khi có mạng gộp Kho Online + Đã lưu; khi tắt mạng CHỈ hiện Đã lưu (không hiện đề Online chưa lưu)
+            Set<String> seenIds = new HashSet<>();
+            for (QuizSet quiz : offlineQuizSets) {
+                if (quiz != null && quiz.getId() != null && seenIds.add(quiz.getId())) {
                     source.add(quiz);
+                }
+            }
+            if (!isOfflineNow) {
+                for (QuizSet quiz : cloudQuizSets) {
+                    if (quiz != null && quiz.getId() != null
+                            && (quiz.isPublicQuiz() || currentUserUid.equals(quiz.getCreatorUid()))
+                            && seenIds.add(quiz.getId())) {
+                        source.add(quiz);
+                    }
                 }
             }
         }
 
-        List<QuizSet> filtered = new ArrayList<>();
-        String queryLower = currentSearchQuery.toLowerCase(Locale.getDefault());
-        for (QuizSet quiz : source) {
-            if (queryLower.isEmpty() || matchesQuery(quiz, queryLower)) {
-                filtered.add(quiz);
-            }
-        }
-
         tvSectionTitle.setText(heading);
-        tvQuizListSummary.setText("(" + filtered.size() + " bộ đề)");
+        tvQuizListSummary.setText(source.size() + " bộ đề");
 
         quizSetAdapter.updateState(offlineQuizIds, currentUserUid, currentFilter == FilterMode.OFFLINE);
-        submitFilteredWithCrossfade(filtered, animateTransition);
+        submitFilteredWithCrossfade(source, animateTransition);
 
-        if (filtered.isEmpty()) {
+        if (source.isEmpty()) {
             tvQuizEmptyState.setVisibility(View.VISIBLE);
-            if (!queryLower.isEmpty()) {
-                tvQuizEmptyState.setText("Không tìm thấy bộ đề nào khớp \"" + currentSearchQuery + "\".");
+            if (isOfflineNow) {
+                tvQuizEmptyState.setText("Đang tắt mạng — chỉ hiển thị bộ đề bạn đã lưu về máy.\nHãy bật mạng để khám phá kho 50+ bộ đề Online và lưu về học Offline.");
             } else if (currentFilter == FilterMode.OFFLINE) {
-                tvQuizEmptyState.setText("Chưa có bộ đề lưu Offline.\nMở một bộ đề và bấm \"Lưu Offline (SQLite)\" để ôn tập không cần mạng!");
+                tvQuizEmptyState.setText("Chưa có bộ đề đã lưu.\nMở một bộ đề từ Kho Online và bấm \"Lưu về máy\" để học Offline hoặc tạo phòng thi.");
             } else if (currentFilter == FilterMode.MINE || currentFilter == FilterMode.AI) {
-                tvQuizEmptyState.setText("Chưa có bộ đề nào trong mục này.\nBấm biểu tượng ✨ ở thanh dưới để dùng Gemini AI tạo đề từ PDF ngay!");
+                tvQuizEmptyState.setText("Chưa có bộ đề nào trong mục này.\nMở tab Tạo đề ở thanh dưới để tự tạo hoặc dùng AI sinh câu hỏi.");
             } else if (currentFilter == FilterMode.HARD) {
-                tvQuizEmptyState.setText("Chưa có bộ đề mức Khó.\nBạn có thể tạo bộ đề mức Khó bằng Gemini AI!");
+                tvQuizEmptyState.setText("Chưa có bộ đề mức Khó.");
             } else {
-                tvQuizEmptyState.setText("Ngân hàng đề hiện chưa có dữ liệu.");
+                tvQuizEmptyState.setText("Kho đề đang tải hoặc chưa có dữ liệu.");
             }
         } else {
             tvQuizEmptyState.setVisibility(View.GONE);
@@ -446,13 +435,6 @@ public class MainActivity extends AppCompatActivity {
                             .start();
                 })
                 .start();
-    }
-
-    private boolean matchesQuery(QuizSet quiz, String queryLower) {
-        String title = quiz.getTitle() != null ? quiz.getTitle().toLowerCase(Locale.getDefault()) : "";
-        String desc = quiz.getDescription() != null ? quiz.getDescription().toLowerCase(Locale.getDefault()) : "";
-        String creator = quiz.getCreatorName() != null ? quiz.getCreatorName().toLowerCase(Locale.getDefault()) : "";
-        return title.contains(queryLower) || desc.contains(queryLower) || creator.contains(queryLower);
     }
 
     private void confirmDeleteQuiz(QuizSet quiz) {
@@ -502,23 +484,6 @@ public class MainActivity extends AppCompatActivity {
                                     }
                                 });
                     }
-                })
-                .show();
-    }
-
-    private void confirmLogout() {
-        new AlertDialog.Builder(this)
-                .setTitle("Đăng xuất tài khoản")
-                .setMessage("Bạn có chắc muốn đăng xuất khỏi Quiz Arena không?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Đăng xuất", (dialog, which) -> {
-                    lastSyncedThemeUid = "";
-                    SocialAuthHelper.signOut(this);
-                    Intent intent = new Intent(this, LoginActivity.class);
-                    intent.putExtra(LoginActivity.EXTRA_SKIP_ONBOARDING, true);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
                 })
                 .show();
     }

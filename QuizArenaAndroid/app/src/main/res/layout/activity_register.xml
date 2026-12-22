@@ -38,17 +38,8 @@
             android:letterSpacing="-0.025"
             android:text="Create Account"
             android:textColor="@color/ink_primary"
-            android:textSize="26sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:text="Tham gia đấu trường Quiz Arena cùng bạn học"
-            android:textColor="@color/ink_muted"
-            android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -138,17 +129,17 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRegisterSubmit"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="14dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="Tạo Tài Khoản"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
-                    android:textSize="15.5sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     app:backgroundTint="@color/brand_coral"
-                    app:cornerRadius="27dp" />
+                    app:cornerRadius="23dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBackToLogin"

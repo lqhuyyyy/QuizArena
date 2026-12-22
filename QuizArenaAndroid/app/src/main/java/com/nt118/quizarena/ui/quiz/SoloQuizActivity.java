@@ -27,7 +27,10 @@ import com.nt118.quizarena.model.ApiResponse;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.QuizSet;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.GameExperienceHelper;
 import com.nt118.quizarena.utils.QuizExportUtils;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 import com.nt118.quizarena.utils.ScoreCalculator;
 
 import java.io.File;
@@ -62,10 +65,13 @@ public class SoloQuizActivity extends AppCompatActivity {
     private int currentIndex = 0;
     private int totalScore = 0;
     private int correctCount = 0;
+    private int currentStreak = 0;
     private long questionStartMs = 0L;
     private boolean answeredCurrent = false;
     private final List<Map<String, String>> wrongQuestions = new ArrayList<>();
     private QuizAttempt completedAttempt;
+    private GameExperienceHelper gameExperience;
+    private QuizThemeCatalog.QuizTheme activeTheme;
 
     private NestedScrollView scrollSoloQuiz;
     private LinearLayout layoutQuestionStage;
@@ -78,6 +84,11 @@ public class SoloQuizActivity extends AppCompatActivity {
     private LinearProgressIndicator progressQuiz;
     private TextView tvModePill;
     private TextView tvQuestion;
+    private MaterialCardView cardQuestion;
+    private MaterialCardView cardMemeBanner;
+    private TextView tvMemeTag;
+    private TextView tvMemeTitle;
+    private TextView tvMemeCaption;
     private MaterialButton[] optionButtons;
     private MaterialCardView cardAiExplain;
     private TextView tvExplainTitle;
@@ -97,6 +108,8 @@ public class SoloQuizActivity extends AppCompatActivity {
         setContentView(R.layout.activity_solo_quiz);
 
         bindViews();
+        gameExperience = new GameExperienceHelper(this);
+        applyActiveTheme();
 
         quizSet = (QuizSet) getIntent().getSerializableExtra("EXTRA_QUIZ_SET");
         offlineMode = getIntent().getBooleanExtra(QuizDetailActivity.EXTRA_OFFLINE_MODE, false);
@@ -125,6 +138,11 @@ public class SoloQuizActivity extends AppCompatActivity {
         progressQuiz = findViewById(R.id.progressSoloQuiz);
         tvModePill = findViewById(R.id.tvSoloModePill);
         tvQuestion = findViewById(R.id.tvSoloQuestion);
+        cardQuestion = findViewById(R.id.cardSoloQuestion);
+        cardMemeBanner = findViewById(R.id.cardSoloMemeBanner);
+        tvMemeTag = findViewById(R.id.tvSoloMemeTag);
+        tvMemeTitle = findViewById(R.id.tvSoloMemeTitle);
+        tvMemeCaption = findViewById(R.id.tvSoloMemeCaption);
         cardAiExplain = findViewById(R.id.cardSoloAiExplain);
         tvExplainTitle = findViewById(R.id.tvSoloExplainTitle);
         tvExplanation = findViewById(R.id.tvSoloExplanation);
@@ -180,6 +198,52 @@ public class SoloQuizActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (gameExperience != null) {
+            gameExperience.startBackgroundMusic();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (gameExperience != null) {
+            gameExperience.stopBackgroundMusic();
+            gameExperience.stopSpeaking();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (gameExperience != null) {
+            gameExperience.release();
+        }
+        super.onDestroy();
+    }
+
+    private void applyActiveTheme() {
+        activeTheme = ThemeBinder.applyToActivity(this);
+        if (activeTheme != null && activeTheme.atmospheric) {
+            ThemeBinder.styleBackdropIconButton(findViewById(R.id.btnSoloClose), activeTheme);
+            ThemeBinder.styleBackdropText(tvHeaderTitle, activeTheme, false);
+            tvProgress.setTextColor(activeTheme.accentColor);
+            progressQuiz.setIndicatorColor(activeTheme.accentColor);
+            progressQuiz.setTrackColor(activeTheme.pillSurfaceColor);
+            ThemeBinder.styleGlassCard(cardQuestion, activeTheme);
+            ThemeBinder.styleGlassCard(cardAiExplain, activeTheme);
+            ThemeBinder.styleGlassCard(cardMemeBanner, activeTheme);
+            tvQuestion.setTextColor(activeTheme.textPrimaryColor);
+            tvModePill.setTextColor(activeTheme.textSecondaryColor);
+            tvExplanation.setTextColor(activeTheme.textPrimaryColor);
+            tvMemeTitle.setTextColor(activeTheme.textPrimaryColor);
+            tvMemeCaption.setTextColor(activeTheme.textSecondaryColor);
+            tvScoreBadge.setBackgroundTintList(ColorStateList.valueOf(activeTheme.pillSurfaceColor));
+            tvScoreBadge.setTextColor(activeTheme.textPrimaryColor);
+        }
+    }
+
     private void renderCurrentQuestion() {
         if (questions.isEmpty()) return;
         Question q = questions.get(currentIndex);
@@ -187,17 +251,21 @@ public class SoloQuizActivity extends AppCompatActivity {
         questionStartMs = System.currentTimeMillis();
 
         int total = questions.size();
-        tvProgress.setText("● Câu hỏi " + (currentIndex + 1) + " / " + total);
+        tvProgress.setText("Câu hỏi " + (currentIndex + 1) + " / " + total);
         progressQuiz.setProgress((currentIndex + 1) * 100 / Math.max(1, total));
         updateScoreBadge();
 
         String modeLabel = offlineMode ? "Offline SQLite" : "Tự luyện Solo";
-        tvModePill.setText(modeLabel + " • Gợi ý " + q.getTimeLimitSec() + "s để đạt điểm tốc độ tối đa");
+        tvModePill.setText(modeLabel + " · Gợi ý " + q.getTimeLimitSec() + "s");
         tvQuestion.setText(q.getQuestionText());
+        if (gameExperience != null) {
+            gameExperience.speakQuestion(q.getQuestionText());
+        }
 
-        int defaultBg = ContextCompat.getColor(this, R.color.surface_social_btn);
-        int defaultBorder = ContextCompat.getColor(this, R.color.stroke_subtle);
-        int defaultText = ContextCompat.getColor(this, R.color.ink_primary);
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
+        int defaultBg = atmo ? activeTheme.cardSurfaceColor : ContextCompat.getColor(this, R.color.surface_card_soft);
+        int defaultBorder = atmo ? activeTheme.cardStrokeColor : ContextCompat.getColor(this, R.color.stroke_subtle);
+        int defaultText = atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(this, R.color.ink_primary);
 
         List<String> opts = q.getOptions();
         for (int i = 0; i < optionButtons.length; i++) {
@@ -217,11 +285,12 @@ public class SoloQuizActivity extends AppCompatActivity {
             }
         }
 
+        cardMemeBanner.setVisibility(View.GONE);
         cardAiExplain.setVisibility(View.GONE);
         btnNext.setEnabled(false);
         btnNext.setText(currentIndex == total - 1
-                ? "Hoàn thành & Xem Tổng Kết ✓"
-                : "Câu tiếp theo →");
+                ? "Hoàn thành & Xem Tổng Kết"
+                : "Câu tiếp theo");
 
         scrollSoloQuiz.post(() -> scrollSoloQuiz.scrollTo(0, 0));
     }
@@ -243,7 +312,11 @@ public class SoloQuizActivity extends AppCompatActivity {
             earnedScore = ScoreCalculator.calculateQuestionScore(true, scoredElapsed, limitSec);
             totalScore += earnedScore;
             correctCount++;
+            currentStreak++;
+            if (gameExperience != null) gameExperience.playCorrectSfx();
         } else {
+            currentStreak = 0;
+            if (gameExperience != null) gameExperience.playWrongSfx();
             Map<String, String> wrongItem = new HashMap<>();
             wrongItem.put("questionText", q.getQuestionText());
             wrongItem.put("selectedAnswer", getOptionLabel(q, selectedIdx));
@@ -278,13 +351,27 @@ public class SoloQuizActivity extends AppCompatActivity {
                 ? q.getExplanation().trim()
                 : "Đáp án chính xác là " + getOptionLabel(q, correctIdx) + ".";
         if (isCorrect) {
-            tvExplainTitle.setText("✓ CHÍNH XÁC! (+" + earnedScore + " ĐIỂM) • GIẢI THÍCH AI");
+            tvExplainTitle.setText("CHÍNH XÁC (+" + earnedScore + " ĐIỂM) · GIẢI THÍCH");
             tvExplainTitle.setTextColor(greenText);
         } else {
-            tvExplainTitle.setText("✕ CHƯA CHÍNH XÁC (ĐÁP ÁN: " + (char) ('A' + correctIdx) + ") • GIẢI THÍCH AI");
+            tvExplainTitle.setText("CHƯA CHÍNH XÁC (ĐÁP ÁN " + (char) ('A' + correctIdx) + ") · GIẢI THÍCH");
             tvExplainTitle.setTextColor(redText);
         }
         tvExplanation.setText(explanationText);
+        if (gameExperience != null && gameExperience.isMemeEnabled()) {
+            GameExperienceHelper.MemeReaction meme = GameExperienceHelper.pickMemeReaction(isCorrect, currentStreak);
+            tvMemeTag.setText(meme.tag);
+            tvMemeTag.setBackgroundResource(meme.positive ? R.drawable.bg_pill_green : R.drawable.bg_pill_amber);
+            tvMemeTag.setTextColor(ContextCompat.getColor(this,
+                    meme.positive ? R.color.arena_success_text : R.color.arena_amber_text));
+            tvMemeTitle.setText(meme.title);
+            tvMemeCaption.setText(meme.caption);
+            cardMemeBanner.setVisibility(View.VISIBLE);
+            cardMemeBanner.setAlpha(0f);
+            cardMemeBanner.animate().alpha(1f).setDuration(220L).start();
+        } else {
+            cardMemeBanner.setVisibility(View.GONE);
+        }
         cardAiExplain.setVisibility(View.VISIBLE);
         btnNext.setEnabled(true);
 
@@ -292,6 +379,10 @@ public class SoloQuizActivity extends AppCompatActivity {
     }
 
     private void finishSoloQuiz() {
+        if (gameExperience != null) {
+            gameExperience.stopSpeaking();
+            gameExperience.playFinishSfx();
+        }
         layoutQuestionStage.setVisibility(View.GONE);
         layoutBottomBar.setVisibility(View.GONE);
         layoutSummary.setVisibility(View.VISIBLE);
@@ -301,8 +392,8 @@ public class SoloQuizActivity extends AppCompatActivity {
         String formattedScore = NumberFormat.getIntegerInstance(Locale.US).format(totalScore);
 
         tvSummaryModeBadge.setText(offlineMode
-                ? "📴 CHẾ ĐỘ TỰ LUYỆN OFFLINE (SQLITE)"
-                : "🎯 CHẾ ĐỘ TỰ LUYỆN SOLO");
+                ? "TỰ LUYỆN OFFLINE"
+                : "TỰ LUYỆN SOLO");
         tvSummaryScore.setText(formattedScore + " điểm");
         tvSummaryAccuracy.setText("Đúng " + correctCount + " / " + total + " câu (" + accuracy + "%)");
 
@@ -331,13 +422,13 @@ public class SoloQuizActivity extends AppCompatActivity {
             boolean canSyncCloud = FirebaseRepository.getInstance().isFirebaseConfigured(this)
                     && !uid.startsWith("mock_") && !uid.startsWith("guest_");
             tvSummarySaveStatus.setText(canSyncCloud
-                    ? "📴 Chế độ Offline — kết quả & XP sẽ đồng bộ lên Firestore khi có mạng"
-                    : "📴 Kết quả đã lưu trên thiết bị; tài khoản khách/fallback không đồng bộ Cloud.");
+                    ? "Chế độ Offline (không cộng XP) — lịch sử sẽ tự đồng bộ khi có mạng"
+                    : "Đã lưu lịch sử tự luyện trên thiết bị (không cộng XP).");
             persistAttempt(false);
         } else {
             progressSummaryAi.setVisibility(View.VISIBLE);
-            tvSummaryAiFeedback.setText("🤖 Gemini AI đang phân tích các câu trả lời của bạn để đưa ra gợi ý ôn tập...");
-            tvSummarySaveStatus.setText("☁️ Đang đồng bộ lịch sử & cộng +" + formattedScore + " XP lên Firestore...");
+            tvSummaryAiFeedback.setText("AI đang phân tích bài làm để đưa ra gợi ý ôn tập...");
+            tvSummarySaveStatus.setText("Đang lưu lịch sử tự luyện (Solo không cộng XP)...");
             persistAttempt(true);
             requestAiStudyFeedback(accuracy, total);
         }
@@ -410,8 +501,8 @@ public class SoloQuizActivity extends AppCompatActivity {
                                     || savingAttempt.getUserUid().startsWith("guest_"));
                             tvSummarySaveStatus.setText(isLocalAccount
                                     || !FirebaseRepository.getInstance().isFirebaseConfigured(SoloQuizActivity.this)
-                                    ? "Đã lưu lịch sử trên thiết bị."
-                                    : "☁️ Đã lưu lịch sử bài làm & cập nhật XP trên Cloud Firestore");
+                                    ? "Đã lưu lịch sử tự luyện trên thiết bị (không cộng XP)."
+                                    : "Đã lưu lịch sử tự luyện trên Cloud (Solo không cộng XP).");
                         }
                     }
 
@@ -419,7 +510,7 @@ public class SoloQuizActivity extends AppCompatActivity {
                     public void onError(String message) {
                         if (isFinishing() || isDestroyed() || completedAttempt != savingAttempt) return;
                         if (showCloudStatus) {
-                            tvSummarySaveStatus.setText("⚠️ Chưa đồng bộ được Cloud (" + message + ")");
+                            tvSummarySaveStatus.setText("Chưa đồng bộ được Cloud (" + message + ")");
                         }
                     }
                 });
@@ -444,7 +535,7 @@ public class SoloQuizActivity extends AppCompatActivity {
         try {
             File exportedFile = QuizExportUtils.exportAttemptSummary(this, quizSet, completedAttempt);
             new AlertDialog.Builder(this)
-                    .setTitle("📄 Xuất phiếu kết quả thành công")
+                    .setTitle("Xuất phiếu kết quả thành công")
                     .setMessage("Tên file:\n" + exportedFile.getName()
                             + "\n\nĐường dẫn (App-Specific Storage):\n"
                             + exportedFile.getAbsolutePath())
@@ -459,6 +550,7 @@ public class SoloQuizActivity extends AppCompatActivity {
         currentIndex = 0;
         totalScore = 0;
         correctCount = 0;
+        currentStreak = 0;
         wrongQuestions.clear();
         completedAttempt = null;
 
@@ -470,7 +562,7 @@ public class SoloQuizActivity extends AppCompatActivity {
 
     private void updateScoreBadge() {
         String formatted = NumberFormat.getIntegerInstance(Locale.US).format(totalScore);
-        tvScoreBadge.setText("⚡ " + formatted + " điểm");
+        tvScoreBadge.setText(formatted + " điểm");
     }
 
     private String getOptionLabel(Question q, int idx) {

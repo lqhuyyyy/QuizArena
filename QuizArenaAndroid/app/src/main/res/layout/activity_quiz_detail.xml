@@ -6,14 +6,14 @@
     android:background="@color/canvas_bg"
     android:orientation="vertical">
 
-    <!-- Top App Bar tối giản nền trắng -->
+    <!-- Top App Bar tối giản -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="@color/canvas_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp">
+        android:paddingHorizontal="16dp">
 
         <ImageButton
             android:id="@+id/btnDetailBack"
@@ -22,6 +22,7 @@
             android:background="@drawable/bg_circle_action_btn"
             android:contentDescription="Quay lại"
             android:padding="10dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_back"
             app:tint="@color/ink_primary" />
 
@@ -30,6 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
+            android:letterSpacing="-0.02"
             android:text="Chi Tiết Bộ Đề"
             android:textColor="@color/ink_primary"
             android:textSize="18sp"
@@ -42,11 +44,15 @@
             android:layout_height="40dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="🗑 Xóa"
+            android:text="Xóa"
             android:textAllCaps="false"
             android:textColor="@color/arena_danger_text"
             android:textSize="13sp"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:icon="@drawable/ic_trash"
+            app:iconPadding="5dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/arena_danger_text" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -58,17 +64,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp"
             android:paddingBottom="24dp">
 
-            <!-- Thẻ tóm tắt bộ đề nền mềm bo 24dp -->
+            <!-- Thẻ tóm tắt bộ đề Editorial Elevated -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/surface_card_soft"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="0dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="1dp"
                 app:strokeColor="@color/surface_card_stroke"
                 app:strokeWidth="1dp">
 
@@ -76,7 +82,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -88,12 +94,12 @@
                             android:id="@+id/tvDetailModeTag"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_pill_dark_overlay"
-                            android:paddingHorizontal="11dp"
+                            android:background="@drawable/bg_pill_coral"
+                            android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
-                            android:text="🎓 Chuyên ngành"
-                            android:textColor="#FFFFFF"
-                            android:textSize="11.5sp"
+                            android:text="AI"
+                            android:textColor="@color/brand_coral"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <View
@@ -108,9 +114,9 @@
                             android:background="@drawable/bg_pill_amber"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
-                            android:text="⚡ Trung bình"
+                            android:text="Trung bình"
                             android:textColor="@color/arena_amber_text"
-                            android:textSize="11.5sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -118,11 +124,12 @@
                         android:id="@+id/tvDetailTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="12dp"
                         android:letterSpacing="-0.02"
+                        android:lineSpacingExtra="2dp"
                         android:text="Lập trình Di động Android NT118"
                         android:textColor="@color/ink_primary"
-                        android:textSize="22sp"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -130,9 +137,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="2dp"
                         android:text="Mô tả bộ đề"
                         android:textColor="@color/ink_secondary"
-                        android:textSize="13.5sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -147,7 +155,7 @@
                             android:background="@drawable/bg_pill_input"
                             android:paddingHorizontal="11dp"
                             android:paddingVertical="5dp"
-                            android:text="📚 10 câu hỏi"
+                            android:text="10 câu hỏi"
                             android:textColor="@color/ink_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -160,7 +168,7 @@
                             android:background="@drawable/bg_pill_input"
                             android:paddingHorizontal="11dp"
                             android:paddingVertical="5dp"
-                            android:text="⏱ 15 giây/câu"
+                            android:text="15 giây/câu"
                             android:textColor="@color/ink_secondary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -170,87 +178,109 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginVertical="14dp"
-                        android:background="@color/stroke_subtle" />
+                        android:background="@color/divider_hairline" />
 
                     <TextView
                         android:id="@+id/tvDetailAuthor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="👤 Lê Quang Huy • ✨ Gemini AI"
-                        android:textColor="@color/ink_secondary"
-                        android:textSize="13sp"
+                        android:text="Lê Quang Huy · AI"
+                        android:textColor="@color/ink_muted"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 2 Nút hành động chính dạng Pill (Cam San Hô + Đen Tuyền) -->
+            <!-- 2 Nút hành động chính với Vector Icon -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartSolo"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="16dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="▶ Tự ôn luyện cá nhân (Solo Mode)"
+                android:text="Tự ôn luyện cá nhân (Solo)"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/brand_coral"
-                app:cornerRadius="27dp" />
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_play_arrow"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="17dp"
+                app:iconTint="#FFFFFF" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHostArenaRoom"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="⚔️ Mở Phòng Thi Đấu (Host PIN 6 số)"
+                android:text="Mở Phòng Thi Đấu (PIN 6 số)"
                 android:textAllCaps="false"
                 android:textColor="@color/cta_jet_text"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/cta_jet_bg"
-                app:cornerRadius="27dp" />
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_nav_arena"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="17dp"
+                app:iconTint="@color/cta_jet_text" />
 
-            <!-- 2 Nút tiện ích Lưu trữ Lab 4: SQLite & Xuất file .txt -->
+            <!-- 2 Nút tiện ích Lưu Offline & Xuất file .txt -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveSqliteOffline"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="💾 Lưu Offline (SQLite)"
+                    android:text="Lưu Offline"
                     android:textAllCaps="false"
                     android:textColor="@color/ink_primary"
-                    android:textSize="12sp"
-                    app:cornerRadius="23dp"
+                    android:textSize="12.5sp"
+                    app:backgroundTint="@color/surface_card_soft"
+                    app:cornerRadius="13dp"
+                    app:icon="@drawable/ic_download"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/ink_primary"
                     app:strokeColor="@color/stroke_subtle" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExportQuizTxt"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="42dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="📄 Xuất file .txt"
+                    android:text="Xuất file .txt"
                     android:textAllCaps="false"
                     android:textColor="@color/ink_primary"
-                    android:textSize="12sp"
-                    app:cornerRadius="23dp"
+                    android:textSize="12.5sp"
+                    app:backgroundTint="@color/surface_card_soft"
+                    app:cornerRadius="13dp"
+                    app:icon="@drawable/ic_file_text"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/ink_primary"
                     app:strokeColor="@color/stroke_subtle" />
             </LinearLayout>
 
@@ -259,9 +289,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Danh sách câu hỏi xem trước"
+                android:text="Danh sách câu hỏi"
                 android:textColor="@color/ink_primary"
-                android:textSize="16sp"
+                android:textSize="15.5sp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView

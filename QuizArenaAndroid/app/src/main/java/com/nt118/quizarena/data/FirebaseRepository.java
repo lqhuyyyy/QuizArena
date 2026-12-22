@@ -1,6 +1,9 @@
 package com.nt118.quizarena.data;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -8,6 +11,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Source;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.QuizSet;
@@ -37,10 +41,16 @@ public class FirebaseRepository {
     public static final class UserAccountState {
         public final int totalScore;
         public final Boolean darkMode;
+        public final String avatarUrl;
 
         public UserAccountState(int totalScore, Boolean darkMode) {
+            this(totalScore, darkMode, null);
+        }
+
+        public UserAccountState(int totalScore, Boolean darkMode, String avatarUrl) {
             this.totalScore = totalScore;
             this.darkMode = darkMode;
+            this.avatarUrl = avatarUrl;
         }
     }
 
@@ -88,15 +98,34 @@ public class FirebaseRepository {
                 });
     }
 
+    public boolean isNetworkAvailable(Context context) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getApplicationContext()
+                    .getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network active = cm.getActiveNetwork();
+            if (active == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
     public void fetchQuizSets(Context context, DataCallback<List<QuizSet>> callback) {
+        if (!isNetworkAvailable(context)) {
+            callback.onError("Không có kết nối mạng.");
+            return;
+        }
         if (!isFirebaseConfigured(context)) {
             callback.onSuccess(new ArrayList<>(fallbackQuizSets));
             return;
         }
+        // Bắt buộc đọc trực tiếp từ Server (Source.SERVER) để khi tắt mạng các đề Online chưa lưu KHÔNG xuất hiện từ cache ẩn của Firestore
         FirebaseFirestore.getInstance()
                 .collection(COL_QUIZ_SETS)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
-                .get()
+                .get(Source.SERVER)
                 .addOnSuccessListener(querySnapshot -> {
                     List<QuizSet> result = new ArrayList<>();
                     for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
@@ -106,10 +135,12 @@ public class FirebaseRepository {
                             result.add(set);
                         }
                     }
-                    if (result.isEmpty()) {
-                        result.addAll(fallbackQuizSets);
-                    }
-                    callback.onSuccess(result);
+                    OnlineCatalogSeeder.seedMissingToCloud(context, result, added -> {
+                        if (added != null && !added.isEmpty()) {
+                            result.addAll(added);
+                        }
+                        callback.onSuccess(result);
+                    });
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
@@ -175,25 +206,78 @@ public class FirebaseRepository {
     }
 
     /**
-     * Đọc trạng thái tài khoản trên Cloud Firestore (tổng XP + chế độ Dark Mode đã đồng bộ).
+     * Chỉ cộng XP cho chế độ Đấu trường trực tiếp (ARENA); Solo & Offline chỉ lưu lịch sử ôn luyện.
+     */
+    public static boolean shouldAwardXp(QuizAttempt attempt) {
+        return attempt != null
+                && "ARENA".equalsIgnoreCase(attempt.getMode())
+                && attempt.getScore() > 0;
+    }
+
+    /**
+     * Tính tổng XP hợp lệ từ danh sách lượt làm bài (chỉ tính chế độ ARENA).
+     */
+    public static int sumArenaXp(List<QuizAttempt> attempts) {
+        if (attempts == null) return 0;
+        int total = 0;
+        for (QuizAttempt attempt : attempts) {
+            if (shouldAwardXp(attempt)) {
+                total += attempt.getScore();
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Đọc trạng thái tài khoản trên Cloud Firestore (tổng XP từ Đấu trường ARENA + chế độ Dark Mode).
+     * Đồng thời tự đồng bộ lại users/{uid}.totalScore nếu bị lệch với tổng XP các trận ARENA.
      */
     public void fetchUserAccountState(Context context, String uid, DataCallback<UserAccountState> callback) {
         if (callback == null) return;
         if (isLocalOnlyUid(uid) || !isFirebaseConfigured(context)) {
-            callback.onSuccess(new UserAccountState(0, null));
+            int localArenaXp = sumArenaXp(new OfflineQuizDbHelper(context).getOfflineAttempts(uid));
+            callback.onSuccess(new UserAccountState(localArenaXp, null));
             return;
         }
         retryPendingAttempts(context, uid);
-        FirebaseFirestore.getInstance()
-                .collection(COL_USERS)
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection(COL_USERS)
                 .document(uid)
                 .get()
                 .addOnSuccessListener(doc -> {
-                    Long score = doc.getLong("totalScore");
+                    Long storedScoreObj = doc.getLong("totalScore");
+                    int storedScore = storedScoreObj != null ? storedScoreObj.intValue() : 0;
                     Boolean darkMode = doc.contains("darkMode") ? doc.getBoolean("darkMode") : null;
-                    callback.onSuccess(new UserAccountState(score != null ? score.intValue() : 0, darkMode));
+                    String avatarUrl = doc.getString("avatarUrl");
+
+                    fetchUserAttempts(context, uid, new DataCallback<List<QuizAttempt>>() {
+                        @Override
+                        public void onSuccess(List<QuizAttempt> attempts) {
+                            int arenaXp = sumArenaXp(attempts);
+                            callback.onSuccess(new UserAccountState(arenaXp, darkMode, avatarUrl));
+                            if (storedScore != arenaXp) {
+                                Map<String, Object> sync = new HashMap<>();
+                                sync.put("uid", uid);
+                                sync.put("totalScore", arenaXp);
+                                db.collection(COL_USERS).document(uid).set(sync, SetOptions.merge());
+                            }
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            int pendingArenaXp = sumArenaXp(new OfflineQuizDbHelper(context).getPendingAttempts(uid));
+                            callback.onSuccess(new UserAccountState(Math.max(storedScore, pendingArenaXp), darkMode, avatarUrl));
+                        }
+                    });
                 })
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(e -> {
+                    int pendingArenaXp = sumArenaXp(new OfflineQuizDbHelper(context).getPendingAttempts(uid));
+                    if (pendingArenaXp > 0) {
+                        callback.onSuccess(new UserAccountState(pendingArenaXp, null));
+                    } else {
+                        callback.onError(e.getMessage());
+                    }
+                });
     }
 
     /**
@@ -211,7 +295,9 @@ public class FirebaseRepository {
     }
 
     /**
-     * Lưu một bộ đề vào danh sách đã lưu riêng của tài khoản trên Cloud Firestore (users/{uid}/saved_quizzes/{quizId}).
+     * Lưu một bộ đề vào danh sách đã lưu riêng của tài khoản trên Cloud Firestore.
+     * Thử subcollection users/{uid}/saved_quizzes/{quizId}; nếu Rules chưa mở subcollection (PERMISSION_DENIED),
+     * tự động fallback lưu gọn trong field savedQuizzesMap của document users/{uid}.
      */
     public void saveUserSavedQuiz(Context context, String uid, QuizSet quizSet, DataCallback<QuizSet> callback) {
         if (quizSet == null || quizSet.getId() == null || quizSet.getId().trim().isEmpty()) {
@@ -222,8 +308,8 @@ public class FirebaseRepository {
             if (callback != null) callback.onSuccess(quizSet);
             return;
         }
-        FirebaseFirestore.getInstance()
-                .collection(COL_USERS)
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection(COL_USERS)
                 .document(uid)
                 .collection(SUBCOL_SAVED_QUIZZES)
                 .document(quizSet.getId())
@@ -232,7 +318,28 @@ public class FirebaseRepository {
                     if (callback != null) callback.onSuccess(quizSet);
                 })
                 .addOnFailureListener(e -> {
-                    if (callback != null) callback.onError(e.getMessage());
+                    if (isPermissionDenied(e)) {
+                        saveSavedQuizInUserDoc(db, uid, quizSet, callback);
+                    } else if (callback != null) {
+                        callback.onError(e.getMessage());
+                    }
+                });
+    }
+
+    private void saveSavedQuizInUserDoc(FirebaseFirestore db, String uid, QuizSet quizSet, DataCallback<QuizSet> callback) {
+        Map<String, Object> nested = new HashMap<>();
+        nested.put(quizSet.getId(), new Gson().toJson(quizSet));
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("uid", uid);
+        payload.put("savedQuizzesMap", nested);
+        db.collection(COL_USERS)
+                .document(uid)
+                .set(payload, SetOptions.merge())
+                .addOnSuccessListener(unused -> {
+                    if (callback != null) callback.onSuccess(quizSet);
+                })
+                .addOnFailureListener(err -> {
+                    if (callback != null) callback.onError(err.getMessage());
                 });
     }
 
@@ -248,22 +355,43 @@ public class FirebaseRepository {
             if (callback != null) callback.onSuccess(null);
             return;
         }
-        FirebaseFirestore.getInstance()
-                .collection(COL_USERS)
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection(COL_USERS)
                 .document(uid)
                 .collection(SUBCOL_SAVED_QUIZZES)
                 .document(quizId)
                 .delete()
                 .addOnSuccessListener(unused -> {
+                    deleteSavedQuizInUserDoc(db, uid, quizId, null);
                     if (callback != null) callback.onSuccess(null);
                 })
                 .addOnFailureListener(e -> {
-                    if (callback != null) callback.onError(e.getMessage());
+                    if (isPermissionDenied(e)) {
+                        deleteSavedQuizInUserDoc(db, uid, quizId, callback);
+                    } else if (callback != null) {
+                        callback.onError(e.getMessage());
+                    }
+                });
+    }
+
+    private void deleteSavedQuizInUserDoc(FirebaseFirestore db, String uid, String quizId, DataCallback<Void> callback) {
+        Map<String, Object> nested = new HashMap<>();
+        nested.put(quizId, FieldValue.delete());
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("savedQuizzesMap", nested);
+        db.collection(COL_USERS)
+                .document(uid)
+                .set(payload, SetOptions.merge())
+                .addOnSuccessListener(unused -> {
+                    if (callback != null) callback.onSuccess(null);
+                })
+                .addOnFailureListener(err -> {
+                    if (callback != null) callback.onError(err.getMessage());
                 });
     }
 
     /**
-     * Tải toàn bộ danh sách bộ đề đã lưu riêng của tài khoản từ Cloud Firestore (users/{uid}/saved_quizzes).
+     * Tải toàn bộ danh sách bộ đề đã lưu riêng của tài khoản từ Cloud Firestore.
      */
     public void fetchUserSavedQuizzes(Context context, String uid, DataCallback<List<QuizSet>> callback) {
         if (callback == null) return;
@@ -271,8 +399,8 @@ public class FirebaseRepository {
             callback.onSuccess(null);
             return;
         }
-        FirebaseFirestore.getInstance()
-                .collection(COL_USERS)
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection(COL_USERS)
                 .document(uid)
                 .collection(SUBCOL_SAVED_QUIZZES)
                 .get()
@@ -287,10 +415,57 @@ public class FirebaseRepository {
                             list.add(set);
                         }
                     }
+                    if (!list.isEmpty()) {
+                        list.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+                        callback.onSuccess(list);
+                    } else {
+                        fetchSavedQuizzesFromUserDoc(db, uid, callback);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (isPermissionDenied(e)) {
+                        fetchSavedQuizzesFromUserDoc(db, uid, callback);
+                    } else {
+                        callback.onError(e.getMessage());
+                    }
+                });
+    }
+
+    @SuppressWarnings("unchecked")
+    private void fetchSavedQuizzesFromUserDoc(FirebaseFirestore db, String uid, DataCallback<List<QuizSet>> callback) {
+        db.collection(COL_USERS)
+                .document(uid)
+                .get()
+                .addOnSuccessListener(doc -> {
+                    List<QuizSet> list = new ArrayList<>();
+                    Object rawMap = doc.get("savedQuizzesMap");
+                    if (rawMap instanceof Map) {
+                        Gson gson = new Gson();
+                        Map<String, Object> map = (Map<String, Object>) rawMap;
+                        for (Map.Entry<String, Object> entry : map.entrySet()) {
+                            if (entry.getValue() instanceof String) {
+                                try {
+                                    QuizSet set = gson.fromJson((String) entry.getValue(), QuizSet.class);
+                                    if (set != null) {
+                                        if (set.getId() == null || set.getId().isEmpty()) {
+                                            set.setId(entry.getKey());
+                                        }
+                                        list.add(set);
+                                    }
+                                } catch (Exception ignored) {
+                                }
+                            }
+                        }
+                    }
                     list.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
                     callback.onSuccess(list);
                 })
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                .addOnFailureListener(err -> callback.onError(err.getMessage()));
+    }
+
+    private boolean isPermissionDenied(Exception e) {
+        String msg = e != null && e.getMessage() != null ? e.getMessage() : "";
+        return msg.contains("PERMISSION_DENIED") || msg.contains("insufficient permissions");
     }
 
     private boolean isLocalOnlyUid(String uid) {
@@ -334,7 +509,7 @@ public class FirebaseRepository {
             DocumentSnapshot existing = transaction.get(attemptRef);
             if (!existing.exists()) {
                 transaction.set(attemptRef, snapshot);
-                if (snapshot.getScore() > 0) {
+                if (shouldAwardXp(snapshot)) {
                     Map<String, Object> updates = new HashMap<>();
                     updates.put("uid", snapshot.getUserUid());
                     updates.put("totalScore", FieldValue.increment(snapshot.getScore()));

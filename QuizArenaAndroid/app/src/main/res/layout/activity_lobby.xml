@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@color/canvas_bg"
     android:orientation="vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="18dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="14dp">
 
     <!-- Top Header đồng bộ -->
     <LinearLayout
@@ -18,23 +18,24 @@
 
         <ImageButton
             android:id="@+id/btnLobbyLeave"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:background="@drawable/bg_circle_action_btn"
             android:contentDescription="Thoát phòng"
-            android:padding="10dp"
+            android:padding="8dp"
             android:src="@drawable/ic_back"
             app:tint="@color/ink_primary" />
 
         <TextView
+            android:id="@+id/tvLobbyHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
+            android:layout_marginHorizontal="10dp"
             android:layout_weight="1"
             android:letterSpacing="-0.02"
             android:text="Phòng Chờ"
             android:textColor="@color/ink_primary"
-            android:textSize="20sp"
+            android:textSize="17.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -42,22 +43,22 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_input"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
             android:text="● Đang kết nối..."
             android:textColor="@color/ink_secondary"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Thẻ Hero Mã PIN đen tuyền bo 28dp đồng bộ Floating Dock & Solo Summary -->
+    <!-- Thẻ Hero Mã PIN đen tuyền gọn gàng -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         app:cardBackgroundColor="@color/dock_bg"
-        app:cardCornerRadius="28dp"
-        app:cardElevation="6dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="4dp"
         app:strokeColor="@color/dock_stroke"
         app:strokeWidth="1dp">
 
@@ -66,7 +67,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="22dp">
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -74,46 +75,42 @@
                 android:background="@drawable/bg_pin_input_glass"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="4dp"
-                android:text="⚔️ MÃ PIN PHÒNG THI"
+                android:text="MÃ PIN PHÒNG THI"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvLobbyPin"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:letterSpacing="0.2"
+                android:layout_marginTop="8dp"
+                android:letterSpacing="0.18"
                 android:text="------"
                 android:textColor="#FFFFFF"
-                android:textSize="38sp"
+                android:textSize="32sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:text="Chia sẻ mã 6 số này với bạn học để cùng vào đấu trường trực tiếp"
-                android:textColor="#CBD5E1"
-                android:textSize="12.5sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCopyPin"
                 android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:layout_marginTop="14dp"
+                android:layout_height="38dp"
+                android:layout_marginTop="10dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="16dp"
                 android:text="Sao chép mã PIN"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/brand_coral"
-                app:cornerRadius="21dp" />
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_copy"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="#FFFFFF" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -225,7 +222,7 @@
         android:background="@drawable/bg_pill_input"
         android:gravity="center"
         android:padding="14dp"
-        android:text="⏳ Đang chờ chủ phòng bấm Bắt đầu trận đấu…"
+        android:text="Đang chờ chủ phòng bấm Bắt đầu trận đấu…"
         android:textColor="@color/brand_coral"
         android:textSize="13sp"
         android:textStyle="bold"
@@ -234,16 +231,16 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStartArenaMatch"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginTop="10dp"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
-        android:text="🚀 Bắt Đầu Trận Đấu"
+        android:text="Bắt Đầu Trận Đấu"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="15.5sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         app:backgroundTint="@color/brand_coral"
-        app:cornerRadius="27dp" />
+        app:cornerRadius="23dp" />
 
 </LinearLayout>

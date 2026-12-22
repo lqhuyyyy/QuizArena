@@ -1,0 +1,3952 @@
+[
+  {
+    "id": "catalog_01",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Kiến trúc Máy tính cơ bản",
+    "description": "Tổng quan CPU, bộ nhớ đệm Cache, tập lệnh và đường ống xử lý.",
+    "category": "Công nghệ thông tin",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765000000000,
+    "questions": [
+      {
+        "id": "catalog_01_q1",
+        "questionText": "Thành phần nào trong CPU trực tiếp thực hiện các phép toán số học và logic?",
+        "options": [
+          "ALU (Arithmetic Logic Unit)",
+          "Control Unit (CU)",
+          "RAM",
+          "Bus địa chỉ"
+        ],
+        "correctOption": 0,
+        "explanation": "ALU chuyên thực hiện phép cộng, trừ, AND, OR, XOR và so sánh.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_01_q2",
+        "questionText": "Bộ nhớ nào có tốc độ truy xuất nhanh nhất trong hệ thống máy tính?",
+        "options": [
+          "Thanh ghi (Register)",
+          "RAM DDR5",
+          "Ổ cứng NVMe SSD",
+          "Bộ nhớ ảo"
+        ],
+        "correctOption": 0,
+        "explanation": "Thanh ghi nằm trực tiếp trong lõi CPU nên có độ trễ thấp nhất.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_01_q3",
+        "questionText": "Chu kỳ thực thi lệnh cơ bản của CPU theo đúng thứ tự là gì?",
+        "options": [
+          "Fetch -> Decode -> Execute",
+          "Decode -> Fetch -> Store",
+          "Execute -> Fetch -> Decode",
+          "Store -> Decode -> Fetch"
+        ],
+        "correctOption": 0,
+        "explanation": "CPU nạp lệnh (Fetch), giải mã (Decode) rồi thực thi (Execute).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_01_q4",
+        "questionText": "Kỹ thuật Pipelining trong CPU mang lại lợi ích chính nào?",
+        "options": [
+          "Tăng thông lượng lệnh hoàn thành trên mỗi chu kỳ xung nhịp",
+          "Giảm dung lượng RAM cần dùng",
+          "Loại bỏ hoàn toàn bộ nhớ Cache",
+          "Tăng dung lượng ổ cứng"
+        ],
+        "correctOption": 0,
+        "explanation": "Pipelining cho phép nhiều lệnh chồng lấp các công đoạn thực thi song song.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_01_q5",
+        "questionText": "Loại bộ nhớ nào mất toàn bộ dữ liệu khi ngắt nguồn điện?",
+        "options": [
+          "RAM (Volatile Memory)",
+          "ROM",
+          "SSD NAND Flash",
+          "EEPROM"
+        ],
+        "correctOption": 0,
+        "explanation": "RAM là bộ nhớ khả biến, dữ liệu sẽ mất khi tắt nguồn.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_02",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Hệ điều hành Linux & Shell",
+    "description": "Các lệnh dòng lệnh Linux, phân quyền tập tin và quản lý tiến trình.",
+    "category": "Công nghệ thông tin",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000060000,
+    "questions": [
+      {
+        "id": "catalog_02_q1",
+        "questionText": "Lệnh nào dùng để thay đổi quyền truy cập (read/write/execute) của tệp tin trong Linux?",
+        "options": [
+          "chmod",
+          "chown",
+          "ls -la",
+          "mkdir"
+        ],
+        "correctOption": 0,
+        "explanation": "chmod (change mode) thiết lập quyền đọc, ghi, thực thi cho user/group/others.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_02_q2",
+        "questionText": "Giá trị số 755 trong lệnh chmod 755 tương ứng với quyền nào?",
+        "options": [
+          "rwxr-xr-x",
+          "rw-r--r--",
+          "rwxrwxrwx",
+          "r-xr-xr-x"
+        ],
+        "correctOption": 0,
+        "explanation": "7 = rwx (4+2+1), 5 = r-x (4+0+1).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_02_q3",
+        "questionText": "Lệnh nào hiển thị danh sách tiến trình đang chạy theo thời gian thực trên Linux?",
+        "options": [
+          "top",
+          "pwd",
+          "cat",
+          "touch"
+        ],
+        "correctOption": 0,
+        "explanation": "top (hoặc htop) hiển thị CPU, RAM và tiến trình đang hoạt động theo thời gian thực.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_02_q4",
+        "questionText": "Thư mục gốc cao nhất trong hệ thống tập tin Linux được ký hiệu là gì?",
+        "options": [
+          "/",
+          "/root",
+          "/home",
+          "C:\\"
+        ],
+        "correctOption": 0,
+        "explanation": "Mọi tập tin và thư mục trên Linux đều bắt nguồn từ thư mục gốc /.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_02_q5",
+        "questionText": "Lệnh nào dùng để tìm kiếm chuỗi văn bản khớp biểu thức chính quy trong tập tin?",
+        "options": [
+          "grep",
+          "tar",
+          "df",
+          "ping"
+        ],
+        "correctOption": 0,
+        "explanation": "grep lọc các dòng khớp mẫu văn bản hoặc regex trong tệp/luồng chuẩn.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_03",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Cơ sở dữ liệu & Truy vấn SQL",
+    "description": "Thiết kế quan hệ, chuẩn hóa, khóa chính/ngoại và câu lệnh JOIN.",
+    "category": "Công nghệ thông tin",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000120000,
+    "questions": [
+      {
+        "id": "catalog_03_q1",
+        "questionText": "Mệnh đề SQL nào dùng để lọc kết quả sau khi đã nhóm dữ liệu bằng GROUP BY?",
+        "options": [
+          "HAVING",
+          "WHERE",
+          "ORDER BY",
+          "DISTINCT"
+        ],
+        "correctOption": 0,
+        "explanation": "WHERE lọc dòng trước khi gom nhóm; HAVING lọc các nhóm sau GROUP BY.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_03_q2",
+        "questionText": "Phép nối nào trả về toàn bộ dòng của bảng bên trái dù không có dòng khớp ở bảng bên phải?",
+        "options": [
+          "LEFT JOIN",
+          "INNER JOIN",
+          "CROSS JOIN",
+          "SELF JOIN"
+        ],
+        "correctOption": 0,
+        "explanation": "LEFT JOIN giữ toàn bộ bản ghi bảng trái và điền NULL nếu bảng phải không khớp.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_03_q3",
+        "questionText": "Tính chất chữ 'A' trong ACID của giao dịch cơ sở dữ liệu là gì?",
+        "options": [
+          "Atomicity (Tính nguyên tử)",
+          "Availability (Tính sẵn sàng)",
+          "Authentication (Xác thực)",
+          "Aggregation (Tổng hợp)"
+        ],
+        "correctOption": 0,
+        "explanation": "Atomicity đảm bảo giao dịch hoặc thực hiện trọn vẹn, hoặc rollback hoàn toàn.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_03_q4",
+        "questionText": "Khóa ngoại (Foreign Key) được dùng để đảm bảo tính toàn vẹn nào?",
+        "options": [
+          "Toàn vẹn tham chiếu giữa các bảng",
+          "Mã hóa dữ liệu cột",
+          "Tự động nén bảng",
+          "Tăng tốc sao lưu"
+        ],
+        "correctOption": 0,
+        "explanation": "Khóa ngoại đảm bảo giá trị tham chiếu phải tồn tại trong khóa chính bảng liên kết.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_03_q5",
+        "questionText": "Chỉ mục (Index) trong SQL giúp tối ưu thao tác nào nhất?",
+        "options": [
+          "Truy vấn tìm kiếm SELECT",
+          "Chèn hàng loạt INSERT",
+          "Xóa toàn bộ bảng DROP",
+          "Đổi tên cột"
+        ],
+        "correctOption": 0,
+        "explanation": "Index (thường dạng B-Tree) rút ngắn thời gian tìm kiếm từ O(n) xuống O(log n).",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_04",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "An toàn & Bảo mật Thông tin",
+    "description": "Mã hóa đối xứng/bất đối xứng, hàm băm và phòng chống lỗ hổng web.",
+    "category": "Công nghệ thông tin",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765000180000,
+    "questions": [
+      {
+        "id": "catalog_04_q1",
+        "questionText": "Lỗ hổng OWASP nào xảy ra khi dữ liệu đầu vào chưa lọc được ghép thẳng vào câu truy vấn CSDL?",
+        "options": [
+          "SQL Injection",
+          "CSRF",
+          "Clickjacking",
+          "DNS Spoofing"
+        ],
+        "correctOption": 0,
+        "explanation": "Sử dụng Prepared Statements / Parameterized Queries giúp ngăn chặn SQL Injection.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_04_q2",
+        "questionText": "Thuật toán nào sau đây là mã hóa bất đối xứng (Public-key Cryptography)?",
+        "options": [
+          "RSA",
+          "AES-256",
+          "SHA-256",
+          "ChaCha20"
+        ],
+        "correctOption": 0,
+        "explanation": "RSA dùng cặp khóa công khai và khóa bí mật; AES là mã hóa đối xứng.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_04_q3",
+        "questionText": "Đặc trưng quan trọng nhất của hàm băm mật mã như SHA-256 là gì?",
+        "options": [
+          "Một chiều và kháng va chạm",
+          "Có thể giải mã ngược bằng khóa bí mật",
+          "Độ dài đầu ra tỉ lệ với đầu vào",
+          "Chỉ dùng cho số nguyên"
+        ],
+        "correctOption": 0,
+        "explanation": "Hàm băm tạo chuỗi cố định 256-bit và không thể đảo ngược thành dữ liệu gốc.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_04_q4",
+        "questionText": "Tại sao nên kết hợp Salt trước khi băm mật khẩu người dùng?",
+        "options": [
+          "Chống tấn công Rainbow Table và mật khẩu trùng nhau có hash khác nhau",
+          "Làm giảm kích thước cột mật khẩu",
+          "Giúp người dùng nhớ mật khẩu dễ hơn",
+          "Cho phép đăng nhập không cần mật khẩu"
+        ],
+        "correctOption": 0,
+        "explanation": "Mỗi tài khoản có Salt ngẫu nhiên khiến bảng băm dựng sẵn trở nên vô hiệu.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_04_q5",
+        "questionText": "Xác thực hai yếu tố (2FA) thường kết hợp yếu tố nào với mật khẩu?",
+        "options": [
+          "Mã OTP từ ứng dụng/thiết bị sở hữu hoặc sinh trắc học",
+          "Tên hiển thị công khai",
+          "Địa chỉ IP tĩnh",
+          "Trình duyệt web mặc định"
+        ],
+        "correctOption": 0,
+        "explanation": "2FA yêu cầu ít nhất 2 trong 3 nhóm: thứ bạn biết, thứ bạn có, thứ là chính bạn.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_05",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Điện toán Đám mây & DevOps",
+    "description": "Mô hình IaaS/PaaS/SaaS, Docker container và quy trình CI/CD.",
+    "category": "Công nghệ thông tin",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000240000,
+    "questions": [
+      {
+        "id": "catalog_05_q1",
+        "questionText": "Dịch vụ triển khai web chỉ cần đẩy mã nguồn như Render hay Heroku thuộc mô hình nào?",
+        "options": [
+          "PaaS (Platform as a Service)",
+          "IaaS",
+          "On-Premises",
+          "Bare Metal"
+        ],
+        "correctOption": 0,
+        "explanation": "PaaS quản lý hạ tầng, OS và runtime để lập trình viên chỉ tập trung vào mã ứng dụng.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_05_q2",
+        "questionText": "Docker Container khác máy ảo (VM) truyền thống ở điểm cốt lõi nào?",
+        "options": [
+          "Chia sẻ chung nhân (Kernel) hệ điều hành máy chủ nên khởi động nhanh và nhẹ",
+          "Bắt buộc chạy trên Windows",
+          "Không thể kết nối mạng",
+          "Cần cài đầy đủ hệ điều hành khách cho mỗi container"
+        ],
+        "correctOption": 0,
+        "explanation": "Container cô lập tiến trình ở mức OS nên nhẹ hơn VM rất nhiều.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_05_q3",
+        "questionText": "Viết tắt CI/CD trong quy trình phát triển phần mềm nghĩa là gì?",
+        "options": [
+          "Continuous Integration / Continuous Delivery (hoặc Deployment)",
+          "Code Inspection / Cloud Database",
+          "Central Interface / Core Design",
+          "Client Input / Cache Data"
+        ],
+        "correctOption": 0,
+        "explanation": "CI/CD tự động hóa build, kiểm thử và phát hành phần mềm liên tục.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_05_q4",
+        "questionText": "Tệp cấu hình dùng để định nghĩa các bước dựng một Docker Image tên là gì?",
+        "options": [
+          "Dockerfile",
+          "package.json",
+          "Makefile.xml",
+          "docker-env.txt"
+        ],
+        "correctOption": 0,
+        "explanation": "Dockerfile chứa các chỉ thị FROM, COPY, RUN, CMD để dựng image.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_05_q5",
+        "questionText": "Kubernetes chủ yếu giải quyết bài toán nào trong hệ thống sản xuất?",
+        "options": [
+          "Điều phối, tự mở rộng và phục hồi hàng loạt container",
+          "Thiết kế giao diện UI",
+          "Biên dịch mã Java sang APK",
+          "Gửi email marketing"
+        ],
+        "correctOption": 0,
+        "explanation": "Kubernetes (K8s) là nền tảng container orchestration tiêu chuẩn công nghiệp.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_06",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Cấu trúc Dữ liệu & Giải thuật",
+    "description": "Độ phức tạp Big-O, ngăn xếp, hàng đợi, cây và sắp xếp.",
+    "category": "Lập trình & Thuật toán",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000300000,
+    "questions": [
+      {
+        "id": "catalog_06_q1",
+        "questionText": "Độ phức tạp thời gian trung bình của thuật toán tìm kiếm nhị phân (Binary Search) là gì?",
+        "options": [
+          "O(log n)",
+          "O(n)",
+          "O(1)",
+          "O(n log n)"
+        ],
+        "correctOption": 0,
+        "explanation": "Mỗi bước Binary Search loại bỏ một nửa không gian tìm kiếm.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_06_q2",
+        "questionText": "Cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO (Vào sau ra trước)?",
+        "options": [
+          "Stack (Ngăn xếp)",
+          "Queue (Hàng đợi)",
+          "Linked List",
+          "Hash Table"
+        ],
+        "correctOption": 0,
+        "explanation": "Stack đẩy (push) và lấy (pop) phần tử ở cùng một đầu đỉnh.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_06_q3",
+        "questionText": "Thuật toán sắp xếp nào đảm bảo độ phức tạp trường hợp xấu nhất là O(n log n) và ổn định (Stable)?",
+        "options": [
+          "Merge Sort",
+          "Quick Sort",
+          "Bubble Sort",
+          "Selection Sort"
+        ],
+        "correctOption": 0,
+        "explanation": "Merge Sort chia đôi đệ quy và trộn có thứ tự nên luôn O(n log n) và ổn định.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_06_q4",
+        "questionText": "Duyệt cây nhị phân tìm kiếm (BST) theo thứ tự nào sẽ thu được dãy tăng dần?",
+        "options": [
+          "In-order (Trái - Gốc - Phải)",
+          "Pre-order",
+          "Post-order",
+          "Level-order"
+        ],
+        "correctOption": 0,
+        "explanation": "Trong BST mọi nút con trái nhỏ hơn gốc và nút con phải lớn hơn gốc.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_06_q5",
+        "questionText": "Độ phức tạp trung bình khi tra cứu một khóa trong Hash Table tốt là bao nhiêu?",
+        "options": [
+          "O(1)",
+          "O(n)",
+          "O(n²)",
+          "O(log n)"
+        ],
+        "correctOption": 0,
+        "explanation": "Hàm băm ánh xạ trực tiếp khóa tới bucket nên truy cập trung bình là hằng số O(1).",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_07",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Lập trình Hướng đối tượng Java",
+    "description": "4 tính chất OOP, Interface, Abstract Class và quản lý bộ nhớ JVM.",
+    "category": "Lập trình & Thuật toán",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765000360000,
+    "questions": [
+      {
+        "id": "catalog_07_q1",
+        "questionText": "Bốn tính chất nền tảng của lập trình hướng đối tượng (OOP) gồm những gì?",
+        "options": [
+          "Đóng gói, Kế thừa, Đa hình, Trừu tượng",
+          "Biên dịch, Thực thi, Gỡ lỗi, Kiểm thử",
+          "Tuần tự, Rẽ nhánh, Lặp, Đệ quy",
+          "Đọc, Ghi, Cập nhật, Xóa"
+        ],
+        "correctOption": 0,
+        "explanation": "Encapsulation, Inheritance, Polymorphism và Abstraction là 4 trụ cột của OOP.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_07_q2",
+        "questionText": "Trong Java, từ khóa nào dùng để lớp con kế thừa một lớp cha?",
+        "options": [
+          "extends",
+          "implements",
+          "inherits",
+          "superclass"
+        ],
+        "correctOption": 0,
+        "explanation": "extends dùng cho kế thừa class; implements dùng để triển khai interface.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_07_q3",
+        "questionText": "Điểm khác biệt chính giữa Overloading và Overriding trong Java là gì?",
+        "options": [
+          "Overloading cùng tên khác tham số; Overriding ghi đè phương thức lớp cha cùng chữ ký",
+          "Overloading chỉ dùng cho biến static",
+          "Overriding không thể dùng với đa hình",
+          "Hai khái niệm hoàn toàn giống nhau"
+        ],
+        "correctOption": 0,
+        "explanation": "Overloading giải quyết lúc biên dịch, Overriding giải quyết đa hình lúc chạy (runtime).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_07_q4",
+        "questionText": "Từ khóa final khi đặt trước một biến tham chiếu trong Java có nghĩa là gì?",
+        "options": [
+          "Không thể gán lại biến đó trỏ sang đối tượng khác",
+          "Đối tượng bên trong không thể sửa thuộc tính",
+          "Biến sẽ tự động xóa sau 1 giây",
+          "Chỉ truy cập được trong hàm main"
+        ],
+        "correctOption": 0,
+        "explanation": "final khóa tham chiếu; trạng thái bên trong đối tượng mutable vẫn có thể thay đổi.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_07_q5",
+        "questionText": "Cơ chế tự động thu hồi vùng nhớ không còn tham chiếu trên JVM gọi là gì?",
+        "options": [
+          "Garbage Collection (GC)",
+          "Manual Malloc",
+          "Stack Overflow",
+          "Bytecode Signing"
+        ],
+        "correctOption": 0,
+        "explanation": "Garbage Collector tự động dọn dẹp các đối tượng không còn reachable trên Heap.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_08",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Lập trình Android Native NT118",
+    "description": "Vòng đời Activity, RecyclerView, SQLite, Retrofit và Material 3.",
+    "category": "Lập trình & Thuật toán",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000420000,
+    "questions": [
+      {
+        "id": "catalog_08_q1",
+        "questionText": "Phương thức vòng đời nào được gọi ngay khi Activity chuẩn bị hiển thị và tương tác với người dùng?",
+        "options": [
+          "onResume()",
+          "onDestroy()",
+          "onStop()",
+          "onCreateViewHolder()"
+        ],
+        "correctOption": 0,
+        "explanation": "Activity đi vào trạng thái Resumed (foreground) ngay khi onResume() chạy.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_08_q2",
+        "questionText": "Thành phần nào trong Android được khuyên dùng để hiển thị danh sách lớn có tái sử dụng View hiệu quả?",
+        "options": [
+          "RecyclerView",
+          "ScrollView lồng LinearLayout",
+          "GridView cũ",
+          "FrameLayout"
+        ],
+        "correctOption": 0,
+        "explanation": "RecyclerView áp dụng bắt buộc mẫu ViewHolder để tái chế item mượt mà.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_08_q3",
+        "questionText": "Trong Android, Intent dùng để chuyển giữa hai Activity trong cùng ứng dụng thuộc loại nào?",
+        "options": [
+          "Explicit Intent (Intent tường minh)",
+          "Implicit Intent",
+          "Broadcast Receiver",
+          "Content Provider"
+        ],
+        "correctOption": 0,
+        "explanation": "Explicit Intent chỉ rõ lớp đích, ví dụ new Intent(this, MainActivity.class).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_08_q4",
+        "questionText": "Thư viện nào thường kết hợp với Gson để gọi REST API JSON trong Android Java?",
+        "options": [
+          "Retrofit",
+          "Room",
+          "Glide",
+          "WorkManager"
+        ],
+        "correctOption": 0,
+        "explanation": "Retrofit chuyển khai báo interface Java thành HTTP request và tự parse JSON qua Gson.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_08_q5",
+        "questionText": "Tại sao không được thực hiện gọi mạng HTTP trực tiếp trên Main Thread trong Android?",
+        "options": [
+          "Gây treo giao diện (ANR) và ném NetworkOnMainThreadException",
+          "Không thể gửi header JSON",
+          "Làm giảm dung lượng pin xuống 0%",
+          "Android chỉ cho phép gọi mạng bằng SQLite"
+        ],
+        "correctOption": 0,
+        "explanation": "Main Thread chỉ dành vẽ UI 60fps; I/O mạng phải chạy bất đồng bộ ở background thread.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_09",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Python Cơ bản đến Ứng dụng",
+    "description": "Kiểu dữ liệu, List Comprehension, Decorator và xử lý dữ liệu.",
+    "category": "Lập trình & Thuật toán",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000480000,
+    "questions": [
+      {
+        "id": "catalog_09_q1",
+        "questionText": "Kiểu dữ liệu nào sau đây trong Python là bất biến (Immutable)?",
+        "options": [
+          "tuple",
+          "list",
+          "dict",
+          "set"
+        ],
+        "correctOption": 0,
+        "explanation": "Tuple không thể thêm, xóa hay thay đổi phần tử sau khi khởi tạo.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_09_q2",
+        "questionText": "Biểu thức [x * 2 for x in range(3)] trong Python trả về kết quả nào?",
+        "options": [
+          "[0, 2, 4]",
+          "[2, 4, 6]",
+          "[0, 1, 2]",
+          "(0, 2, 4)"
+        ],
+        "correctOption": 0,
+        "explanation": "range(3) sinh 0, 1, 2; nhân đôi từng phần tử cho ra [0, 2, 4].",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_09_q3",
+        "questionText": "Từ khóa nào dùng để định nghĩa một hàm sinh (Generator) trả về giá trị từng bước?",
+        "options": [
+          "yield",
+          "return_next",
+          "async",
+          "lambda"
+        ],
+        "correctOption": 0,
+        "explanation": "yield tạm dừng hàm và trả từng phần tử khi duyệt, tiết kiệm bộ nhớ.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_09_q4",
+        "questionText": "Toán tử // trong Python thực hiện phép tính gì?",
+        "options": [
+          "Chia lấy phần nguyên (Floor Division)",
+          "Chia lấy dư",
+          "Lũy thừa",
+          "Comment một dòng"
+        ],
+        "correctOption": 0,
+        "explanation": "Ví dụ 7 // 2 cho kết quả 3; phép chia lấy dư là %.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_09_q5",
+        "questionText": "Câu lệnh nào mở tệp tin an toàn và tự động đóng tệp ngay cả khi có ngoại lệ?",
+        "options": [
+          "with open('data.txt', 'r') as f:",
+          "open('data.txt')",
+          "file.read_auto('data.txt')",
+          "try_open('data.txt')"
+        ],
+        "correctOption": 0,
+        "explanation": "Context Manager (with) đảm bảo gọi __exit__() để đóng tài nguyên sạch sẽ.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_10",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Phát triển Web HTML, CSS & JS",
+    "description": "DOM, Flexbox/Grid, Promise/Async-Await và sự kiện trình duyệt.",
+    "category": "Lập trình & Thuật toán",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765000540000,
+    "questions": [
+      {
+        "id": "catalog_10_q1",
+        "questionText": "Thuộc tính CSS nào kích hoạt bố cục lưới hai chiều (hàng và cột)?",
+        "options": [
+          "display: grid",
+          "display: block",
+          "position: sticky",
+          "float: left"
+        ],
+        "correctOption": 0,
+        "explanation": "CSS Grid quản lý đồng thời cả hàng và cột linh hoạt.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_10_q2",
+        "questionText": "Trong JavaScript, kết quả của biểu thức typeof null là gì?",
+        "options": [
+          "\"object\"",
+          "\"null\"",
+          "\"undefined\"",
+          "\"boolean\""
+        ],
+        "correctOption": 0,
+        "explanation": "Đây là đặc điểm lịch sử nổi tiếng từ phiên bản đầu của JavaScript.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_10_q3",
+        "questionText": "Từ khóa await trong JavaScript chỉ có thể sử dụng hợp lệ bên trong đâu?",
+        "options": [
+          "Hàm khai báo async (hoặc top-level ES module)",
+          "Mọi vòng lặp for đồng bộ",
+          "Bên trong file CSS",
+          "Trong thẻ HTML <title>"
+        ],
+        "correctOption": 0,
+        "explanation": "await tạm dừng hàm async cho đến khi Promise hoàn tất hoặc bị từ chối.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_10_q4",
+        "questionText": "Thẻ HTML5 nào mang ngữ nghĩa chứa thanh điều hướng chính của trang web?",
+        "options": [
+          "<nav>",
+          "<div>",
+          "<span>",
+          "<marquee>"
+        ],
+        "correctOption": 0,
+        "explanation": "Semantic HTML dùng <nav> giúp trình đọc màn hình và SEO hiểu cấu trúc trang.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_10_q5",
+        "questionText": "Phương thức nào chuyển một đối tượng JavaScript thành chuỗi JSON?",
+        "options": [
+          "JSON.stringify()",
+          "JSON.parse()",
+          "Object.toJson()",
+          "String.encode()"
+        ],
+        "correctOption": 0,
+        "explanation": "JSON.stringify() tuần tự hóa object sang chuỗi; JSON.parse() làm chiều ngược lại.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_11",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Mô hình OSI & Giao thức TCP/IP",
+    "description": "7 tầng OSI, đóng gói dữ liệu, TCP bắt tay 3 bước và UDP.",
+    "category": "Mạng máy tính",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000600000,
+    "questions": [
+      {
+        "id": "catalog_11_q1",
+        "questionText": "Quá trình bắt tay 3 bước thiết lập kết nối TCP diễn ra theo trình tự nào?",
+        "options": [
+          "SYN -> SYN-ACK -> ACK",
+          "ACK -> SYN -> FIN",
+          "SYN -> ACK -> RST",
+          "HELLO -> OK -> START"
+        ],
+        "correctOption": 0,
+        "explanation": "Client gửi SYN, Server đáp SYN-ACK và Client xác nhận ACK.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_11_q2",
+        "questionText": "Tầng nào trong mô hình OSI chịu trách nhiệm định tuyến gói tin giữa các mạng khác nhau?",
+        "options": [
+          "Tầng Mạng (Network - Layer 3)",
+          "Tầng Vật lý (Layer 1)",
+          "Tầng Liên kết dữ liệu (Layer 2)",
+          "Tầng Ứng dụng (Layer 7)"
+        ],
+        "correctOption": 0,
+        "explanation": "Router hoạt động ở Layer 3 sử dụng địa chỉ IP để định tuyến.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_11_q3",
+        "questionText": "Giao thức nào thuộc tầng Giao vận không cần thiết lập kết nối trước và có độ trễ thấp?",
+        "options": [
+          "UDP",
+          "TCP",
+          "HTTP",
+          "FTP"
+        ],
+        "correctOption": 0,
+        "explanation": "UDP (User Datagram Protocol) nhẹ, phù hợp cho game online, VoIP và video livestream.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_11_q4",
+        "questionText": "Địa chỉ MAC (Media Access Control) hoạt động ở tầng nào của mô hình OSI?",
+        "options": [
+          "Tầng Liên kết dữ liệu (Data Link - Layer 2)",
+          "Tầng Mạng (Layer 3)",
+          "Tầng Phiên (Layer 5)",
+          "Tầng Trình diễn (Layer 6)"
+        ],
+        "correctOption": 0,
+        "explanation": "Switch dùng địa chỉ MAC 48-bit ở Layer 2 để chuyển khung (frame) trong mạng LAN.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_11_q5",
+        "questionText": "Đơn vị dữ liệu giao thức (PDU) ở tầng Giao vận (Transport) thường được gọi là gì?",
+        "options": [
+          "Segment (hoặc Datagram)",
+          "Frame",
+          "Packet",
+          "Bit"
+        ],
+        "correctOption": 0,
+        "explanation": "TCP tạo Segment, IP tạo Packet, Ethernet tạo Frame.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_12",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Chia mạng con Subnetting IPv4",
+    "description": "Địa chỉ IP, Subnet Mask, CIDR và kỹ thuật VLSM.",
+    "category": "Mạng máy tính",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000660000,
+    "questions": [
+      {
+        "id": "catalog_12_q1",
+        "questionText": "Mạng con 192.168.1.0/24 có bao nhiêu địa chỉ IP khả dụng để gán cho thiết bị (host)?",
+        "options": [
+          "254",
+          "256",
+          "255",
+          "128"
+        ],
+        "correctOption": 0,
+        "explanation": "2^8 - 2 = 254 host (trừ địa chỉ mạng .0 và broadcast .255).",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_12_q2",
+        "questionText": "Subnet Mask dạng thập phân tương ứng với tiền tố CIDR /26 là gì?",
+        "options": [
+          "255.255.255.192",
+          "255.255.255.128",
+          "255.255.255.224",
+          "255.255.255.240"
+        ],
+        "correctOption": 0,
+        "explanation": "2 bit mượn ở octet cuối có giá trị 128 + 64 = 192.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_12_q3",
+        "questionText": "Địa chỉ IP 127.0.0.1 được dành riêng cho mục đích nào?",
+        "options": [
+          "Loopback (kiểm tra ngăn xếp mạng trên chính máy cục bộ)",
+          "Default Gateway công cộng",
+          "Địa chỉ Broadcast toàn cầu",
+          "Máy chủ DNS gốc"
+        ],
+        "correctOption": 0,
+        "explanation": "Dải 127.0.0.0/8 là địa chỉ loopback nội bộ (localhost).",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_12_q4",
+        "questionText": "Dải địa chỉ nào sau đây thuộc IP Private (RFC 1918) dùng trong mạng nội bộ?",
+        "options": [
+          "10.0.0.0/8",
+          "8.8.8.0/24",
+          "1.1.1.0/24",
+          "172.64.0.0/16"
+        ],
+        "correctOption": 0,
+        "explanation": "Ba dải IP Private là 10.0.0.0/8, 172.16.0.0/12 và 192.168.0.0/16.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_12_q5",
+        "questionText": "IPv6 có chiều dài địa chỉ là bao nhiêu bit?",
+        "options": [
+          "128 bit",
+          "32 bit",
+          "64 bit",
+          "256 bit"
+        ],
+        "correctOption": 0,
+        "explanation": "IPv6 mở rộng từ 32 bit (IPv4) lên 128 bit, viết bằng 8 nhóm thập lục phân.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_13",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "HTTP, HTTPS, REST & DNS",
+    "description": "Mã trạng thái HTTP, chứng chỉ TLS và cơ chế phân giải tên miền.",
+    "category": "Mạng máy tính",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765000720000,
+    "questions": [
+      {
+        "id": "catalog_13_q1",
+        "questionText": "Cổng (Port) mặc định của giao thức HTTPS là bao nhiêu?",
+        "options": [
+          "443",
+          "80",
+          "22",
+          "53"
+        ],
+        "correctOption": 0,
+        "explanation": "HTTP dùng cổng 80, HTTPS (HTTP qua TLS) dùng cổng 443.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_13_q2",
+        "questionText": "Mã trạng thái HTTP 404 mang ý nghĩa gì?",
+        "options": [
+          "Not Found — Không tìm thấy tài nguyên yêu cầu",
+          "Thành công",
+          "Lỗi nội bộ máy chủ",
+          "Chưa xác thực đăng nhập"
+        ],
+        "correctOption": 0,
+        "explanation": "Nhóm 4xx là lỗi phía client; 404 nghĩa là đường dẫn không tồn tại.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_13_q3",
+        "questionText": "Hệ thống DNS thực hiện chức năng chính nào trên Internet?",
+        "options": [
+          "Phân giải tên miền dễ nhớ sang địa chỉ IP",
+          "Mã hóa toàn bộ ổ cứng",
+          "Nén ảnh PNG",
+          "Cấp phát địa chỉ MAC"
+        ],
+        "correctOption": 0,
+        "explanation": "DNS dịch tên miền như google.com thành địa chỉ IPv4/IPv6 tương ứng.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_13_q4",
+        "questionText": "Phương thức HTTP nào theo chuẩn REST thường dùng để tạo mới một tài nguyên?",
+        "options": [
+          "POST",
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "correctOption": 0,
+        "explanation": "GET để đọc, POST tạo mới, PUT/PATCH cập nhật và DELETE để xóa.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_13_q5",
+        "questionText": "Mã HTTP 500 Internal Server Error biểu thị điều gì?",
+        "options": [
+          "Máy chủ gặp lỗi ngoại lệ khi xử lý yêu cầu",
+          "Trình duyệt bị mất mạng",
+          "Yêu cầu chuyển hướng vĩnh viễn",
+          "Dữ liệu đã được lưu cache"
+        ],
+        "correctOption": 0,
+        "explanation": "Nhóm 5xx cho biết lỗi phát sinh ở phía backend/server.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_14",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "An ninh Mạng & Tường lửa",
+    "description": "Tấn công DDoS, MITM, VPN và nguyên tắc bảo vệ hệ thống mạng.",
+    "category": "Mạng máy tính",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000780000,
+    "questions": [
+      {
+        "id": "catalog_14_q1",
+        "questionText": "Tấn công DDoS (Distributed Denial of Service) nhằm mục tiêu chính nào?",
+        "options": [
+          "Làm quá tải băng thông hoặc tài nguyên khiến dịch vụ ngừng phục vụ",
+          "Đánh cắp mật khẩu bằng bảng tính",
+          "Nâng cấp phiên bản hệ điều hành",
+          "Giảm độ trễ đường truyền"
+        ],
+        "correctOption": 0,
+        "explanation": "DDoS huy động lượng lớn thiết bị gửi lưu lượng ồ ạt gây gián đoạn dịch vụ.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_14_q2",
+        "questionText": "VPN (Virtual Private Network) bảo vệ dữ liệu truyền qua mạng công cộng bằng cách nào?",
+        "options": [
+          "Tạo đường hầm mã hóa giữa thiết bị và máy chủ VPN",
+          "Tắt hoàn toàn giao thức IP",
+          "Xóa lịch sử trình duyệt mỗi phút",
+          "Chỉ cho phép truyền văn bản thuần"
+        ],
+        "correctOption": 0,
+        "explanation": "VPN đóng gói và mã hóa lưu lượng để chống nghe lén trên Wi-Fi công cộng.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_14_q3",
+        "questionText": "Tấn công Man-in-the-Middle (MITM) là hình thức tấn công như thế nào?",
+        "options": [
+          "Kẻ tấn công xen vào giữa hai bên giao tiếp để nghe lén hoặc sửa đổi dữ liệu",
+          "Bẻ khóa mật khẩu ngoại tuyến",
+          "Gửi email quảng cáo hàng loạt",
+          "Tự động tắt máy tính từ xa"
+        ],
+        "correctOption": 0,
+        "explanation": "HTTPS/TLS với chứng chỉ hợp lệ là lớp phòng thủ quan trọng chống MITM.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_14_q4",
+        "questionText": "Thiết bị hoặc phần mềm lọc lưu lượng mạng vào/ra dựa trên tập luật bảo mật gọi là gì?",
+        "options": [
+          "Firewall (Tường lửa)",
+          "Repeater",
+          "Hub",
+          "Modem"
+        ],
+        "correctOption": 0,
+        "explanation": "Firewall kiểm soát kết nối theo địa chỉ IP, cổng, giao thức hoặc nội dung gói tin.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_14_q5",
+        "questionText": "Giao thức nào thay thế Telnet để quản trị máy chủ từ xa một cách bảo mật có mã hóa?",
+        "options": [
+          "SSH (Secure Shell)",
+          "FTP",
+          "HTTP",
+          "SNMPv1"
+        ],
+        "correctOption": 0,
+        "explanation": "SSH chạy mặc định ở cổng 22 và mã hóa toàn bộ phiên làm việc dòng lệnh.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_15",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Mạng không dây Wi-Fi & 5G",
+    "description": "Chuẩn IEEE 802.11, bảo mật WPA3, băng tần và kết nối di động.",
+    "category": "Mạng máy tính",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000840000,
+    "questions": [
+      {
+        "id": "catalog_15_q1",
+        "questionText": "Chuẩn bảo mật Wi-Fi hiện đại và an toàn nhất phổ biến hiện nay là gì?",
+        "options": [
+          "WPA3",
+          "WEP",
+          "Open Wi-Fi",
+          "WPA1"
+        ],
+        "correctOption": 0,
+        "explanation": "WPA3 khắc phục lỗ hổng KRACK và dùng giao thức SAE chống dò mật khẩu ngoại tuyến.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_15_q2",
+        "questionText": "So với băng tần 2.4 GHz, Wi-Fi băng tần 5 GHz có đặc điểm nổi bật nào?",
+        "options": [
+          "Tốc độ cao hơn và ít nhiễu hơn nhưng vùng phủ xuyên tường ngắn hơn",
+          "Phủ sóng xa gấp 5 lần",
+          "Tốc độ chậm hơn đáng kể",
+          "Không hỗ trợ điện thoại Android"
+        ],
+        "correctOption": 0,
+        "explanation": "Tần số cao mang băng thông lớn nhưng suy hao nhanh hơn qua vật cản.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_15_q3",
+        "questionText": "Công nghệ di động 5G nổi bật với ưu thế nào cho ứng dụng thời gian thực?",
+        "options": [
+          "Tốc độ siêu cao và độ trễ cực thấp (chỉ vài mili-giây)",
+          "Chỉ gửi được tin nhắn SMS",
+          "Không cần trạm phát sóng",
+          "Chỉ hoạt động trong bán kính 1 mét"
+        ],
+        "correctOption": 0,
+        "explanation": "5G tối ưu cho IoT, xe tự hành, phẫu thuật từ xa và cloud gaming.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_15_q4",
+        "questionText": "Chuẩn Wi-Fi 6 tương ứng với ký hiệu kỹ thuật IEEE nào?",
+        "options": [
+          "802.11ax",
+          "802.11b",
+          "802.11g",
+          "802.11a"
+        ],
+        "correctOption": 0,
+        "explanation": "Wi-Fi 5 là 802.11ac, Wi-Fi 6 là 802.11ax, Wi-Fi 7 là 802.11be.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_15_q5",
+        "questionText": "Chế độ chia sẻ kết nối Internet từ điện thoại sang laptop qua Wi-Fi gọi là gì?",
+        "options": [
+          "Mobile Hotspot (Điểm phát sóng di động)",
+          "Airplane Mode",
+          "NFC Tap",
+          "Bluetooth Audio"
+        ],
+        "correctOption": 0,
+        "explanation": "Hotspot biến điện thoại thành điểm truy cập Wi-Fi chia sẻ dữ liệu 4G/5G.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_16",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Nhập môn Machine Learning",
+    "description": "Học có giám sát, không giám sát, Overfitting và đánh giá mô hình.",
+    "category": "Trí tuệ nhân tạo",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765000900000,
+    "questions": [
+      {
+        "id": "catalog_16_q1",
+        "questionText": "Bài toán dự đoán giá nhà dựa trên diện tích và vị trí thuộc nhóm nào của Machine Learning?",
+        "options": [
+          "Học có giám sát — Hồi quy (Regression)",
+          "Học không giám sát — Phân cụm",
+          "Học tăng cường",
+          "Nén tệp tin"
+        ],
+        "correctOption": 0,
+        "explanation": "Giá nhà là giá trị số liên tục và có nhãn lịch sử nên thuộc bài toán Hồi quy.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_16_q2",
+        "questionText": "Hiện tượng mô hình học quá khớp dữ liệu huấn luyện nhưng dự đoán kém trên dữ liệu mới gọi là gì?",
+        "options": [
+          "Overfitting",
+          "Underfitting",
+          "Normalization",
+          "Tokenization"
+        ],
+        "correctOption": 0,
+        "explanation": "Overfitting xảy ra khi mô hình học thuộc nhiễu của tập train thay vì quy luật tổng quát.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_16_q3",
+        "questionText": "Thuật toán K-Means thuộc loại học máy nào?",
+        "options": [
+          "Học không giám sát (Unsupervised Learning)",
+          "Học có giám sát",
+          "Học tăng cường",
+          "Học bán tự động"
+        ],
+        "correctOption": 0,
+        "explanation": "K-Means tự phân nhóm dữ liệu chưa gán nhãn thành K cụm gần nhau nhất.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_16_q4",
+        "questionText": "Tại sao cần tách dữ liệu thành tập Train, Validation và Test?",
+        "options": [
+          "Để huấn luyện, tinh chỉnh siêu tham số và đánh giá khách quan khả năng tổng quát hóa",
+          "Để tăng dung lượng lưu trữ",
+          "Để giảm độ chính xác xuống 50%",
+          "Vì Python chỉ đọc được 3 file"
+        ],
+        "correctOption": 0,
+        "explanation": "Tập Test tách biệt giúp đo hiệu năng thực tế trên dữ liệu chưa từng thấy.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_16_q5",
+        "questionText": "Độ đo F1-Score là trung bình điều hòa của hai chỉ số nào?",
+        "options": [
+          "Precision và Recall",
+          "Accuracy và Loss",
+          "Mean và Variance",
+          "Epoch và Batch Size"
+        ],
+        "correctOption": 0,
+        "explanation": "F1-Score cân bằng tốt giữa Precision và Recall, đặc biệt hữu ích khi dữ liệu mất cân bằng.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_17",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Deep Learning & Mạng Neural",
+    "description": "Lan truyền ngược, hàm kích hoạt, CNN, RNN và tối ưu hóa.",
+    "category": "Trí tuệ nhân tạo",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765000960000,
+    "questions": [
+      {
+        "id": "catalog_17_q1",
+        "questionText": "Hàm kích hoạt nào phổ biến nhất trong các lớp ẩn mạng neural hiện đại vì giảm tiêu biến đạo hàm?",
+        "options": [
+          "ReLU (Rectified Linear Unit)",
+          "Step Function",
+          "Hàm hằng số",
+          "Linear thuần"
+        ],
+        "correctOption": 0,
+        "explanation": "ReLU(x) = max(0, x) tính toán rất nhanh và hạn chế bão hòa gradient ở miền dương.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_17_q2",
+        "questionText": "Thuật toán nền tảng giúp tính đạo hàm hàm mất mát theo từng trọng số trong mạng neural là gì?",
+        "options": [
+          "Backpropagation (Lan truyền ngược)",
+          "K-Nearest Neighbors",
+          "Quick Sort",
+          "Dijkstra"
+        ],
+        "correctOption": 0,
+        "explanation": "Backpropagation áp dụng quy tắc dây chuyền (chain rule) từ lớp đầu ra về lớp đầu vào.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_17_q3",
+        "questionText": "Kiến trúc mạng nào được thiết kế chuyên biệt cho xử lý ảnh nhờ phép tích chập?",
+        "options": [
+          "CNN (Convolutional Neural Network)",
+          "Naive Bayes",
+          "Decision Tree",
+          "Linear Regression"
+        ],
+        "correctOption": 0,
+        "explanation": "CNN dùng các bộ lọc tích chập trích xuất đặc trưng không gian như cạnh, góc, hình khối.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_17_q4",
+        "questionText": "Kỹ thuật Dropout trong quá trình huấn luyện mạng sâu nhằm mục đích gì?",
+        "options": [
+          "Giảm hiện tượng Overfitting bằng cách tắt ngẫu nhiên một tỉ lệ nơ-ron",
+          "Tăng gấp đôi số lượng tham số",
+          "Xóa dữ liệu tập test",
+          "Thay thế hoàn toàn hàm loss"
+        ],
+        "correctOption": 0,
+        "explanation": "Dropout buộc mạng học biểu diễn bền vững thay vì phụ thuộc vào vài nơ-ron cố định.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_17_q5",
+        "questionText": "Bộ tối ưu (Optimizer) nào kết hợp động lượng Momentum và tốc độ học thích nghi rất phổ biến?",
+        "options": [
+          "Adam",
+          "Bubble Optimizer",
+          "Static Step",
+          "Random Walk"
+        ],
+        "correctOption": 0,
+        "explanation": "Adam (Adaptive Moment Estimation) hội tụ nhanh và ổn định cho nhiều bài toán Deep Learning.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_18",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Xử lý Ngôn ngữ Tự nhiên (NLP)",
+    "description": "Tokenization, Word Embedding, kiến trúc Transformer và Attention.",
+    "category": "Trí tuệ nhân tạo",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001020000,
+    "questions": [
+      {
+        "id": "catalog_18_q1",
+        "questionText": "Cơ chế cốt lõi giúp kiến trúc Transformer hiểu quan hệ giữa mọi từ trong câu song song là gì?",
+        "options": [
+          "Self-Attention",
+          "Pooling 2D",
+          "Decision Stump",
+          "Sorting"
+        ],
+        "correctOption": 0,
+        "explanation": "Self-Attention tính trọng số liên kết giữa từng token với toàn bộ các token khác trong chuỗi.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_18_q2",
+        "questionText": "Quá trình tách câu văn thành các đơn vị nhỏ (từ hoặc mảnh từ) trước khi đưa vào mô hình ngôn ngữ gọi là gì?",
+        "options": [
+          "Tokenization",
+          "Binarization",
+          "Rasterization",
+          "Compilation"
+        ],
+        "correctOption": 0,
+        "explanation": "Tokenizer chuyển văn bản thành dãy ID số nguyên để mô hình xử lý.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_18_q3",
+        "questionText": "Word Embedding biểu diễn từ ngữ dưới dạng nào để máy tính đo độ tương đồng ngữ nghĩa?",
+        "options": [
+          "Vectơ số thực trong không gian nhiều chiều",
+          "Ảnh bitmap đen trắng",
+          "Một ký tự ASCII duy nhất",
+          "Số nguyên ngẫu nhiên không mang nghĩa"
+        ],
+        "correctOption": 0,
+        "explanation": "Các từ gần nghĩa (như vua - hoàng hậu) có vectơ nằm gần nhau trong không gian embedding.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_18_q4",
+        "questionText": "Bài toán xác định một bình luận khách hàng mang sắc thái Tích cực, Tiêu cực hay Trung lập gọi là gì?",
+        "options": [
+          "Sentiment Analysis (Phân tích cảm xúc)",
+          "Object Detection",
+          "Image Segmentation",
+          "Speech Synthesis"
+        ],
+        "correctOption": 0,
+        "explanation": "Sentiment Analysis là ứng dụng phân loại văn bản kinh điển của NLP.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_18_q5",
+        "questionText": "Kỹ thuật RAG (Retrieval-Augmented Generation) giúp mô hình ngôn ngữ lớn cải thiện điều gì?",
+        "options": [
+          "Truy xuất tri thức ngoài chính xác, giảm bịa đặt thông tin (hallucination)",
+          "Tăng kích thước phông chữ",
+          "Tắt kết nối Internet",
+          "Chuyển ảnh sang âm thanh"
+        ],
+        "correctOption": 0,
+        "explanation": "RAG tìm tài liệu liên quan từ kho tri thức rồi đưa vào ngữ cảnh để AI trả lời chuẩn xác.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_19",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Thị giác Máy tính (Computer Vision)",
+    "description": "Phân loại ảnh, phát hiện vật thể YOLO, phân đoạn và OCR.",
+    "category": "Trí tuệ nhân tạo",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765001080000,
+    "questions": [
+      {
+        "id": "catalog_19_q1",
+        "questionText": "Bài toán vừa xác định loại vật thể vừa vẽ khung bao (bounding box) vị trí vật thể trong ảnh gọi là gì?",
+        "options": [
+          "Object Detection (Phát hiện vật thể)",
+          "Image Classification",
+          "Text Summarization",
+          "Clustering"
+        ],
+        "correctOption": 0,
+        "explanation": "Các họ mô hình như YOLO hay Faster R-CNN chuyên giải bài toán Object Detection.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_19_q2",
+        "questionText": "Công nghệ trích xuất chữ viết từ ảnh chụp tài liệu hoặc hóa đơn được viết tắt là gì?",
+        "options": [
+          "OCR (Optical Character Recognition)",
+          "DNS",
+          "SQL",
+          "VPN"
+        ],
+        "correctOption": 0,
+        "explanation": "OCR chuyển ký tự trên ảnh quét thành văn bản số có thể tìm kiếm và chỉnh sửa.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_19_q3",
+        "questionText": "Semantic Segmentation khác Object Detection ở điểm nào?",
+        "options": [
+          "Gán nhãn phân loại đến từng điểm ảnh (pixel) thay vì chỉ vẽ khung chữ nhật",
+          "Chỉ hoạt động với ảnh đen trắng",
+          "Không dùng mạng neural",
+          "Chỉ đếm số màu trong ảnh"
+        ],
+        "correctOption": 0,
+        "explanation": "Segmentation khoanh vùng chính xác đường biên vật thể ở cấp độ pixel.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_19_q4",
+        "questionText": "Kỹ thuật lật ngang, xoay nhẹ hoặc đổi độ sáng ảnh huấn luyện để làm giàu dữ liệu gọi là gì?",
+        "options": [
+          "Data Augmentation",
+          "Data Deletion",
+          "Quantization",
+          "Pruning"
+        ],
+        "correctOption": 0,
+        "explanation": "Data Augmentation tăng tính đa dạng dữ liệu và giảm Overfitting hiệu quả.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_19_q5",
+        "questionText": "Thư viện mã nguồn mở kinh điển cho xử lý ảnh và thị giác máy tính trên Python/C++ là gì?",
+        "options": [
+          "OpenCV",
+          "Retrofit",
+          "Express.js",
+          "Bootstrap"
+        ],
+        "correctOption": 0,
+        "explanation": "OpenCV cung cấp hàng trăm thuật toán xử lý ảnh, lọc nhiễu, nhận diện biên và camera.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_20",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Kỹ thuật Prompt & Ứng dụng AI",
+    "description": "Cách đặt câu lệnh hiệu quả, Few-shot, Structured Output và đạo đức AI.",
+    "category": "Trí tuệ nhân tạo",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001140000,
+    "questions": [
+      {
+        "id": "catalog_20_q1",
+        "questionText": "Kỹ thuật đưa 2-3 ví dụ mẫu đầu vào/đầu ra ngay trong prompt để AI học theo định dạng gọi là gì?",
+        "options": [
+          "Few-shot Prompting",
+          "Zero-shot Training",
+          "Fine-tuning cứng",
+          "Overclocking"
+        ],
+        "correctOption": 0,
+        "explanation": "Few-shot hướng dẫn AI nắm chính xác phong cách và cấu trúc kết quả mong muốn.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_20_q2",
+        "questionText": "Yêu cầu AI trình bày suy luận từng bước trước khi chốt đáp án cuối gọi là kỹ thuật gì?",
+        "options": [
+          "Chain-of-Thought (CoT)",
+          "Random Sampling",
+          "Blind Guessing",
+          "Drop-out"
+        ],
+        "correctOption": 0,
+        "explanation": "Chain-of-Thought cải thiện đáng kể độ chính xác ở các bài toán logic và toán học.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_20_q3",
+        "questionText": "Hiện tượng AI tạo ra thông tin nghe rất hợp lý nhưng hoàn toàn sai sự thật gọi là gì?",
+        "options": [
+          "Hallucination (Ảo giác AI)",
+          "Compilation Error",
+          "Memory Leak",
+          "Deadlock"
+        ],
+        "correctOption": 0,
+        "explanation": "Luôn cần kiểm chứng nguồn hoặc dùng RAG khi xử lý dữ liệu thực tế quan trọng.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_20_q4",
+        "questionText": "Tham số Temperature gần 0 khi gọi API mô hình AI tạo ra hiệu ứng gì?",
+        "options": [
+          "Câu trả lời nhất quán, ít ngẫu nhiên và bám sát xác suất cao nhất",
+          "Câu trả lời hoàn toàn ngẫu nhiên khó đoán",
+          "Tăng gấp đôi số từ",
+          "Tắt chế độ tiếng Việt"
+        ],
+        "correctOption": 0,
+        "explanation": "Temperature thấp lý tưởng cho xuất JSON, code và câu hỏi kiến thức chuẩn xác.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_20_q5",
+        "questionText": "Structured Output (JSON Schema) khi tích hợp AI vào ứng dụng di động giúp ích gì nhất?",
+        "options": [
+          "Đảm bảo dữ liệu trả về đúng cấu trúc trường để app parse ổn định",
+          "Làm ảnh sắc nét hơn",
+          "Giảm giá cước 4G",
+          "Tự động xuất bản lên Play Store"
+        ],
+        "correctOption": 0,
+        "explanation": "JSON Schema loại bỏ lỗi parse văn bản tự do khi đổ dữ liệu AI vào giao diện app.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_21",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Ngữ pháp TOEIC Trọng tâm",
+    "description": "Thì động từ, câu điều kiện, bị động và mệnh đề quan hệ.",
+    "category": "Tiếng Anh",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001200000,
+    "questions": [
+      {
+        "id": "catalog_21_q1",
+        "questionText": "Chọn đáp án đúng: By the time the manager arrived, the team ___ the final report.",
+        "options": [
+          "had finished",
+          "has finished",
+          "finishes",
+          "will finish"
+        ],
+        "correctOption": 0,
+        "explanation": "Hành động xảy ra trước một mốc quá khứ (arrived) dùng thì Quá khứ hoàn thành (had + V3).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_21_q2",
+        "questionText": "Chọn đáp án đúng: If I ___ more time yesterday, I would have reviewed the slides.",
+        "options": [
+          "had had",
+          "have",
+          "had",
+          "would have"
+        ],
+        "correctOption": 0,
+        "explanation": "Câu điều kiện loại 3 diễn tả giả thiết trái quá khứ: If + S + had + V3, S + would have + V3.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_21_q3",
+        "questionText": "Chọn giới từ đúng: The project deadline is strictly ___ Friday afternoon.",
+        "options": [
+          "on",
+          "in",
+          "at",
+          "between"
+        ],
+        "correctOption": 0,
+        "explanation": "Dùng 'on' cho các ngày trong tuần hoặc buổi cụ thể của một ngày.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_21_q4",
+        "questionText": "Chọn từ loại đúng: The new system operates much more ___ than the old version.",
+        "options": [
+          "efficiently",
+          "efficient",
+          "efficiency",
+          "effect"
+        ],
+        "correctOption": 0,
+        "explanation": "Bổ nghĩa cho động từ thường 'operates' cần trạng từ 'efficiently'.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_21_q5",
+        "questionText": "Chọn đáp án đúng: Neither the developers nor the designer ___ ready for the demo yet.",
+        "options": [
+          "is",
+          "are",
+          "were",
+          "be"
+        ],
+        "correctOption": 0,
+        "explanation": "Với Neither... nor..., động từ chia theo chủ ngữ gần nhất ('the designer' số ít -> is).",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_22",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Từ vựng Giao tiếp Công sở",
+    "description": "Từ vựng email, họp nhóm, dự án và đàm phán nơi làm việc.",
+    "category": "Tiếng Anh",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765001260000,
+    "questions": [
+      {
+        "id": "catalog_22_q1",
+        "questionText": "Từ 'Agenda' trong ngữ cảnh một cuộc họp công ty có nghĩa là gì?",
+        "options": [
+          "Chương trình nghị sự / danh sách nội dung họp",
+          "Biên lai thanh toán",
+          "Hợp đồng thuê nhà",
+          "Phần mềm chống virus"
+        ],
+        "correctOption": 0,
+        "explanation": "Agenda liệt kê các chủ đề cần thảo luận theo thứ tự trong cuộc họp.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_22_q2",
+        "questionText": "Cụm từ 'ASAP' thường thấy trong email công việc là viết tắt của gì?",
+        "options": [
+          "As Soon As Possible",
+          "Always Send A Proposal",
+          "After Saturday Afternoon Party",
+          "All Systems Are Pending"
+        ],
+        "correctOption": 0,
+        "explanation": "ASAP nghĩa là 'càng sớm càng tốt'.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_22_q3",
+        "questionText": "Từ nào đồng nghĩa gần nhất với 'Postpone'?",
+        "options": [
+          "Delay / Put off",
+          "Accelerate",
+          "Cancel forever",
+          "Confirm"
+        ],
+        "correctOption": 0,
+        "explanation": "Postpone = hoãn sang thời điểm muộn hơn (delay / put off).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_22_q4",
+        "questionText": "'Deadline' trong quản lý công việc chỉ điều gì?",
+        "options": [
+          "Hạn chót phải hoàn thành nhiệm vụ",
+          "Ngày nghỉ lễ",
+          "Đường dây điện thoại",
+          "Bản nháp đầu tiên"
+        ],
+        "correctOption": 0,
+        "explanation": "Meeting a deadline nghĩa là hoàn thành công việc đúng thời hạn.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_22_q5",
+        "questionText": "Khi muốn đính kèm tệp trong email tiếng Anh, bạn thường viết câu nào?",
+        "options": [
+          "Please find the attached file for your review.",
+          "Please eat the file below.",
+          "I am closing the window now.",
+          "The file is running outside."
+        ],
+        "correctOption": 0,
+        "explanation": "'Please find the attached file...' là mẫu câu chuyên nghiệp chuẩn mực trong email.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_23",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Phrasal Verbs Thông dụng",
+    "description": "Các cụm động từ xuất hiện thường xuyên trong giao tiếp & bài thi.",
+    "category": "Tiếng Anh",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001320000,
+    "questions": [
+      {
+        "id": "catalog_23_q1",
+        "questionText": "Cụm động từ 'give up' có nghĩa là gì?",
+        "options": [
+          "Từ bỏ",
+          "Tặng quà sinh nhật",
+          "Thức dậy sớm",
+          "Tăng âm lượng"
+        ],
+        "correctOption": 0,
+        "explanation": "Ví dụ: Never give up on your dreams.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_23_q2",
+        "questionText": "Chọn cụm đúng: We ran ___ of coffee, so I need to buy some more.",
+        "options": [
+          "out",
+          "over",
+          "into",
+          "away"
+        ],
+        "correctOption": 0,
+        "explanation": "Run out of something = cạn kiệt, hết sạch thứ gì đó.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_23_q3",
+        "questionText": "Nghĩa của cụm từ 'look forward to' là gì?",
+        "options": [
+          "Mong chờ, háo hức điều gì sắp tới",
+          "Nhìn lại quá khứ",
+          "Tìm kiếm trong từ điển",
+          "Chăm sóc trẻ nhỏ"
+        ],
+        "correctOption": 0,
+        "explanation": "Lưu ý sau 'look forward to' là danh từ hoặc V-ing.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_23_q4",
+        "questionText": "Cụm động từ 'figure out' mang nghĩa nào?",
+        "options": [
+          "Tìm ra lời giải, hiểu ra vấn đề",
+          "Tắt đèn",
+          "Đi dạo ngoài trời",
+          "Quên mất lịch hẹn"
+        ],
+        "correctOption": 0,
+        "explanation": "Ví dụ: Let's figure out how to fix this bug.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_23_q5",
+        "questionText": "Chọn cụm đúng: Please ___ on a second while I check your order.",
+        "options": [
+          "hold",
+          "take",
+          "break",
+          "turn"
+        ],
+        "correctOption": 0,
+        "explanation": "Hold on = chờ một chút.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_24",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Tiếng Anh Chuyên ngành CNTT",
+    "description": "Thuật ngữ lập trình, gỡ lỗi, triển khai và kiến trúc phần mềm.",
+    "category": "Tiếng Anh",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001380000,
+    "questions": [
+      {
+        "id": "catalog_24_q1",
+        "questionText": "Từ 'Debugging' trong phát triển phần mềm có nghĩa là gì?",
+        "options": [
+          "Tìm kiếm và sửa lỗi trong mã nguồn",
+          "Thiết kế logo",
+          "Cài đặt màn hình mới",
+          "Tăng độ sáng bàn phím"
+        ],
+        "correctOption": 0,
+        "explanation": "Bug là lỗi phần mềm; debugging là quy trình truy vết và khắc phục lỗi.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_24_q2",
+        "questionText": "'Scalability' của một hệ thống backend chỉ khả năng nào?",
+        "options": [
+          "Khả năng mở rộng chịu tải khi số lượng người dùng tăng mạnh",
+          "Độ phân giải màn hình",
+          "Kích thước tệp tin âm thanh",
+          "Tốc độ gõ phím"
+        ],
+        "correctOption": 0,
+        "explanation": "Hệ thống có scalability tốt mở rộng ngang/dọc mượt mà mà không sập.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_24_q3",
+        "questionText": "'Deprecated' trong tài liệu API cảnh báo điều gì?",
+        "options": [
+          "Tính năng/hàm đã lỗi thời, không nên dùng và có thể bị gỡ trong tương lai",
+          "Tính năng mới nhất nên ưu tiên dùng",
+          "Mã nguồn bị mã hóa",
+          "Chỉ chạy trên máy tính bảng"
+        ],
+        "correctOption": 0,
+        "explanation": "Nhà phát triển nên chuyển sang API thay thế khi thấy nhãn Deprecated.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_24_q4",
+        "questionText": "'Latency' trong truyền thông mạng đề cập tới yếu tố nào?",
+        "options": [
+          "Độ trễ truyền tín hiệu giữa hai điểm",
+          "Dung lượng ổ cứng còn trống",
+          "Số lượng màu sắc",
+          "Độ bền pin"
+        ],
+        "correctOption": 0,
+        "explanation": "Latency thấp giúp trò chơi thời gian thực phản hồi tức thì.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_24_q5",
+        "questionText": "'Open-source' dùng để mô tả phần mềm có đặc điểm nào?",
+        "options": [
+          "Mã nguồn được công khai cho phép xem, sửa và đóng góp theo giấy phép",
+          "Không cần hệ điều hành",
+          "Chỉ chạy khi có Wi-Fi công cộng",
+          "Bắt buộc trả phí theo giờ"
+        ],
+        "correctOption": 0,
+        "explanation": "Linux, Android AOSP, Git và Python đều là các dự án mã nguồn mở tiêu biểu.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_25",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Từ vựng IELTS Academic",
+    "description": "Từ vựng học thuật band 7.0+ và cấu trúc viết luận nâng cao.",
+    "category": "Tiếng Anh",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765001440000,
+    "questions": [
+      {
+        "id": "catalog_25_q1",
+        "questionText": "Từ học thuật 'Ubiquitous' mang ý nghĩa gì?",
+        "options": [
+          "Phổ biến có mặt ở khắp mọi nơi",
+          "Cực kỳ hiếm gặp",
+          "Lỗi thời không còn dùng",
+          "Gây tranh cãi gay gắt"
+        ],
+        "correctOption": 0,
+        "explanation": "Ví dụ: Smartphones have become ubiquitous in modern education.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_25_q2",
+        "questionText": "Từ nào đồng nghĩa gần nhất với 'Mitigate'?",
+        "options": [
+          "Alleviate / Reduce severity",
+          "Worsen",
+          "Ignore completely",
+          "Multiply"
+        ],
+        "correctOption": 0,
+        "explanation": "Mitigate risks = giảm nhẹ mức độ nghiêm trọng của rủi ro.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_25_q3",
+        "questionText": "Cụm từ nối 'Nevertheless' dùng để diễn đạt quan hệ ý nghĩa nào?",
+        "options": [
+          "Tương phản / Tuy nhiên",
+          "Bổ sung tương đồng",
+          "Nguyên nhân trực tiếp",
+          "Liệt kê ví dụ"
+        ],
+        "correctOption": 0,
+        "explanation": "Nevertheless đồng nghĩa với However, dùng nối hai vế tương phản.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_25_q4",
+        "questionText": "Tính từ 'Sustainable' trong chủ đề môi trường & kinh tế nghĩa là gì?",
+        "options": [
+          "Bền vững, duy trì lâu dài không cạn kiệt tài nguyên",
+          "Tạm thời trong vài ngày",
+          "Đắt đỏ xa xỉ",
+          "Khó tiếp cận"
+        ],
+        "correctOption": 0,
+        "explanation": "Sustainable development = phát triển bền vững.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_25_q5",
+        "questionText": "Động từ 'Corroborate' trong văn viết học thuật có nghĩa là gì?",
+        "options": [
+          "Củng cố, xác nhận thêm bằng chứng cho một giả thuyết",
+          "Bác bỏ hoàn toàn",
+          "Dịch sang ngôn ngữ khác",
+          "Tóm tắt ngắn gọn"
+        ],
+        "correctOption": 0,
+        "explanation": "Ví dụ: Recent experiments corroborate the earlier findings.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_26",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Giải tích: Đạo hàm & Tích phân",
+    "description": "Công thức đạo hàm cơ bản, cực trị hàm số và tích phân xác định.",
+    "category": "Toán học",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001500000,
+    "questions": [
+      {
+        "id": "catalog_26_q1",
+        "questionText": "Đạo hàm của hàm số f(x) = x³ + 2x theo biến x là gì?",
+        "options": [
+          "3x² + 2",
+          "x² + 2",
+          "3x³ + 2",
+          "6x"
+        ],
+        "correctOption": 0,
+        "explanation": "Áp dụng (x^n)' = n·x^(n-1) nên (x³)' = 3x² và (2x)' = 2.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_26_q2",
+        "questionText": "Đạo hàm của hàm số y = sin(x) là gì?",
+        "options": [
+          "cos(x)",
+          "-cos(x)",
+          "-sin(x)",
+          "tan(x)"
+        ],
+        "correctOption": 0,
+        "explanation": "(sin x)' = cos x và (cos x)' = -sin x.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_26_q3",
+        "questionText": "Giá trị tích phân xác định của 2x trên đoạn [0, 3] bằng bao nhiêu?",
+        "options": [
+          "9",
+          "6",
+          "3",
+          "18"
+        ],
+        "correctOption": 0,
+        "explanation": "Nguyên hàm của 2x là x²; thay cận từ 0 đến 3 được 3² - 0² = 9.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_26_q4",
+        "questionText": "Đạo hàm của hàm mũ tự nhiên f(x) = e^x bằng gì?",
+        "options": [
+          "e^x",
+          "x·e^(x-1)",
+          "ln(x)",
+          "1/x"
+        ],
+        "correctOption": 0,
+        "explanation": "Hàm e^x có đặc tính đặc biệt là đạo hàm bằng chính nó.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_26_q5",
+        "questionText": "Điều kiện cần để hàm khả vi f(x) đạt cực trị tại điểm trong x₀ là gì?",
+        "options": [
+          "f'(x₀) = 0",
+          "f(x₀) = 0",
+          "f''(x₀) = 1",
+          "x₀ = 0"
+        ],
+        "correctOption": 0,
+        "explanation": "Theo định lý Fermat, tại điểm cực trị trong miền xác định thì đạo hàm triệt tiêu.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_27",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Đại số Tuyến tính & Ma trận",
+    "description": "Định thức, ma trận nghịch đảo, hạng ma trận và trị riêng.",
+    "category": "Toán học",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001560000,
+    "questions": [
+      {
+        "id": "catalog_27_q1",
+        "questionText": "Định thức của ma trận vuông 2×2 [[3, 2], [1, 4]] bằng bao nhiêu?",
+        "options": [
+          "10",
+          "14",
+          "8",
+          "5"
+        ],
+        "correctOption": 0,
+        "explanation": "det = 3×4 - 2×1 = 12 - 2 = 10.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_27_q2",
+        "questionText": "Ma trận vuông A khả nghịch khi và chỉ khi điều kiện nào thỏa mãn?",
+        "options": [
+          "det(A) ≠ 0",
+          "det(A) = 0",
+          "Mọi phần tử đều dương",
+          "Ma trận phải đối xứng"
+        ],
+        "correctOption": 0,
+        "explanation": "Định thức khác 0 tương đương các hàng/cột độc lập tuyến tính nên tồn tại A⁻¹.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_27_q3",
+        "questionText": "Tích vô hướng của hai vectơ u = (1, 2, -1) và v = (3, 0, 3) bằng bao nhiêu?",
+        "options": [
+          "0",
+          "6",
+          "3",
+          "-3"
+        ],
+        "correctOption": 0,
+        "explanation": "1×3 + 2×0 + (-1)×3 = 3 + 0 - 3 = 0 (hai vectơ trực giao).",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_27_q4",
+        "questionText": "Ma trận đơn vị I cấp n có tính chất nào sau đây?",
+        "options": [
+          "Các phần tử trên đường chéo chính bằng 1, còn lại bằng 0",
+          "Mọi phần tử đều bằng 1",
+          "Mọi phần tử đều bằng 0",
+          "Định thức bằng 0"
+        ],
+        "correctOption": 0,
+        "explanation": "Ma trận đơn vị là phần tử trung hòa của phép nhân ma trận: A·I = I·A = A.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_27_q5",
+        "questionText": "Nếu A là ma trận 2×3 và B là ma trận 3×4 thì tích AB có kích thước bao nhiêu?",
+        "options": [
+          "2×4",
+          "3×3",
+          "4×2",
+          "Không nhân được"
+        ],
+        "correctOption": 0,
+        "explanation": "Nhân ma trận (m×n)·(n×p) tạo ra ma trận kích thước m×p.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_28",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Xác suất & Thống kê Ứng dụng",
+    "description": "Biến cố, kỳ vọng, phương sai và phân phối chuẩn.",
+    "category": "Toán học",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765001620000,
+    "questions": [
+      {
+        "id": "catalog_28_q1",
+        "questionText": "Tung một con xúc xắc cân đối 6 mặt một lần, xác suất ra mặt số chẵn là bao nhiêu?",
+        "options": [
+          "1/2",
+          "1/3",
+          "1/6",
+          "2/3"
+        ],
+        "correctOption": 0,
+        "explanation": "Có 3 mặt chẵn {2, 4, 6} trên tổng số 6 kết quả đồng khả năng: 3/6 = 1/2.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_28_q2",
+        "questionText": "Nếu hai biến cố A và B độc lập với P(A) = 0.5 và P(B) = 0.4 thì P(A ∩ B) bằng bao nhiêu?",
+        "options": [
+          "0.2",
+          "0.9",
+          "0.1",
+          "0.45"
+        ],
+        "correctOption": 0,
+        "explanation": "Với hai biến cố độc lập, P(A ∩ B) = P(A)·P(B) = 0.5 × 0.4 = 0.2.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_28_q3",
+        "questionText": "Số trung vị (Median) của tập số liệu [2, 5, 7, 10, 50] là giá trị nào?",
+        "options": [
+          "7",
+          "14.8",
+          "10",
+          "5"
+        ],
+        "correctOption": 0,
+        "explanation": "Trung vị là phần tử chính giữa của dãy đã sắp xếp, ít bị ảnh hưởng bởi ngoại lai.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_28_q4",
+        "questionText": "Độ lệch chuẩn (Standard Deviation) có quan hệ thế nào với Phương sai (Variance)?",
+        "options": [
+          "Là căn bậc hai của phương sai",
+          "Bằng bình phương của phương sai",
+          "Bằng một nửa phương sai",
+          "Luôn nhỏ hơn 0"
+        ],
+        "correctOption": 0,
+        "explanation": "Độ lệch chuẩn σ = √(Variance), có cùng đơn vị đo với dữ liệu gốc.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_28_q5",
+        "questionText": "Trong phân phối chuẩn tắc N(0, 1), giá trị kỳ vọng và độ lệch chuẩn lần lượt là?",
+        "options": [
+          "0 và 1",
+          "1 và 0",
+          "0.5 và 0.5",
+          "1 và 1"
+        ],
+        "correctOption": 0,
+        "explanation": "Phân phối chuẩn tắc có tâm đối xứng tại μ = 0 và độ lệch chuẩn σ = 1.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_29",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Toán rời rạc & Lý thuyết Đồ thị",
+    "description": "Logic mệnh đề, tổ hợp, đồ thị Euler và đường đi ngắn nhất.",
+    "category": "Toán học",
+    "difficulty": "hard",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001680000,
+    "questions": [
+      {
+        "id": "catalog_29_q1",
+        "questionText": "Thuật toán nào tìm đường đi ngắn nhất từ một đỉnh tới mọi đỉnh khác trên đồ thị trọng số không âm?",
+        "options": [
+          "Dijkstra",
+          "Kruskal",
+          "Prim",
+          "DFS thuần"
+        ],
+        "correctOption": 0,
+        "explanation": "Dijkstra sử dụng hàng đợi ưu tiên chọn đỉnh có khoảng cách nhỏ nhất ở mỗi bước.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_29_q2",
+        "questionText": "Một cây (Tree) vô hướng có n đỉnh thì luôn có chính xác bao nhiêu cạnh?",
+        "options": [
+          "n - 1",
+          "n",
+          "n + 1",
+          "2n"
+        ],
+        "correctOption": 0,
+        "explanation": "Cây là đồ thị liên thông không chu trình, luôn có đúng n - 1 cạnh.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_29_q3",
+        "questionText": "Số cách chọn 2 học sinh từ nhóm 5 học sinh (không tính thứ tự) là bao nhiêu?",
+        "options": [
+          "10",
+          "20",
+          "25",
+          "5"
+        ],
+        "correctOption": 0,
+        "explanation": "Tổ hợp C(5, 2) = 5! / (2!·3!) = 10.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_29_q4",
+        "questionText": "Theo luật De Morgan, phủ định của mệnh đề (P ∧ Q) tương đương với gì?",
+        "options": [
+          "(¬P ∨ ¬Q)",
+          "(¬P ∧ ¬Q)",
+          "(P ∨ Q)",
+          "(P → Q)"
+        ],
+        "correctOption": 0,
+        "explanation": "Phủ định của phép VÀ trở thành phép HOẶC của các mệnh đề phủ định.",
+        "timeLimitSec": 25
+      },
+      {
+        "id": "catalog_29_q5",
+        "questionText": "Đồ thị liên thông vô hướng có chu trình Euler khi và chỉ khi nào?",
+        "options": [
+          "Mọi đỉnh đều có bậc chẵn",
+          "Có đúng 3 đỉnh bậc lẻ",
+          "Không có cạnh nào",
+          "Đồ thị là cây"
+        ],
+        "correctOption": 0,
+        "explanation": "Định lý Euler: tất cả đỉnh bậc chẵn thì tồn tại chu trình đi qua mỗi cạnh đúng một lần.",
+        "timeLimitSec": 25
+      }
+    ]
+  },
+  {
+    "id": "catalog_30",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Hình học & Lượng giác Cơ bản",
+    "description": "Định lý Pythagoras, đường tròn lượng giác và diện tích khối.",
+    "category": "Toán học",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001740000,
+    "questions": [
+      {
+        "id": "catalog_30_q1",
+        "questionText": "Một tam giác vuông có hai cạnh góc vuông dài 3 cm và 4 cm thì cạnh huyền dài bao nhiêu?",
+        "options": [
+          "5 cm",
+          "6 cm",
+          "7 cm",
+          "4.5 cm"
+        ],
+        "correctOption": 0,
+        "explanation": "Theo định lý Pythagoras: √(3² + 4²) = √25 = 5 cm.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_30_q2",
+        "questionText": "Tổng ba góc trong của một tam giác phẳng luôn bằng bao nhiêu độ?",
+        "options": [
+          "180°",
+          "90°",
+          "360°",
+          "270°"
+        ],
+        "correctOption": 0,
+        "explanation": "Trong hình học Euclid, tổng ba góc trong mọi tam giác bằng 180° (π rad).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_30_q3",
+        "questionText": "Giá trị của đẳng thức sin²(x) + cos²(x) luôn bằng bao nhiêu?",
+        "options": [
+          "1",
+          "0",
+          "2",
+          "sin(2x)"
+        ],
+        "correctOption": 0,
+        "explanation": "Đây là hằng đẳng thức lượng giác cơ bản nhất suy từ đường tròn đơn vị.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_30_q4",
+        "questionText": "Công thức tính diện tích hình tròn có bán kính R là gì?",
+        "options": [
+          "π · R²",
+          "2 · π · R",
+          "π · R",
+          "4 · π · R²"
+        ],
+        "correctOption": 0,
+        "explanation": "Chu vi hình tròn là 2πR, diện tích là πR².",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_30_q5",
+        "questionText": "Thể tích hình lập phương có cạnh bằng 4 cm là bao nhiêu?",
+        "options": [
+          "64 cm³",
+          "16 cm³",
+          "48 cm³",
+          "32 cm³"
+        ],
+        "correctOption": 0,
+        "explanation": "Thể tích hình lập phương V = a³ = 4³ = 64 cm³.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_31",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Vật lý Đại cương & Điện học",
+    "description": "Định luật Newton, định luật Ohm, năng lượng và ánh sáng.",
+    "category": "Khoa học tự nhiên",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765001800000,
+    "questions": [
+      {
+        "id": "catalog_31_q1",
+        "questionText": "Theo định luật II Newton, biểu thức liên hệ giữa lực F, khối lượng m và gia tốc a là gì?",
+        "options": [
+          "F = m · a",
+          "F = m / a",
+          "F = m + a",
+          "F = a / m"
+        ],
+        "correctOption": 0,
+        "explanation": "Gia tốc của vật tỉ lệ thuận với lực tác dụng và tỉ lệ nghịch với khối lượng.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_31_q2",
+        "questionText": "Đơn vị đo cường độ dòng điện trong hệ SI là gì?",
+        "options": [
+          "Ampe (A)",
+          "Vôn (V)",
+          "Ôm (Ω)",
+          "Oát (W)"
+        ],
+        "correctOption": 0,
+        "explanation": "Ampe (A) đo cường độ dòng điện, Vôn (V) đo hiệu điện thế, Ôm (Ω) đo điện trở.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_31_q3",
+        "questionText": "Tốc độ truyền ánh sáng trong chân không xấp xỉ bằng bao nhiêu?",
+        "options": [
+          "300.000 km/s",
+          "340 m/s",
+          "3.000 km/s",
+          "30.000 m/s"
+        ],
+        "correctOption": 0,
+        "explanation": "Vận tốc ánh sáng c ≈ 299.792 km/s (thường làm tròn 3 × 10⁸ m/s).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_31_q4",
+        "questionText": "Theo định luật Ohm, nếu U = 12V đặt vào điện trở R = 4Ω thì dòng điện I bằng bao nhiêu?",
+        "options": [
+          "3 A",
+          "48 A",
+          "8 A",
+          "0.33 A"
+        ],
+        "correctOption": 0,
+        "explanation": "I = U / R = 12 / 4 = 3 A.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_31_q5",
+        "questionText": "Hiện tượng tia sáng đổi hướng khi truyền xiên góc từ không khí vào nước gọi là gì?",
+        "options": [
+          "Khúc xạ ánh sáng",
+          "Phản xạ toàn phần",
+          "Giao thoa âm thanh",
+          "Nhiễm điện do cọ xát"
+        ],
+        "correctOption": 0,
+        "explanation": "Khúc xạ xảy ra do vận tốc ánh sáng thay đổi giữa hai môi trường chiết suất khác nhau.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_32",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Hóa học Cơ bản & Bảng tuần hoàn",
+    "description": "Nguyên tử, liên kết hóa học, độ pH và phản ứng quen thuộc.",
+    "category": "Khoa học tự nhiên",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001860000,
+    "questions": [
+      {
+        "id": "catalog_32_q1",
+        "questionText": "Ký hiệu hóa học của nguyên tố Vàng là gì?",
+        "options": [
+          "Au",
+          "Ag",
+          "Fe",
+          "Cu"
+        ],
+        "correctOption": 0,
+        "explanation": "Au bắt nguồn từ tiếng Latin 'Aurum'; Ag là Bạc (Argentum).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_32_q2",
+        "questionText": "Dung dịch có giá trị pH bằng 7 ở 25°C có tính chất nào?",
+        "options": [
+          "Trung tính",
+          "Axit mạnh",
+          "Bazơ mạnh",
+          "Chất rắn không tan"
+        ],
+        "correctOption": 0,
+        "explanation": "pH < 7 là axit, pH = 7 trung tính (như nước tinh khiết), pH > 7 là bazơ.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_32_q3",
+        "questionText": "Khí nào chiếm tỉ lệ thể tích lớn nhất (khoảng 78%) trong khí quyển Trái Đất?",
+        "options": [
+          "Nitơ (N₂)",
+          "Oxy (O₂)",
+          "Cacbonic (CO₂)",
+          "Hydro (H₂)"
+        ],
+        "correctOption": 0,
+        "explanation": "Không khí khô chứa khoảng 78% N₂, 21% O₂ và ~1% các khí khác.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_32_q4",
+        "questionText": "Phân tử nước (H₂O) được cấu tạo từ những nguyên tử nào?",
+        "options": [
+          "2 nguyên tử Hydro và 1 nguyên tử Oxy",
+          "1 nguyên tử Hydro và 2 nguyên tử Oxy",
+          "2 nguyên tử Oxy và 1 nguyên tử Cacbon",
+          "2 nguyên tử Nitơ và 1 nguyên tử Hydro"
+        ],
+        "correctOption": 0,
+        "explanation": "Công thức H₂O biểu thị 2 nguyên tử H liên kết cộng hóa trị với 1 nguyên tử O.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_32_q5",
+        "questionText": "Số hiệu nguyên tử Z của một nguyên tố hóa học cho biết điều gì?",
+        "options": [
+          "Số hạt proton trong hạt nhân nguyên tử",
+          "Số hạt neutron",
+          "Khối lượng phân tử",
+          "Nhiệt độ sôi"
+        ],
+        "correctOption": 0,
+        "explanation": "Số proton xác định duy nhất vị trí và danh tính của nguyên tố trong bảng tuần hoàn.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_33",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Sinh học Tế bào & Di truyền",
+    "description": "DNA, bào quan tế bào, quang hợp và sinh lý người.",
+    "category": "Khoa học tự nhiên",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765001920000,
+    "questions": [
+      {
+        "id": "catalog_33_q1",
+        "questionText": "Bào quan nào được ví như 'nhà máy năng lượng' tổng hợp ATP của tế bào nhân thực?",
+        "options": [
+          "Ti thể (Mitochondria)",
+          "Ribosome",
+          "Không bào",
+          "Thành tế bào"
+        ],
+        "correctOption": 0,
+        "explanation": "Ti thể thực hiện hô hấp tế bào tạo nguồn năng lượng ATP chủ yếu.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_33_q2",
+        "questionText": "Bốn loại bazơ nitơ có trong cấu trúc phân tử DNA là gì?",
+        "options": [
+          "A, T, G, C",
+          "A, U, G, C",
+          "A, B, C, D",
+          "X, Y, Z, W"
+        ],
+        "correctOption": 0,
+        "explanation": "DNA gồm Adenine, Thymine, Guanine, Cytosine; RNA thay T bằng Uracil (U).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_33_q3",
+        "questionText": "Quá trình cây xanh dùng năng lượng ánh sáng chuyển CO₂ và nước thành đường và O₂ gọi là gì?",
+        "options": [
+          "Quang hợp",
+          "Hô hấp kỵ khí",
+          "Lên men rượu",
+          "Thẩm thấu"
+        ],
+        "correctOption": 0,
+        "explanation": "Quang hợp diễn ra trong lục lạp chứa sắc tố diệp lục.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_33_q4",
+        "questionText": "Bộ nhiễm sắc thể lưỡng bội bình thường ở người gồm bao nhiêu chiếc?",
+        "options": [
+          "46 chiếc (23 cặp)",
+          "23 chiếc",
+          "48 chiếc",
+          "32 chiếc"
+        ],
+        "correctOption": 0,
+        "explanation": "Người có 22 cặp NST thường và 1 cặp NST giới tính (XX hoặc XY).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_33_q5",
+        "questionText": "Nhóm máu nào trong hệ ABO được gọi là nhóm máu chuyên cho hồng cầu?",
+        "options": [
+          "Nhóm máu O",
+          "Nhóm máu AB",
+          "Nhóm máu A",
+          "Nhóm máu B"
+        ],
+        "correctOption": 0,
+        "explanation": "Hồng cầu nhóm O không có kháng nguyên A và B trên bề mặt.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_34",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Thiên văn học & Hệ Mặt Trời",
+    "description": "Các hành tinh, Mặt Trăng, thiên hà và hiện tượng vũ trụ.",
+    "category": "Khoa học tự nhiên",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765001980000,
+    "questions": [
+      {
+        "id": "catalog_34_q1",
+        "questionText": "Hành tinh nào lớn nhất trong Hệ Mặt Trời?",
+        "options": [
+          "Sao Mộc (Jupiter)",
+          "Sao Thổ",
+          "Trái Đất",
+          "Sao Hỏa"
+        ],
+        "correctOption": 0,
+        "explanation": "Sao Mộc là hành tinh khí khổng lồ có khối lượng lớn hơn tất cả hành tinh còn lại cộng lại.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_34_q2",
+        "questionText": "Hành tinh nào được mệnh danh là 'Hành tinh Đỏ' do bề mặt giàu oxit sắt?",
+        "options": [
+          "Sao Hỏa (Mars)",
+          "Sao Kim",
+          "Sao Thủy",
+          "Sao Hải Vương"
+        ],
+        "correctOption": 0,
+        "explanation": "Bụi oxit sắt phủ bề mặt tạo sắc đỏ cam đặc trưng cho Sao Hỏa.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_34_q3",
+        "questionText": "Thiên hà chứa Hệ Mặt Trời của chúng ta có tên là gì?",
+        "options": [
+          "Ngân Hà (Milky Way)",
+          "Tiên Nữ (Andromeda)",
+          "Tam Giác",
+          "Sombrero"
+        ],
+        "correctOption": 0,
+        "explanation": "Hệ Mặt Trời nằm trên một nhánh xoắn ốc của thiên hà Ngân Hà.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_34_q4",
+        "questionText": "Đơn vị 'năm ánh sáng' trong thiên văn học dùng để đo đại lượng nào?",
+        "options": [
+          "Khoảng cách",
+          "Thời gian",
+          "Nhiệt độ ngôi sao",
+          "Khối lượng hành tinh"
+        ],
+        "correctOption": 0,
+        "explanation": "1 năm ánh sáng là quãng đường ánh sáng đi được trong 1 năm (~9,46 nghìn tỷ km).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_34_q5",
+        "questionText": "Hiện tượng nhật thực xảy ra khi thiên thể nào nằm thẳng hàng giữa Mặt Trời và Trái Đất?",
+        "options": [
+          "Mặt Trăng",
+          "Sao Hỏa",
+          "Sao Kim",
+          "Sao Chổi"
+        ],
+        "correctOption": 0,
+        "explanation": "Khi Mặt Trăng chắn tia sáng Mặt Trời chiếu xuống Trái Đất sẽ tạo nên nhật thực.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_35",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Môi trường & Năng lượng Xanh",
+    "description": "Biến đổi khí hậu, năng lượng tái tạo và kinh tế tuần hoàn.",
+    "category": "Khoa học tự nhiên",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002040000,
+    "questions": [
+      {
+        "id": "catalog_35_q1",
+        "questionText": "Nguồn năng lượng nào sau đây là năng lượng tái tạo sạch?",
+        "options": [
+          "Điện gió và điện mặt trời",
+          "Than đá",
+          "Dầu mỏ",
+          "Khí đốt hóa thạch"
+        ],
+        "correctOption": 0,
+        "explanation": "Gió và mặt trời tự bổ sung liên tục và không phát thải khí nhà kính khi vận hành.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_35_q2",
+        "questionText": "Khí nhà kính chính phát sinh mạnh từ đốt nhiên liệu hóa thạch gây ấm lên toàn cầu là gì?",
+        "options": [
+          "CO₂ (Cacbon dioxit)",
+          "Oxy (O₂)",
+          "Argon (Ar)",
+          "Heli (He)"
+        ],
+        "correctOption": 0,
+        "explanation": "Gia tăng nồng độ CO₂ giữ nhiệt trong khí quyển làm tăng nhiệt độ trung bình Trái Đất.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_35_q3",
+        "questionText": "Nguyên tắc 3R trong bảo vệ môi trường gồm những hành động nào?",
+        "options": [
+          "Reduce (Giảm thiểu) - Reuse (Tái sử dụng) - Recycle (Tái chế)",
+          "Run - Rest - Repeat",
+          "Read - Review - Rewrite",
+          "Remove - Replace - Reject"
+        ],
+        "correctOption": 0,
+        "explanation": "Giảm thiểu rác ngay từ nguồn là bước ưu tiên hàng đầu trong 3R.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_35_q4",
+        "questionText": "Tầng Ozon (O₃) ở tầng bình lưu bảo vệ sự sống Trái Đất khỏi tác nhân nào?",
+        "options": [
+          "Tia cực tím (UV) có hại từ Mặt Trời",
+          "Sóng Wi-Fi",
+          "Trọng lực Mặt Trăng",
+          "Sóng âm thanh"
+        ],
+        "correctOption": 0,
+        "explanation": "Tầng Ozon hấp thụ phần lớn bức xạ UV-B và UV-C gây ung thư da.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_35_q5",
+        "questionText": "Khái niệm 'Net Zero' (Phát thải ròng bằng 0) có nghĩa là gì?",
+        "options": [
+          "Cân bằng giữa lượng khí nhà kính thải ra và lượng được hấp thụ/loại bỏ khỏi khí quyển",
+          "Không sử dụng bất kỳ thiết bị điện nào",
+          "Ngừng hoàn toàn mọi nhà máy",
+          "Đóng cửa tất cả đường bộ"
+        ],
+        "correctOption": 0,
+        "explanation": "Net Zero giảm phát thải tối đa kết hợp trồng rừng và công nghệ thu giữ cacbon.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_36",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Lịch sử Việt Nam Cận - Hiện đại",
+    "description": "Các cột mốc lịch sử trọng đại của dân tộc Việt Nam thế kỷ XX.",
+    "category": "Lịch sử & Địa lý",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002100000,
+    "questions": [
+      {
+        "id": "catalog_36_q1",
+        "questionText": "Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa vào ngày nào?",
+        "options": [
+          "02/09/1945",
+          "19/08/1945",
+          "07/05/1954",
+          "30/04/1975"
+        ],
+        "correctOption": 0,
+        "explanation": "Ngày 2/9/1945 tại Quảng trường Ba Đình, Hà Nội trở thành ngày Quốc khánh Việt Nam.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_36_q2",
+        "questionText": "Chiến thắng lịch sử 'lừng lẫy năm châu, chấn động địa cầu' ngày 7/5/1954 diễn ra tại đâu?",
+        "options": [
+          "Điện Biên Phủ",
+          "Bạch Đằng",
+          "Chi Lăng",
+          "Rạch Gầm"
+        ],
+        "correctOption": 0,
+        "explanation": "Chiến dịch Điện Biên Phủ kết thúc thắng lợi buộc Pháp ký Hiệp định Giơ-ne-vơ.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_36_q3",
+        "questionText": "Ngày Giải phóng miền Nam, thống nhất đất nước diễn ra vào thời điểm nào?",
+        "options": [
+          "30/04/1975",
+          "19/05/1975",
+          "02/09/1975",
+          "01/05/1976"
+        ],
+        "correctOption": 0,
+        "explanation": "Chiến dịch Hồ Chí Minh toàn thắng vào trưa ngày 30/04/1975.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_36_q4",
+        "questionText": "Đại hội Đảng lần thứ VI mở đầu công cuộc Đổi mới toàn diện ở Việt Nam diễn ra năm nào?",
+        "options": [
+          "1986",
+          "1976",
+          "1995",
+          "2000"
+        ],
+        "correctOption": 0,
+        "explanation": "Đại hội VI (tháng 12/1986) đánh dấu bước chuyển sang kinh tế thị trường định hướng XHCN.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_36_q5",
+        "questionText": "Việt Nam chính thức gia nhập Hiệp hội các quốc gia Đông Nam Á (ASEAN) vào năm nào?",
+        "options": [
+          "1995",
+          "1986",
+          "2007",
+          "1975"
+        ],
+        "correctOption": 0,
+        "explanation": "Ngày 28/07/1995 Việt Nam trở thành thành viên thứ 7 của ASEAN.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_37",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Văn minh Thế giới Cổ - Trung đại",
+    "description": "Ai Cập, Hy Lạp, La Mã, Lưỡng Hà và thời kỳ Phục Hưng.",
+    "category": "Lịch sử & Địa lý",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765002160000,
+    "questions": [
+      {
+        "id": "catalog_37_q1",
+        "questionText": "Nền văn minh Ai Cập cổ đại hình thành và phát triển rực rỡ dọc theo con sông nào?",
+        "options": [
+          "Sông Nile",
+          "Sông Hoàng Hà",
+          "Sông Amazon",
+          "Sông Danube"
+        ],
+        "correctOption": 0,
+        "explanation": "Sông Nile bồi đắp phù sa màu mỡ, nuôi dưỡng nền văn minh Ai Cập hàng nghìn năm.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_37_q2",
+        "questionText": "Thế vận hội Olympic cổ đại bắt nguồn từ nền văn minh nào?",
+        "options": [
+          "Hy Lạp cổ đại",
+          "Ai Cập cổ đại",
+          "Ấn Độ cổ đại",
+          "Maya"
+        ],
+        "correctOption": 0,
+        "explanation": "Olympic cổ đại được tổ chức định kỳ 4 năm một lần tại Olympia, Hy Lạp từ năm 776 TCN.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_37_q3",
+        "questionText": "Bốn phát minh vĩ đại của Trung Quốc cổ đại gồm những gì?",
+        "options": [
+          "Giấy, Kỹ thuật in, La bàn, Thuốc súng",
+          "Điện thoại, Máy bay, Bóng đèn, Động cơ hơi nước",
+          "Bánh xe, Lụa, Gốm, Kính thiên văn",
+          "Đồng hồ cát, Bàn tính, Sắt, Thép"
+        ],
+        "correctOption": 0,
+        "explanation": "Tứ đại phát minh góp phần thúc đẩy mạnh mẽ giao thương và tri thức nhân loại.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_37_q4",
+        "questionText": "Phong trào Văn hóa Phục Hưng (Renaissance) thế kỷ XIV-XVI khởi phát đầu tiên tại quốc gia nào?",
+        "options": [
+          "Ý (Italy)",
+          "Anh",
+          "Nga",
+          "Nhật Bản"
+        ],
+        "correctOption": 0,
+        "explanation": "Florence, Venice và Rome là những trung tâm lớn của nghệ thuật và khoa học Phục Hưng.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_37_q5",
+        "questionText": "Con đường thương mại huyền thoại nối liền phương Đông và phương Tây thời cổ - trung đại mang tên gì?",
+        "options": [
+          "Con đường Tơ lụa (Silk Road)",
+          "Con đường Gia vị Bắc Cực",
+          "Đại lộ Vàng",
+          "Hành lang Băng"
+        ],
+        "correctOption": 0,
+        "explanation": "Con đường Tơ lụa giúp giao lưu hàng hóa, văn hóa và khoa học giữa Á và Âu.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_38",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Địa lý Tự nhiên Việt Nam",
+    "description": "Vị trí địa lý, địa hình, sông ngòi, khí hậu và biển đảo.",
+    "category": "Lịch sử & Địa lý",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002220000,
+    "questions": [
+      {
+        "id": "catalog_38_q1",
+        "questionText": "Đỉnh núi cao nhất Việt Nam được mệnh danh là 'Nóc nhà Đông Dương' tên là gì?",
+        "options": [
+          "Fansipan",
+          "Bạch Mã",
+          "Ngọc Linh",
+          "Bà Đen"
+        ],
+        "correctOption": 0,
+        "explanation": "Fansipan thuộc dãy Hoàng Liên Sơn (Lào Cai) có độ cao 3.143 m.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_38_q2",
+        "questionText": "Đồng bằng nào có diện tích lớn nhất và là vựa lúa lớn nhất nước ta?",
+        "options": [
+          "Đồng bằng sông Cửu Long",
+          "Đồng bằng sông Hồng",
+          "Đồng bằng duyên hải miền Trung",
+          "Tây Nguyên"
+        ],
+        "correctOption": 0,
+        "explanation": "Đồng bằng sông Cửu Long rộng khoảng 40.000 km², chiếm hơn 50% sản lượng lúa cả nước.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_38_q3",
+        "questionText": "Hai quần đảo xa bờ lớn của Việt Nam trên Biển Đông là gì?",
+        "options": [
+          "Hoàng Sa và Trường Sa",
+          "Phú Quốc và Côn Đảo",
+          "Cát Bà và Lý Sơn",
+          "Bạch Long Vĩ và Phú Quý"
+        ],
+        "correctOption": 0,
+        "explanation": "Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) thuộc chủ quyền Việt Nam.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_38_q4",
+        "questionText": "Việt Nam nằm hoàn toàn trong đới khí hậu chủ đạo nào?",
+        "options": [
+          "Nhiệt đới ẩm gió mùa",
+          "Ôn đới hải dương",
+          "Hàn đới cực",
+          "Hoang mạc khô nóng"
+        ],
+        "correctOption": 0,
+        "explanation": "Vị trí nội chí tuyến kết hợp Biển Đông tạo khí hậu nhiệt đới ẩm gió mùa đặc trưng.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_38_q5",
+        "questionText": "Đảo tự nhiên lớn nhất của Việt Nam là đảo nào?",
+        "options": [
+          "Đảo Phú Quốc",
+          "Đảo Lý Sơn",
+          "Đảo Cát Bà",
+          "Đảo Côn Sơn"
+        ],
+        "correctOption": 0,
+        "explanation": "Đảo Phú Quốc (tỉnh Kiên Giang) rộng khoảng 574 km².",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_39",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Địa lý Thế giới & Các Châu lục",
+    "description": "Đại dương, châu lục, thủ đô và các kỳ quan thiên nhiên thế giới.",
+    "category": "Lịch sử & Địa lý",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002280000,
+    "questions": [
+      {
+        "id": "catalog_39_q1",
+        "questionText": "Đại dương nào có diện tích lớn nhất trên Trái Đất?",
+        "options": [
+          "Thái Bình Dương",
+          "Đại Tây Dương",
+          "Ấn Độ Dương",
+          "Bắc Băng Dương"
+        ],
+        "correctOption": 0,
+        "explanation": "Thái Bình Dương chiếm khoảng 1/3 tổng diện tích bề mặt Trái Đất.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_39_q2",
+        "questionText": "Châu lục nào có diện tích và dân số lớn nhất thế giới?",
+        "options": [
+          "Châu Á",
+          "Châu Phi",
+          "Châu Âu",
+          "Châu Mỹ"
+        ],
+        "correctOption": 0,
+        "explanation": "Châu Á chiếm khoảng 30% diện tích đất liền và gần 60% dân số toàn cầu.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_39_q3",
+        "questionText": "Thủ đô của Australia (Úc) là thành phố nào?",
+        "options": [
+          "Canberra",
+          "Sydney",
+          "Melbourne",
+          "Brisbane"
+        ],
+        "correctOption": 0,
+        "explanation": "Nhiều người hay nhầm Sydney, nhưng Canberra mới là thủ đô hành chính của Australia.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_39_q4",
+        "questionText": "Sa mạc nóng lớn nhất thế giới nằm ở châu Phi có tên là gì?",
+        "options": [
+          "Sahara",
+          "Gobi",
+          "Kalahari",
+          "Atacama"
+        ],
+        "correctOption": 0,
+        "explanation": "Sahara trải rộng hơn 9 triệu km² ở khu vực Bắc Phi.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_39_q5",
+        "questionText": "Quốc gia nào có đường bờ biển dài nhất thế giới?",
+        "options": [
+          "Canada",
+          "Nga",
+          "Indonesia",
+          "Brazil"
+        ],
+        "correctOption": 0,
+        "explanation": "Canada có hơn 202.000 km đường bờ biển nhờ hệ thống đảo Bắc Cực rộng lớn.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_40",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Di sản Văn hóa & Thiên nhiên UNESCO",
+    "description": "Các di sản nổi tiếng tại Việt Nam và thế giới được UNESCO công nhận.",
+    "category": "Lịch sử & Địa lý",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765002340000,
+    "questions": [
+      {
+        "id": "catalog_40_q1",
+        "questionText": "Di sản thiên nhiên thế giới nổi tiếng ở Quảng Ninh với hàng nghìn đảo đá vôi là gì?",
+        "options": [
+          "Vịnh Hạ Long",
+          "Vườn quốc gia Cúc Phương",
+          "Hồ Ba Bể",
+          "Đồi cát Mũi Né"
+        ],
+        "correctOption": 0,
+        "explanation": "Vịnh Hạ Long nhiều lần được UNESCO công nhận về giá trị thẩm mỹ và địa chất.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_40_q2",
+        "questionText": "Hang Sơn Đoòng — hang động tự nhiên lớn nhất thế giới — nằm trong Vườn quốc gia nào?",
+        "options": [
+          "Phong Nha - Kẻ Bàng (Quảng Bình)",
+          "Cát Tiên",
+          "Ba Vì",
+          "Tràm Chim"
+        ],
+        "correctOption": 0,
+        "explanation": "Vườn quốc gia Phong Nha - Kẻ Bàng sở hữu hệ thống hang động karst kỳ vĩ.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_40_q3",
+        "questionText": "Quần thể di tích Cố đô Huế là kinh đô của triều đại phong kiến nào?",
+        "options": [
+          "Triều Nguyễn",
+          "Triều Lý",
+          "Triều Trần",
+          "Triều Đinh"
+        ],
+        "correctOption": 0,
+        "explanation": "Huế là kinh đô của triều Nguyễn từ năm 1802 đến năm 1945.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_40_q4",
+        "questionText": "Loại hình nghệ thuật trình diễn dân gian đặc trưng của Nam Bộ được UNESCO ghi danh là gì?",
+        "options": [
+          "Đờn ca tài tử Nam Bộ",
+          "Quan họ Bắc Ninh",
+          "Ca trù",
+          "Hát Xoan"
+        ],
+        "correctOption": 0,
+        "explanation": "Đờn ca tài tử Nam Bộ được UNESCO công nhận năm 2013.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_40_q5",
+        "questionText": "Quần thể đền cổ Angkor Wat — di sản UNESCO nổi tiếng Đông Nam Á — thuộc quốc gia nào?",
+        "options": [
+          "Campuchia",
+          "Thái Lan",
+          "Lào",
+          "Myanmar"
+        ],
+        "correctOption": 0,
+        "explanation": "Angkor Wat nằm tại tỉnh Siem Reap, biểu tượng quốc gia trên quốc kỳ Campuchia.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_41",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Kinh tế học Vi mô Cơ bản",
+    "description": "Quy luật cung cầu, chi phí cơ hội, độ co giãn và cấu trúc thị trường.",
+    "category": "Kinh tế & Quản trị",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002400000,
+    "questions": [
+      {
+        "id": "catalog_41_q1",
+        "questionText": "Chi phí cơ hội (Opportunity Cost) được định nghĩa chính xác là gì?",
+        "options": [
+          "Giá trị của phương án thay thế tốt nhất bị bỏ qua khi đưa ra một lựa chọn",
+          "Tổng tiền thuê mặt bằng hàng tháng",
+          "Thuế giá trị gia tăng",
+          "Chi phí quảng cáo trên mạng"
+        ],
+        "correctOption": 0,
+        "explanation": "Mọi quyết định phân bổ nguồn lực khan hiếm đều gắn liền với chi phí cơ hội.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_41_q2",
+        "questionText": "Theo quy luật Cầu (Law of Demand), khi giá hàng hóa tăng (các yếu tố khác không đổi) thì lượng cầu sẽ?",
+        "options": [
+          "Giảm xuống",
+          "Tăng mạnh",
+          "Không bao giờ đổi",
+          "Tăng gấp đôi"
+        ],
+        "correctOption": 0,
+        "explanation": "Giá và lượng cầu có mối quan hệ nghịch biến, tạo đường cầu dốc xuống.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_41_q3",
+        "questionText": "Thị trường chỉ có duy nhất một doanh nghiệp bán sản phẩm không có hàng thay thế gần gọi là gì?",
+        "options": [
+          "Độc quyền (Monopoly)",
+          "Cạnh tranh hoàn hảo",
+          "Cạnh tranh độc quyền",
+          "Độc quyền nhóm"
+        ],
+        "correctOption": 0,
+        "explanation": "Trong độc quyền thuần túy, doanh nghiệp có sức mạnh định giá rất lớn.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_41_q4",
+        "questionText": "Điểm cân bằng thị trường (Market Equilibrium) đạt được khi nào?",
+        "options": [
+          "Lượng cung bằng lượng cầu tại mức giá cân bằng",
+          "Giá bằng 0",
+          "Lượng cung gấp đôi lượng cầu",
+          "Nhà nước cấm giao dịch"
+        ],
+        "correctOption": 0,
+        "explanation": "Tại điểm cân bằng không xảy ra tình trạng dư thừa hay thiếu hụt hàng hóa.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_41_q5",
+        "questionText": "Chi phí không thay đổi theo sản lượng sản xuất trong ngắn hạn (như tiền thuê nhà xưởng) gọi là gì?",
+        "options": [
+          "Chi phí cố định (Fixed Cost)",
+          "Chi phí biến đổi",
+          "Chi phí biên",
+          "Doanh thu thuần"
+        ],
+        "correctOption": 0,
+        "explanation": "Tổng chi phí TC = Chi phí cố định (FC) + Chi phí biến đổi (VC).",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_42",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Marketing Số & Thương hiệu",
+    "description": "Mô hình 4P, SEO/SEM, phễu chuyển đổi và chỉ số đo lường.",
+    "category": "Kinh tế & Quản trị",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002460000,
+    "questions": [
+      {
+        "id": "catalog_42_q1",
+        "questionText": "Mô hình Marketing Mix 4P kinh điển gồm những yếu tố nào?",
+        "options": [
+          "Product, Price, Place, Promotion",
+          "People, Paper, Print, Phone",
+          "Plan, Push, Pull, Pay",
+          "Profit, Power, Policy, Public"
+        ],
+        "correctOption": 0,
+        "explanation": "4P: Sản phẩm, Giá cả, Kênh phân phối và Xúc tiến thương mại.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_42_q2",
+        "questionText": "Chỉ số CTR (Click-Through Rate) trong quảng cáo trực tuyến đo lường điều gì?",
+        "options": [
+          "Tỉ lệ người nhấp chuột trên tổng số lượt hiển thị quảng cáo",
+          "Tổng doanh thu năm",
+          "Số nhân viên công ty",
+          "Chi phí thuê văn phòng"
+        ],
+        "correctOption": 0,
+        "explanation": "CTR = (Số lượt nhấp / Số lượt hiển thị) × 100%.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_42_q3",
+        "questionText": "SEO (Search Engine Optimization) hướng tới mục tiêu chính nào?",
+        "options": [
+          "Tối ưu trang web để tăng thứ hạng hiển thị tự nhiên trên công cụ tìm kiếm",
+          "Trả tiền mua vị trí đầu mỗi lần nhấp",
+          "Gửi tin nhắn rác",
+          "Khóa tài khoản đối thủ"
+        ],
+        "correctOption": 0,
+        "explanation": "SEO mang lại lưu lượng truy cập tự nhiên (organic traffic) bền vững.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_42_q4",
+        "questionText": "Thuật ngữ 'Target Audience' trong chiến dịch marketing nghĩa là gì?",
+        "options": [
+          "Nhóm khách hàng mục tiêu chiến dịch hướng đến",
+          "Tất cả mọi người trên Trái Đất",
+          "Đối thủ cạnh tranh",
+          "Nhà cung cấp nguyên liệu"
+        ],
+        "correctOption": 0,
+        "explanation": "Xác định đúng chân dung khách hàng mục tiêu giúp tối ưu thông điệp và ngân sách.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_42_q5",
+        "questionText": "Chỉ số ROI (Return on Investment) đánh giá điều gì?",
+        "options": [
+          "Hiệu quả sinh lời so với chi phí đã đầu tư",
+          "Tốc độ tải trang web",
+          "Số lượng bài đăng mỗi tuần",
+          "Độ dài tên thương hiệu"
+        ],
+        "correctOption": 0,
+        "explanation": "ROI = (Lợi nhuận ròng / Chi phí đầu tư) × 100%.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_43",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Quản trị Dự án Agile & Scrum",
+    "description": "Sprint, Product Backlog, Daily Standup và vai trò trong đội ngũ.",
+    "category": "Kinh tế & Quản trị",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765002520000,
+    "questions": [
+      {
+        "id": "catalog_43_q1",
+        "questionText": "Trong Scrum, một chu kỳ phát triển ngắn cố định (thường 1-4 tuần) tạo sản phẩm tăng trưởng gọi là gì?",
+        "options": [
+          "Sprint",
+          "Waterfall",
+          "Milestone năm",
+          "Release khóa cứng"
+        ],
+        "correctOption": 0,
+        "explanation": "Mỗi Sprint có mục tiêu rõ ràng và kết thúc bằng sản phẩm có thể kiểm thử/chuyển giao.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_43_q2",
+        "questionText": "Vai trò nào trong Scrum chịu trách nhiệm tối ưu giá trị sản phẩm và quản lý Product Backlog?",
+        "options": [
+          "Product Owner (PO)",
+          "Tester",
+          "Database Admin",
+          "Khách mời"
+        ],
+        "correctOption": 0,
+        "explanation": "Product Owner sắp xếp thứ tự ưu tiên tính năng theo giá trị mang lại cho người dùng.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_43_q3",
+        "questionText": "Cuộc họp Daily Scrum (Standup) hàng ngày nên kéo dài tối đa bao lâu?",
+        "options": [
+          "15 phút",
+          "2 tiếng",
+          "60 phút",
+          "Nửa ngày"
+        ],
+        "correctOption": 0,
+        "explanation": "Daily Scrum ngắn gọn 15 phút giúp cả nhóm đồng bộ tiến độ và gỡ vướng mắc kịp thời.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_43_q4",
+        "questionText": "Buổi họp cuối Sprint để nhóm tự nhìn lại quy trình làm việc và cải tiến cho Sprint sau gọi là gì?",
+        "options": [
+          "Sprint Retrospective",
+          "Sprint Kickoff",
+          "Cold Call",
+          "Annual Audit"
+        ],
+        "correctOption": 0,
+        "explanation": "Sprint Review đánh giá sản phẩm; Sprint Retrospective cải tiến cách làm việc của đội.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_43_q5",
+        "questionText": "Bảng Kanban trực quan hóa dòng công việc cơ bản thông qua các cột nào?",
+        "options": [
+          "To Do — In Progress — Done",
+          "Input — Output",
+          "Start — End only",
+          "Budget — Tax"
+        ],
+        "correctOption": 0,
+        "explanation": "Kanban giúp nhận diện nhanh điểm nghẽn (bottleneck) và giới hạn WIP.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_44",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Tài chính Cá nhân Thông minh",
+    "description": "Quy tắc 50/30/20, lãi kép, quỹ khẩn cấp và quản lý rủi ro.",
+    "category": "Kinh tế & Quản trị",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002580000,
+    "questions": [
+      {
+        "id": "catalog_44_q1",
+        "questionText": "Theo quy tắc ngân sách 50/30/20 phổ biến, 20% thu nhập nên ưu tiên dành cho mục đích nào?",
+        "options": [
+          "Tiết kiệm, trả nợ và đầu tư",
+          "Mua sắm giải trí ngẫu hứng",
+          "Tiền ăn uống hàng ngày",
+          "Chi phí phát sinh không ghi chép"
+        ],
+        "correctOption": 0,
+        "explanation": "50% nhu cầu thiết yếu, 30% mong muốn cá nhân, 20% tiết kiệm & đầu tư.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_44_q2",
+        "questionText": "Lãi suất kép (Compound Interest) tạo sức mạnh tăng trưởng tài sản nhờ cơ chế nào?",
+        "options": [
+          "Tiền lãi kỳ trước được gộp vào gốc để tiếp tục sinh lãi ở kỳ sau",
+          "Giảm số tiền gốc mỗi tháng",
+          "Chỉ tính lãi một lần duy nhất",
+          "Không phụ thuộc vào thời gian"
+        ],
+        "correctOption": 0,
+        "explanation": "Bắt đầu tích lũy sớm giúp thời gian khuếch đại hiệu ứng lãi kép mạnh mẽ.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_44_q3",
+        "questionText": "Quỹ dự phòng khẩn cấp (Emergency Fund) thường được khuyên duy trì đủ chi tiêu tối thiểu trong bao lâu?",
+        "options": [
+          "3 đến 6 tháng chi phí sinh hoạt thiết yếu",
+          "1 ngày",
+          "50 năm",
+          "Chỉ cần 100.000 VNĐ"
+        ],
+        "correctOption": 0,
+        "explanation": "Quỹ khẩn cấp giúp bạn đứng vững khi mất thu nhập tạm thời hoặc có rủi ro sức khỏe.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_44_q4",
+        "questionText": "Nguyên tắc 'Không bỏ hết trứng vào một giỏ' trong đầu tư tương ứng với khái niệm nào?",
+        "options": [
+          "Đa dạng hóa danh mục (Diversification)",
+          "Đòn bẩy tối đa",
+          "Giao dịch cảm tính",
+          "Vay nóng"
+        ],
+        "correctOption": 0,
+        "explanation": "Phân bổ vốn vào nhiều loại tài sản giúp giảm thiểu rủi ro khi một kênh biến động xấu.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_44_q5",
+        "questionText": "Lạm phát (Inflation) tác động như thế nào đến tiền mặt giữ nguyên không sinh lời theo thời gian?",
+        "options": [
+          "Làm giảm sức mua thực tế của đồng tiền",
+          "Làm tăng sức mua gấp đôi",
+          "Không ảnh hưởng gì",
+          "Tự động tăng số dư tài khoản"
+        ],
+        "correctOption": 0,
+        "explanation": "Khi mặt bằng giá chung tăng, cùng một số tiền sẽ mua được ít hàng hóa hơn.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_45",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Khởi nghiệp & Mô hình Kinh doanh",
+    "description": "MVP, Business Model Canvas, gọi vốn và Product-Market Fit.",
+    "category": "Kinh tế & Quản trị",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002640000,
+    "questions": [
+      {
+        "id": "catalog_45_q1",
+        "questionText": "MVP (Minimum Viable Product) trong khởi nghiệp tinh gọn (Lean Startup) nghĩa là gì?",
+        "options": [
+          "Phiên bản sản phẩm tối giản đủ tính năng cốt lõi để kiểm chứng nhanh với khách hàng thật",
+          "Sản phẩm hoàn hảo mất 5 năm mới ra mắt",
+          "Bản thiết kế chỉ nằm trên giấy",
+          "Nhân viên xuất sắc nhất năm"
+        ],
+        "correctOption": 0,
+        "explanation": "MVP giúp startup học từ phản hồi thị trường với chi phí và thời gian nhỏ nhất.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_45_q2",
+        "questionText": "Business Model Canvas do Alexander Osterwalder phát triển gồm bao nhiêu khối cấu phần?",
+        "options": [
+          "9 khối",
+          "4 khối",
+          "15 khối",
+          "3 khối"
+        ],
+        "correctOption": 0,
+        "explanation": "9 khối xoay quanh Giải pháp giá trị, Khách hàng, Kênh, Doanh thu và Chi phí.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_45_q3",
+        "questionText": "Thuật ngữ 'Product-Market Fit' mô tả trạng thái nào của startup?",
+        "options": [
+          "Sản phẩm giải quyết đúng nỗi đau thực sự khiến thị trường chủ động đón nhận mạnh mẽ",
+          "Đã in xong danh thiếp",
+          "Vừa thuê được văn phòng lớn",
+          "Có logo nhiều màu sắc"
+        ],
+        "correctOption": 0,
+        "explanation": "Đạt Product-Market Fit là cột mốc sống còn trước khi tăng tốc mở rộng quy mô.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_45_q4",
+        "questionText": "Khái niệm 'Pivot' trong hành trình khởi nghiệp nghĩa là gì?",
+        "options": [
+          "Chuyển hướng chiến lược sản phẩm hoặc thị trường dựa trên bài học kiểm chứng",
+          "Đóng cửa vĩnh viễn ngay lập tức",
+          "Tuyển thêm 500 nhân sự",
+          "Tăng giá bán gấp 10 lần"
+        ],
+        "correctOption": 0,
+        "explanation": "Nhiều công ty lớn như Slack, Instagram hay YouTube đều thành công nhờ cú Pivot sáng suốt.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_45_q5",
+        "questionText": "Vòng gọi vốn đầu tiên từ bạn bè, gia đình hoặc nhà đầu tư thiên thần thường gọi là gì?",
+        "options": [
+          "Pre-Seed / Seed Round",
+          "IPO",
+          "Series D",
+          "Secondary Buyout"
+        ],
+        "correctOption": 0,
+        "explanation": "Vòng Seed tài trợ giai đoạn xác thực ý tưởng và xây dựng phiên bản sản phẩm đầu tiên.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_46",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Kỹ năng Mềm & Quản lý Thời gian",
+    "description": "Kỹ thuật Pomodoro, ma trận Eisenhower, giao tiếp và học tập chủ động.",
+    "category": "Kiến thức tổng hợp",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765002700000,
+    "questions": [
+      {
+        "id": "catalog_46_q1",
+        "questionText": "Kỹ thuật Pomodoro kinh điển chia thời gian tập trung và nghỉ ngắn theo chu kỳ nào?",
+        "options": [
+          "25 phút tập trung — 5 phút nghỉ ngắn",
+          "90 phút làm — 60 phút nghỉ",
+          "5 phút làm — 25 phút nghỉ",
+          "4 giờ liên tục không nghỉ"
+        ],
+        "correctOption": 0,
+        "explanation": "Sau 4 chu kỳ Pomodoro 25/5, bạn nghỉ dài 15–30 phút để tái tạo năng lượng.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_46_q2",
+        "questionText": "Trong Ma trận Eisenhower, việc 'Quan trọng nhưng Chưa khẩn cấp' nên được xử lý thế nào?",
+        "options": [
+          "Lên lịch thực hiện chủ động để phát triển dài hạn",
+          "Bỏ qua hoàn toàn",
+          "Trì hoãn vô thời hạn",
+          "Làm ngẫu hứng khi rảnh"
+        ],
+        "correctOption": 0,
+        "explanation": "Ô Q2 (Quan trọng - Chưa khẩn cấp) như học kỹ năng mới và lập kế hoạch mang lại giá trị lớn nhất.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_46_q3",
+        "questionText": "Phương pháp học 'Active Recall' (Chủ động gợi nhớ) hiệu quả hơn đọc lại thụ động vì sao?",
+        "options": [
+          "Buộc não tự truy xuất kiến thức (như làm bài quiz) giúp củng cố trí nhớ dài hạn",
+          "Tiết kiệm mực in",
+          "Không cần hiểu bài",
+          "Chỉ cần nghe nhạc nền"
+        ],
+        "correctOption": 0,
+        "explanation": "Làm bài trắc nghiệm và tự giảng lại bài là cách Active Recall mạnh mẽ nhất.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_46_q4",
+        "questionText": "Nguyên tắc SMART dùng để thiết lập mục tiêu viết tắt của những yếu tố nào?",
+        "options": [
+          "Specific, Measurable, Achievable, Relevant, Time-bound",
+          "Simple, Magic, Auto, Rapid, Total",
+          "Small, Medium, Active, Real, True",
+          "Strong, Modern, Agile, Ready, Team"
+        ],
+        "correctOption": 0,
+        "explanation": "Mục tiêu SMART rõ ràng, đo được, khả thi, phù hợp và có hạn chót cụ thể.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_46_q5",
+        "questionText": "Trong giao tiếp nhóm hiệu quả, kỹ năng 'Lắng nghe chủ động' thể hiện qua hành động nào?",
+        "options": [
+          "Tập trung chú ý, không ngắt lời và xác nhận lại ý chính đối phương vừa nói",
+          "Vừa nghe vừa lướt điện thoại",
+          "Ngắt lời ngay để tranh luận",
+          "Chỉ gật đầu không quan tâm"
+        ],
+        "correctOption": 0,
+        "explanation": "Lắng nghe chủ động giúp giảm hiểu nhầm và xây dựng sự tin cậy trong đội nhóm.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_47",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Văn hóa & Ẩm thực Việt Nam",
+    "description": "Đặc sản vùng miền, lễ hội truyền thống và phong tục Việt Nam.",
+    "category": "Kiến thức tổng hợp",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002760000,
+    "questions": [
+      {
+        "id": "catalog_47_q1",
+        "questionText": "Món ăn truyền thống nổi tiếng của Huế có sợi bún to, nước dùng thơm mùi sả và mắm ruốc là gì?",
+        "options": [
+          "Bún bò Huế",
+          "Phở cuốn",
+          "Bánh đa cua",
+          "Hủ tiếu Nam Vang"
+        ],
+        "correctOption": 0,
+        "explanation": "Bún bò Huế mang hương vị đậm đà đặc trưng của ẩm thực cố đô.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_47_q2",
+        "questionText": "Bánh chưng hình vuông và bánh giầy hình tròn gắn liền với truyền thuyết đời vua Hùng nào?",
+        "options": [
+          "Lang Liêu (Vua Hùng thứ 6)",
+          "An Dương Vương",
+          "Thánh Gióng",
+          "Sơn Tinh"
+        ],
+        "correctOption": 0,
+        "explanation": "Bánh chưng tượng trưng cho Đất, bánh giầy tượng trưng cho Trời.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_47_q3",
+        "questionText": "Lễ hội Đền Hùng tưởng nhớ các Vua Hùng được tổ chức vào ngày âm lịch nào hằng năm?",
+        "options": [
+          "Mùng 10 tháng 3 Âm lịch",
+          "Rằm tháng Giêng",
+          "Mùng 5 tháng 5 Âm lịch",
+          "Rằm tháng 8 Âm lịch"
+        ],
+        "correctOption": 0,
+        "explanation": "'Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba.'",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_47_q4",
+        "questionText": "Món Cao Lầu trứ danh với sợi mì vàng dai và thịt xá xíu là đặc sản của địa phương nào?",
+        "options": [
+          "Hội An (Quảng Nam)",
+          "Hải Phòng",
+          "Cần Thơ",
+          "Đà Lạt"
+        ],
+        "correctOption": 0,
+        "explanation": "Cao Lầu là biểu tượng ẩm thực gắn liền với phố cổ Hội An.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_47_q5",
+        "questionText": "Nhạc cụ dân tộc Việt Nam nổi tiếng chỉ có duy nhất một dây nhưng tạo âm sắc vô cùng phong phú là gì?",
+        "options": [
+          "Đàn bầu",
+          "Đàn tranh",
+          "Đàn tỳ bà",
+          "Đàn nhị"
+        ],
+        "correctOption": 0,
+        "explanation": "Đàn bầu (độc huyền cầm) dùng cần đàn biến đổi cao độ tinh tế như giọng nói tiếng Việt.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_48",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Thể thao & Olympic Thế giới",
+    "description": "Luật bóng đá, bóng rổ, cầu lông và lịch sử các giải đấu lớn.",
+    "category": "Kiến thức tổng hợp",
+    "difficulty": "easy",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002820000,
+    "questions": [
+      {
+        "id": "catalog_48_q1",
+        "questionText": "Trong bóng đá 11 người, thời gian thi đấu chính thức của một trận gồm hai hiệp là bao nhiêu phút?",
+        "options": [
+          "90 phút (mỗi hiệp 45 phút)",
+          "60 phút",
+          "100 phút",
+          "80 phút"
+        ],
+        "correctOption": 0,
+        "explanation": "Hai hiệp chính mỗi hiệp 45 phút cộng thời gian bù giờ do trọng tài quyết định.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_48_q2",
+        "questionText": "Năm vòng tròn đan vào nhau trên lá cờ Olympic tượng trưng cho điều gì?",
+        "options": [
+          "Sự đoàn kết của 5 châu lục tham gia Thế vận hội",
+          "5 môn thi duy nhất",
+          "5 quốc gia sáng lập",
+          "5 huy chương vàng"
+        ],
+        "correctOption": 0,
+        "explanation": "5 vòng màu xanh lam, vàng, đen, xanh lục, đỏ đại diện cho sự gắn kết toàn cầu.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_48_q3",
+        "questionText": "Trong thi đấu cầu lông chuẩn BWF hiện nay, mỗi set đấu thông thường chạm mốc bao nhiêu điểm để thắng?",
+        "options": [
+          "21 điểm",
+          "15 điểm",
+          "11 điểm",
+          "25 điểm"
+        ],
+        "correctOption": 0,
+        "explanation": "Thắng 21 điểm (nếu hòa 20-20 phải cách biệt 2 điểm, tối đa đến điểm 30).",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_48_q4",
+        "questionText": "Giải bóng đá lớn nhất hành tinh FIFA World Cup được tổ chức định kỳ bao lâu một lần?",
+        "options": [
+          "4 năm một lần",
+          "2 năm một lần",
+          "Hằng năm",
+          "5 năm một lần"
+        ],
+        "correctOption": 0,
+        "explanation": "World Cup diễn ra 4 năm một lần kể từ kỳ đầu tiên năm 1930 tại Uruguay.",
+        "timeLimitSec": 15
+      },
+      {
+        "id": "catalog_48_q5",
+        "questionText": "Một cú ném ghi điểm ngoài vạch vòng cung trong bóng rổ mang về bao nhiêu điểm?",
+        "options": [
+          "3 điểm",
+          "2 điểm",
+          "1 điểm",
+          "4 điểm"
+        ],
+        "correctOption": 0,
+        "explanation": "Ném phạt 1 điểm, trong vòng cung 2 điểm và ngoài vạch 3 điểm tính 3 điểm.",
+        "timeLimitSec": 15
+      }
+    ]
+  },
+  {
+    "id": "catalog_49",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Điện ảnh & Âm nhạc Kinh điển",
+    "description": "Giải Oscar, các thể loại âm nhạc, họa sĩ và tác phẩm bất hủ.",
+    "category": "Kiến thức tổng hợp",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "AI",
+    "createdAt": 1765002880000,
+    "questions": [
+      {
+        "id": "catalog_49_q1",
+        "questionText": "Giải thưởng điện ảnh danh giá nhất nước Mỹ với bức tượng vàng nổi tiếng có tên là gì?",
+        "options": [
+          "Giải Oscar (Academy Awards)",
+          "Giải Grammy",
+          "Giải Nobel",
+          "Giải Pulitzer"
+        ],
+        "correctOption": 0,
+        "explanation": "Oscar tôn vinh điện ảnh; Grammy tôn vinh âm nhạc; Emmy tôn vinh truyền hình.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_49_q2",
+        "questionText": "Nhà soạn nhạc thiên tài người Đức vẫn sáng tác Bản giao hưởng số 9 dù đã mất thính lực là ai?",
+        "options": [
+          "Ludwig van Beethoven",
+          "Wolfgang Amadeus Mozart",
+          "Frédéric Chopin",
+          "Antonio Vivaldi"
+        ],
+        "correctOption": 0,
+        "explanation": "Bản giao hưởng số 9 (Ode to Joy) là kiệt tác vĩ đại của Beethoven.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_49_q3",
+        "questionText": "Bức danh họa 'Mona Lisa' hiện trưng bày tại bảo tàng Louvre là tác phẩm của danh họa nào?",
+        "options": [
+          "Leonardo da Vinci",
+          "Vincent van Gogh",
+          "Pablo Picasso",
+          "Claude Monet"
+        ],
+        "correctOption": 0,
+        "explanation": "Leonardo da Vinci vẽ Mona Lisa vào đầu thế kỷ XVI thời kỳ Phục Hưng Ý.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_49_q4",
+        "questionText": "Hãng phim hoạt hình Nhật Bản nổi tiếng với 'Spirited Away' và 'My Neighbor Totoro' là hãng nào?",
+        "options": [
+          "Studio Ghibli",
+          "Pixar",
+          "DreamWorks",
+          "Illumination"
+        ],
+        "correctOption": 0,
+        "explanation": "Studio Ghibli do đạo diễn Hayao Miyazaki và Isao Takahata đồng sáng lập.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_49_q5",
+        "questionText": "Một quãng tám (Octave) trong âm nhạc cơ bản chứa bao nhiêu nốt nhạc tự nhiên (Đô đến Si)?",
+        "options": [
+          "7 nốt (C, D, E, F, G, A, B)",
+          "5 nốt",
+          "10 nốt",
+          "12 nốt tự nhiên"
+        ],
+        "correctOption": 0,
+        "explanation": "7 nốt tự nhiên Đô-Rê-Mi-Fa-Son-La-Si lặp lại ở bậc cao hơn tạo thành quãng tám.",
+        "timeLimitSec": 20
+      }
+    ]
+  },
+  {
+    "id": "catalog_50",
+    "creatorUid": "quizarena_online_bank",
+    "creatorName": "QuizArena Official",
+    "title": "Tư duy Logic & Đố vui IQ",
+    "description": "Dãy số quy luật, suy luận logic nhanh và câu đố trí tuệ.",
+    "category": "Kiến thức tổng hợp",
+    "difficulty": "medium",
+    "publicQuiz": true,
+    "generatedBy": "QuizArena Library",
+    "createdAt": 1765002940000,
+    "questions": [
+      {
+        "id": "catalog_50_q1",
+        "questionText": "Tìm số tiếp theo trong dãy Fibonacci: 1, 1, 2, 3, 5, 8, 13, ...?",
+        "options": [
+          "21",
+          "18",
+          "20",
+          "26"
+        ],
+        "correctOption": 0,
+        "explanation": "Mỗi số bằng tổng hai số đứng ngay trước nó: 8 + 13 = 21.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_50_q2",
+        "questionText": "Nếu 5 chiếc máy làm ra 5 sản phẩm trong 5 phút, vậy 100 chiếc máy làm ra 100 sản phẩm trong bao lâu?",
+        "options": [
+          "5 phút",
+          "100 phút",
+          "20 phút",
+          "1 phút"
+        ],
+        "correctOption": 0,
+        "explanation": "Mỗi máy làm 1 sản phẩm mất 5 phút nên 100 máy chạy song song vẫn chỉ mất 5 phút.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_50_q3",
+        "questionText": "Trong cuộc đua chạy, nếu bạn vừa vượt qua người đang đứng vị trí thứ 2, bạn đang ở vị trí thứ mấy?",
+        "options": [
+          "Thứ 2",
+          "Thứ 1",
+          "Thứ 3",
+          "Thứ 4"
+        ],
+        "correctOption": 0,
+        "explanation": "Bạn chiếm vị trí của người thứ 2; muốn lên thứ 1 phải vượt thêm người dẫn đầu.",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_50_q4",
+        "questionText": "Tìm số tiếp theo trong dãy: 2, 6, 12, 20, 30, ...?",
+        "options": [
+          "42",
+          "36",
+          "40",
+          "44"
+        ],
+        "correctOption": 0,
+        "explanation": "Hiệu liên tiếp tăng đều +4, +6, +8, +10, +12 (hoặc n×(n+1): 6×7 = 42).",
+        "timeLimitSec": 20
+      },
+      {
+        "id": "catalog_50_q5",
+        "questionText": "Tháng nào trong năm dương lịch có 28 ngày?",
+        "options": [
+          "Tất cả 12 tháng đều có ít nhất 28 ngày",
+          "Chỉ duy nhất tháng 2",
+          "Tháng 1 và tháng 2",
+          "Không có tháng nào"
+        ],
+        "correctOption": 0,
+        "explanation": "Câu đố mẹo kinh điển: mọi tháng trong năm đều có ngày 28!",
+        "timeLimitSec": 20
+      }
+    ]
+  }
+]

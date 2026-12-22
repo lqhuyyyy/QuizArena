@@ -12,6 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
+import com.nt118.quizarena.utils.SessionManager;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -100,11 +103,29 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
         String formattedScore = NumberFormat.getNumberInstance(Locale.US).format(entry.score);
         holder.tvScore.setText(formattedScore + " đ");
 
-        int strokeColor = isCurrentUser
-                ? ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral)
-                : ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke);
-        holder.card.setStrokeColor(strokeColor);
-        holder.card.setStrokeWidth(isCurrentUser ? 4 : 2);
+        SessionManager sm = new SessionManager(holder.itemView.getContext());
+        QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(sm.getGameThemeId());
+        if (activeTheme.atmospheric) {
+            ThemeBinder.styleGlassCard(holder.card, activeTheme);
+            holder.tvName.setTextColor(activeTheme.textPrimaryColor);
+            holder.tvMeta.setTextColor(activeTheme.textSecondaryColor);
+            if (isCurrentUser) {
+                holder.card.setStrokeColor(activeTheme.accentColor);
+                holder.card.setStrokeWidth(4);
+            } else {
+                holder.card.setStrokeColor(activeTheme.cardStrokeColor);
+                holder.card.setStrokeWidth(2);
+            }
+        } else {
+            holder.card.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_soft));
+            holder.tvName.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_primary));
+            holder.tvMeta.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_muted));
+            int strokeColor = isCurrentUser
+                    ? ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral)
+                    : ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke);
+            holder.card.setStrokeColor(strokeColor);
+            holder.card.setStrokeWidth(isCurrentUser ? 4 : 2);
+        }
     }
 
     @Override

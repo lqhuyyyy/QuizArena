@@ -15,7 +15,9 @@ import com.nt118.quizarena.R;
 import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.model.QuizAttempt;
+import com.nt118.quizarena.ui.common.ThemeBinder;
 import com.nt118.quizarena.ui.quiz.MainActivity;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -61,6 +63,11 @@ public class MatchResultActivity extends AppCompatActivity {
         tvMyAccuracy = findViewById(R.id.tvMyAccuracy);
         tvSaveStatus = findViewById(R.id.tvResultSaveStatus);
         cardPodium = findViewById(R.id.cardResultPodium);
+
+        QuizThemeCatalog.QuizTheme activeTheme = ThemeBinder.applyOrRecreateIfChanged(this);
+        if (activeTheme != null && activeTheme.atmospheric) {
+            ThemeBinder.styleGlassCard(cardPodium, activeTheme);
+        }
 
         RecyclerView rvLeaderboard = findViewById(R.id.rvResultLeaderboard);
         rvLeaderboard.setLayoutManager(new LinearLayoutManager(this));

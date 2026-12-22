@@ -25,6 +25,9 @@ import com.nt118.quizarena.R;
 import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.network.ArenaSocketManager;
 import com.nt118.quizarena.network.SocketEvents;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.GameExperienceHelper;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -84,6 +87,8 @@ public class LiveMatchActivity extends AppCompatActivity {
     private int answerRequestVersion;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean finishingMatch;
+    private GameExperienceHelper gameExperience;
+    private QuizThemeCatalog.QuizTheme activeTheme;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +111,20 @@ public class LiveMatchActivity extends AppCompatActivity {
         rvLeaderboard.setAdapter(leaderboardAdapter);
 
         findViewById(R.id.btnMatchExit).setOnClickListener(v -> confirmExitMatch());
+        gameExperience = new GameExperienceHelper(this);
+        activeTheme = ThemeBinder.applyToActivity(this);
+        if (activeTheme != null && activeTheme.atmospheric) {
+            ThemeBinder.styleBackdropIconButton(findViewById(R.id.btnMatchExit), activeTheme);
+            ThemeBinder.styleBackdropText(findViewById(R.id.tvMatchHeaderTitle), activeTheme, false);
+            ThemeBinder.styleGlassCard(findViewById(R.id.cardMatchTimer), activeTheme);
+            ThemeBinder.styleGlassCard(findViewById(R.id.cardMatchQuestion), activeTheme);
+            ThemeBinder.styleGlassCard(cardLeaderboard, activeTheme);
+            tvQuestion.setTextColor(activeTheme.textPrimaryColor);
+            tvFeedback.setTextColor(activeTheme.textSecondaryColor);
+            progressTimer.setIndicatorColor(activeTheme.accentColor);
+            progressTimer.setTrackColor(activeTheme.pillSurfaceColor);
+            tvTimer.setTextColor(activeTheme.accentColor);
+        }
 
         roomPin = getIntent().getStringExtra(EXTRA_ROOM_PIN);
         if (roomPin == null) roomPin = "";
@@ -207,7 +226,11 @@ public class LiveMatchActivity extends AppCompatActivity {
 
         tvQuestionCounter.setText("Câu " + (currentQuestionIndex + 1) + " / " + totalQuestions);
         tvStreak.setText("Chuỗi x" + currentStreak);
-        tvQuestion.setText(question.optString("questionText", "(Thiếu nội dung câu hỏi)"));
+        String qText = question.optString("questionText", "(Thiếu nội dung câu hỏi)");
+        tvQuestion.setText(qText);
+        if (gameExperience != null) {
+            gameExperience.speakQuestion(qText);
+        }
         tvFeedback.setText("Chọn một đáp án trước khi hết giờ.");
         progressTimer.setMax(100);
         progressTimer.setProgress(100);
@@ -222,9 +245,9 @@ public class LiveMatchActivity extends AppCompatActivity {
         }
 
         float density = getResources().getDisplayMetrics().density;
-        int verticalPad = (int) (12 * density);
-        int horizontalPad = (int) (14 * density);
-        int cornerRadiusPx = (int) (16 * density);
+        int verticalPad = (int) (10 * density);
+        int horizontalPad = (int) (12 * density);
+        int cornerRadiusPx = (int) (14 * density);
 
         for (int i = 0; i < options.length(); i++) {
             final int optionIndex = i;
@@ -237,17 +260,20 @@ public class LiveMatchActivity extends AppCompatActivity {
             button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             button.setCornerRadius(cornerRadiusPx);
             button.setStrokeWidth((int) (1.2f * density));
-            button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.stroke_subtle)));
-            button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_social_btn)));
-            button.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
+            boolean atmo = activeTheme != null && activeTheme.atmospheric;
+            button.setStrokeColor(ColorStateList.valueOf(atmo
+                    ? activeTheme.cardStrokeColor : ContextCompat.getColor(this, R.color.stroke_subtle)));
+            button.setBackgroundTintList(ColorStateList.valueOf(atmo
+                    ? activeTheme.cardSurfaceColor : ContextCompat.getColor(this, R.color.surface_card_soft)));
+            button.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(this, R.color.ink_primary));
             button.setPadding(horizontalPad, verticalPad, horizontalPad, verticalPad);
-            button.setTextSize(15f);
+            button.setTextSize(13.5f);
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            params.bottomMargin = (int) (10 * density);
+            params.bottomMargin = (int) (8 * density);
             answerContainer.addView(button, params);
             answerButtons.add(button);
             button.setOnClickListener(v -> submitAnswer(optionIndex));
@@ -421,11 +447,21 @@ public class LiveMatchActivity extends AppCompatActivity {
 
             if (updateStreak) {
                 currentStreak = answeredCorrectly ? currentStreak + 1 : 0;
+                if (gameExperience != null) {
+                    if (answeredCorrectly) gameExperience.playCorrectSfx();
+                    else gameExperience.playWrongSfx();
+                }
             }
             tvStreak.setText("Chuỗi x" + currentStreak);
 
             String explanation = result.optString("explanation", "");
-            tvFeedback.setText(personalResult + (explanation.isEmpty() ? "" : "\n" + explanation));
+            String memeLine = "";
+            if (gameExperience != null && gameExperience.isMemeEnabled()) {
+                GameExperienceHelper.MemeReaction meme =
+                        GameExperienceHelper.pickMemeReaction(answeredCorrectly, currentStreak);
+                memeLine = "\n[" + meme.tag + "] " + meme.title + " — " + meme.caption;
+            }
+            tvFeedback.setText(personalResult + memeLine + (explanation.isEmpty() ? "" : "\n" + explanation));
             tvTimer.setText("Đã chốt câu");
             renderLeaderboard(result.optJSONArray("leaderboard"));
         } catch (JSONException e) {
@@ -522,7 +558,25 @@ public class LiveMatchActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (gameExperience != null) gameExperience.startBackgroundMusic();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (gameExperience != null) {
+            gameExperience.stopBackgroundMusic();
+            gameExperience.stopSpeaking();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        if (gameExperience != null) {
+            gameExperience.release();
+        }
         handler.removeCallbacksAndMessages(null);
         cancelQuestionTimer();
         if (socket != null) {

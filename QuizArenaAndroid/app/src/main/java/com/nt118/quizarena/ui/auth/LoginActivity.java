@@ -422,6 +422,7 @@ public class LoginActivity extends AppCompatActivity {
     private void continueAsGuest() {
         String guestUid = SocialAuthHelper.resolvePlayerUid(this);
         UserProfile guest = new UserProfile(guestUid, "", "Khách Quiz Arena", "guest", 0);
+        guest.setAvatarUrl(com.nt118.quizarena.utils.AvatarHelper.pickRandomAvatarKey());
         sessionManager.setKeepSignedIn(false);
         sessionManager.saveUser(guest);
         startActivity(new Intent(this, MainActivity.class));

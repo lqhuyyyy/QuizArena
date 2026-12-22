@@ -10,6 +10,7 @@ public class QuizSet implements Serializable {
     private String creatorName;
     private String title;
     private String description;
+    private String category;   // Chủ đề bộ đề (ví dụ: "Mạng máy tính", "Tiếng Anh", "Toán học"...)
     private String difficulty; // "easy" | "medium" | "hard"
     private boolean publicQuiz = true;
     private String generatedBy;
@@ -25,6 +26,7 @@ public class QuizSet implements Serializable {
         this.creatorName = creatorName;
         this.title = title;
         this.description = description;
+        this.category = "Kiến thức tổng hợp";
         this.difficulty = difficulty;
         this.questions = questions;
         this.createdAt = System.currentTimeMillis();
@@ -44,6 +46,9 @@ public class QuizSet implements Serializable {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
 
     public String getDifficulty() { return difficulty; }
     public void setDifficulty(String difficulty) { this.difficulty = difficulty; }

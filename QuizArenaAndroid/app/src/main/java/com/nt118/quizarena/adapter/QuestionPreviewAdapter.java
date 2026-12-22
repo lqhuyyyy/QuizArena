@@ -9,8 +9,11 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.card.MaterialCardView;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.model.Question;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,9 +24,20 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
         void onQuestionRemoved(int position, Question question);
     }
 
+    public interface OnQuestionEditListener {
+        void onQuestionEditRequested(int position, Question question);
+    }
+
     private final List<Question> questions = new ArrayList<>();
     private final boolean showFullAnswers;
     private OnQuestionRemoveListener removeListener;
+    private OnQuestionEditListener editListener;
+    private QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+
+    public void setActiveTheme(QuizThemeCatalog.QuizTheme theme) {
+        this.activeTheme = theme != null ? theme : QuizThemeCatalog.resolve(QuizThemeCatalog.THEME_DEFAULT);
+        notifyDataSetChanged();
+    }
 
     public QuestionPreviewAdapter(boolean showFullAnswers) {
         this.showFullAnswers = showFullAnswers;
@@ -31,6 +45,11 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
 
     public void setOnQuestionRemoveListener(OnQuestionRemoveListener removeListener) {
         this.removeListener = removeListener;
+        notifyDataSetChanged();
+    }
+
+    public void setOnQuestionEditListener(OnQuestionEditListener editListener) {
+        this.editListener = editListener;
         notifyDataSetChanged();
     }
 
@@ -52,6 +71,20 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Question q = questions.get(position);
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
+        if (holder.itemView instanceof MaterialCardView) {
+            MaterialCardView card = (MaterialCardView) holder.itemView;
+            if (atmo) {
+                ThemeBinder.styleGlassCard(card, activeTheme);
+            } else {
+                card.setCardBackgroundColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_soft));
+                card.setStrokeColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke));
+            }
+        }
+        holder.tvQuestion.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_primary));
+        holder.tvOptions.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+        holder.tvExplanation.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+
         holder.tvIndex.setText("Câu " + (position + 1));
         holder.tvQuestion.setText(q.getQuestionText());
 
@@ -60,7 +93,7 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
             holder.tvAnswerBadge.setVisibility(View.VISIBLE);
             holder.tvAnswerBadge.setBackgroundResource(R.drawable.bg_pill_green);
             holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_success_text));
-            holder.tvAnswerBadge.setText("✓ Đáp án: " + correctChar);
+            holder.tvAnswerBadge.setText("Đáp án: " + correctChar);
 
             StringBuilder opts = new StringBuilder();
             List<String> list = q.getOptions();
@@ -75,7 +108,7 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
 
             if (q.getExplanation() != null && !q.getExplanation().isEmpty()) {
                 holder.tvExplanation.setVisibility(View.VISIBLE);
-                holder.tvExplanation.setText("💡 GIẢI THÍCH GEMINI AI: " + q.getExplanation());
+                holder.tvExplanation.setText("Giải thích: " + q.getExplanation());
             } else {
                 holder.tvExplanation.setVisibility(View.GONE);
             }
@@ -83,9 +116,22 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
             holder.tvAnswerBadge.setVisibility(View.VISIBLE);
             holder.tvAnswerBadge.setBackgroundResource(R.drawable.bg_pill_input);
             holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
-            holder.tvAnswerBadge.setText("⏱ " + q.getTimeLimitSec() + " giây");
+            holder.tvAnswerBadge.setText(q.getTimeLimitSec() + " giây");
             holder.tvOptions.setVisibility(View.GONE);
             holder.tvExplanation.setVisibility(View.GONE);
+        }
+
+        if (editListener != null) {
+            holder.btnEdit.setVisibility(View.VISIBLE);
+            holder.btnEdit.setOnClickListener(v -> {
+                int adapterPos = holder.getBindingAdapterPosition();
+                if (adapterPos != RecyclerView.NO_POSITION && adapterPos < questions.size()) {
+                    editListener.onQuestionEditRequested(adapterPos, questions.get(adapterPos));
+                }
+            });
+        } else {
+            holder.btnEdit.setVisibility(View.GONE);
+            holder.btnEdit.setOnClickListener(null);
         }
 
         if (removeListener != null) {
@@ -110,6 +156,7 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView tvIndex;
         final TextView tvAnswerBadge;
+        final TextView btnEdit;
         final TextView btnRemove;
         final TextView tvQuestion;
         final TextView tvOptions;
@@ -119,6 +166,7 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
             super(itemView);
             tvIndex = itemView.findViewById(R.id.tvPreviewIndex);
             tvAnswerBadge = itemView.findViewById(R.id.tvPreviewAnswerBadge);
+            btnEdit = itemView.findViewById(R.id.btnPreviewEditQuestion);
             btnRemove = itemView.findViewById(R.id.btnPreviewRemoveQuestion);
             tvQuestion = itemView.findViewById(R.id.tvPreviewQuestionText);
             tvOptions = itemView.findViewById(R.id.tvPreviewOptions);

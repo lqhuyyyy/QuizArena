@@ -7,19 +7,19 @@
     android:layout_gravity="bottom"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="10dp">
 
-    <!-- Floating Jet-Black Pill Bottom Dock (chuẩn thiết kế VID_THAM_KHAO.mp4) -->
+    <!-- Floating Obsidian Bottom Dock 5 mục tinh gọn -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardFloatingDock"
-        android:layout_width="292dp"
-        android:layout_height="64dp"
+        android:layout_width="284dp"
+        android:layout_height="52dp"
         android:layout_gravity="center_horizontal"
         app:cardBackgroundColor="@color/dock_bg"
-        app:cardCornerRadius="32dp"
-        app:cardElevation="12dp"
+        app:cardCornerRadius="26dp"
+        app:cardElevation="10dp"
         app:strokeColor="@color/dock_stroke"
         app:strokeWidth="1dp">
 
@@ -28,23 +28,23 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipChildren="false"
-            android:paddingHorizontal="10dp">
+            android:paddingHorizontal="6dp">
 
             <!-- Vòng tròn Cam San Hô #FF4D24 trượt mượt theo tab đang chọn -->
             <View
                 android:id="@+id/viewDockActiveIndicator"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_gravity="start|center_vertical"
                 android:background="@drawable/bg_dock_active_circle" />
 
-            <!-- 4 Tab điều hướng -->
+            <!-- 5 Tab điều hướng: Trang chủ • Tạo đề AI • Đấu trường • Lịch sử • Hồ sơ -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:weightSum="4">
+                android:weightSum="5">
 
                 <FrameLayout
                     android:id="@id/nav_home"
@@ -58,8 +58,8 @@
 
                     <ImageView
                         android:id="@+id/ivDockHome"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_nav_home"
                         app:tint="@color/dock_icon_inactive" />
@@ -71,14 +71,14 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:contentDescription="Tạo đề AI"
+                    android:contentDescription="Tạo đề"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackgroundBorderless">
 
                     <ImageView
                         android:id="@+id/ivDockAi"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_nav_ai"
                         app:tint="@color/dock_icon_inactive" />
@@ -96,8 +96,8 @@
 
                     <ImageView
                         android:id="@+id/ivDockArena"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_nav_arena"
                         app:tint="@color/dock_icon_inactive" />
@@ -115,8 +115,27 @@
 
                     <ImageView
                         android:id="@+id/ivDockHistory"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_nav_history"
+                        app:tint="@color/dock_icon_inactive" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@id/nav_profile"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Tài khoản cá nhân"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                    <ImageView
+                        android:id="@+id/ivDockProfile"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_nav_profile"
                         app:tint="@color/dock_icon_inactive" />

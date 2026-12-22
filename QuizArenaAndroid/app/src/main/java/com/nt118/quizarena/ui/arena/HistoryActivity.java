@@ -15,6 +15,8 @@ import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.model.QuizAttempt;
 import com.nt118.quizarena.model.UserProfile;
 import com.nt118.quizarena.ui.common.BottomNavHelper;
+import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.QuizThemeCatalog;
 import com.nt118.quizarena.utils.SessionManager;
 
 import java.text.NumberFormat;
@@ -73,6 +75,10 @@ public class HistoryActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         BottomNavHelper.select(findViewById(R.id.bottomNavView), R.id.nav_history);
+        QuizThemeCatalog.QuizTheme theme = ThemeBinder.applyOrRecreateIfChanged(this);
+        if (historyAdapter != null) {
+            historyAdapter.setActiveTheme(theme);
+        }
     }
 
     private void loadHistory() {
@@ -120,12 +126,11 @@ public class HistoryActivity extends AppCompatActivity {
 
     private void updateSummaryStats(List<QuizAttempt> attempts) {
         int totalMatches = attempts.size();
-        int totalScore = 0;
+        int totalXp = FirebaseRepository.sumArenaXp(attempts);
         int totalCorrect = 0;
         int totalQuestions = 0;
 
         for (QuizAttempt attempt : attempts) {
-            totalScore += Math.max(0, attempt.getScore());
             totalCorrect += Math.max(0, attempt.getCorrectCount());
             totalQuestions += Math.max(0, attempt.getTotalQuestions());
         }
@@ -133,7 +138,7 @@ public class HistoryActivity extends AppCompatActivity {
         int avgAccuracy = totalQuestions > 0 ? Math.round(100f * totalCorrect / totalQuestions) : 0;
         tvStatTotalMatches.setText(String.valueOf(totalMatches));
         tvStatAvgAccuracy.setText(avgAccuracy + "%");
-        tvStatTotalPoints.setText(formatCompactPoints(totalScore));
+        tvStatTotalPoints.setText(formatCompactPoints(totalXp));
     }
 
     private String formatCompactPoints(int points) {
