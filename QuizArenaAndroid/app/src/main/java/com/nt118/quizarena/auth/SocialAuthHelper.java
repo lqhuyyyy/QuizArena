@@ -11,6 +11,7 @@ import com.google.firebase.auth.FacebookAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.UserInfo;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
@@ -22,6 +23,7 @@ import com.nt118.quizarena.utils.QuizValidator;
 import com.nt118.quizarena.utils.SessionManager;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -158,6 +160,11 @@ public class SocialAuthHelper {
             callback.onError("Không lấy được thông tin người dùng từ Firebase.");
             return;
         }
+        UserProfile profile = buildProfileFromFirebaseUser(fbUser, provider);
+        saveProfile(context, profile, false, callback);
+    }
+
+    private static UserProfile buildProfileFromFirebaseUser(FirebaseUser fbUser, String provider) {
         String rawEmail = fbUser.getEmail();
         boolean isSyntheticPhone = QuizValidator.isSyntheticPhoneEmail(rawEmail);
         String phone = isSyntheticPhone ? QuizValidator.extractDisplayIdentifier(rawEmail) : fbUser.getPhoneNumber();
@@ -182,7 +189,86 @@ public class SocialAuthHelper {
         if (fbUser.getPhotoUrl() != null) {
             profile.setAvatarUrl(fbUser.getPhotoUrl().toString());
         }
-        saveProfile(context, profile, false, callback);
+        return profile;
+    }
+
+    private static String resolveFirebaseProvider(FirebaseUser fbUser) {
+        if (fbUser == null) return "email";
+        if (QuizValidator.isSyntheticPhoneEmail(fbUser.getEmail())) {
+            return "phone";
+        }
+        if (fbUser.getProviderData() != null) {
+            for (UserInfo info : fbUser.getProviderData()) {
+                if (info == null || info.getProviderId() == null) continue;
+                if ("google.com".equals(info.getProviderId())) return "google";
+                if ("facebook.com".equals(info.getProviderId())) return "facebook";
+                if ("phone".equals(info.getProviderId())) return "phone";
+            }
+        }
+        return "email";
+    }
+
+    /**
+     * Xác định tài khoản có phải tài khoản đã đăng nhập thật (không phải Khách hoặc Dev Mock)
+     * để được giữ phiên tự động khi mở lại ứng dụng.
+     */
+    public static boolean isPersistentAccount(UserProfile profile) {
+        if (profile == null || profile.getUid() == null) return false;
+        String uid = profile.getUid().trim();
+        if (uid.isEmpty() || uid.startsWith("guest_")) return false;
+        String provider = profile.getAuthProvider() == null
+                ? ""
+                : profile.getAuthProvider().trim().toLowerCase(Locale.US);
+        return !provider.isEmpty() && !"guest".equals(provider) && !"dev_mock".equals(provider);
+    }
+
+    private static boolean isFirebaseAccount(UserProfile profile) {
+        if (profile == null || profile.getAuthProvider() == null) return false;
+        String provider = profile.getAuthProvider().trim().toLowerCase(Locale.US);
+        return "email".equals(provider)
+                || "phone".equals(provider)
+                || "google".equals(provider)
+                || "facebook".equals(provider);
+    }
+
+    /**
+     * Khôi phục phiên đăng nhập đã lưu trên thiết bị sau khi tắt tiến trình app.
+     * Trả về UserProfile nếu đã đăng nhập và được phép tự động vào Trang chủ; ngược lại trả về null.
+     */
+    public static UserProfile restoreSavedSession(Context context) {
+        SessionManager sessionManager = new SessionManager(context);
+        if (!sessionManager.isKeepSignedIn()) {
+            return null;
+        }
+
+        UserProfile saved = sessionManager.getCurrentUser();
+        boolean firebaseConfigured = FirebaseRepository.getInstance().isFirebaseConfigured(context);
+        if (firebaseConfigured) {
+            FirebaseUser fbUser = null;
+            try {
+                fbUser = FirebaseAuth.getInstance().getCurrentUser();
+            } catch (Exception e) {
+                Log.w(TAG, "Unable to read Firebase currentUser", e);
+            }
+
+            if (fbUser != null) {
+                if (isPersistentAccount(saved) && fbUser.getUid().equals(saved.getUid())) {
+                    return saved;
+                }
+                UserProfile rebuilt = buildProfileFromFirebaseUser(fbUser, resolveFirebaseProvider(fbUser));
+                sessionManager.saveUser(rebuilt);
+                return rebuilt;
+            }
+
+            // Firebase đã cấu hình nhưng phiên Firebase không còn tồn tại -> xóa phiên cũ tránh lệch trạng thái
+            if (saved != null && isFirebaseAccount(saved)) {
+                sessionManager.logout();
+                return null;
+            }
+            return isPersistentAccount(saved) ? saved : null;
+        }
+
+        return isPersistentAccount(saved) ? saved : null;
     }
 
     private static void saveProfile(Context context, UserProfile profile, boolean isNewUser, AuthResultCallback callback) {

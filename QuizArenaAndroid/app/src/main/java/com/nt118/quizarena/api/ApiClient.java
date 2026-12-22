@@ -23,9 +23,9 @@ public class ApiClient {
         if (retrofit == null || !savedUrl.equals(currentBaseUrl)) {
             currentBaseUrl = savedUrl;
             OkHttpClient okHttpClient = new OkHttpClient.Builder()
-                    .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS) // Đủ thời gian cho Gemini đọc file PDF dài
-                    .writeTimeout(30, TimeUnit.SECONDS)
+                    .connectTimeout(45, TimeUnit.SECONDS) // Đủ thời gian đánh thức server miễn phí (Render)
+                    .readTimeout(90, TimeUnit.SECONDS)    // Đủ thời gian cho Gemini đọc file PDF dài
+                    .writeTimeout(45, TimeUnit.SECONDS)
                     .build();
 
             retrofit = new Retrofit.Builder()
