@@ -42,6 +42,10 @@ export function pushMonitorLog(category, eventName, detail) {
   }
 }
 
+export function getRecentLogs(limit = 50) {
+  return recentLogs.slice(0, limit);
+}
+
 export function broadcastMonitorState() {
   if (!monitorNamespace) return;
   monitorNamespace.emit("monitor_state", {

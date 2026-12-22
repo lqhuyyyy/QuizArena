@@ -7,6 +7,7 @@ import express from "express";
 import { Server as SocketIOServer } from "socket.io";
 
 import { attachMonitorNamespace, pushMonitorLog } from "./monitor/monitorBus.js";
+import { createAdminRouter } from "./routes/adminRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import {
   createDemoRoomForMonitor,
@@ -61,8 +62,14 @@ export function createQuizArenaServer() {
     res.json({ success: true, roomPin });
   });
 
-  // Mount phân hệ AI của Thành viên 1
+  // Mount phân hệ AI của Thành viên 1 & Cổng Quản Trị (/api/admin)
   app.use("/api/ai", aiRoutes);
+  app.use("/api/admin", createAdminRouter({ io }));
+
+  // Phục vụ trang Web Quản Trị tại /admin
+  app.get(["/admin", "/admin/"], (_req, res) => {
+    res.sendFile(path.join(publicDir, "admin", "index.html"));
+  });
 
   // Đăng ký Socket.IO cho Đấu trường (Thành viên 2 - Nguyễn Thái Hùng) & Namespace riêng cho Web Monitor
   registerArenaSocketHandlers(io);
@@ -86,6 +93,7 @@ if (isDirectRun) {
     console.log("==============================================================");
     console.log(`  QuizArena AI Backend dang chay tai: http://${HOST}:${PORT}`);
     console.log(`  Giao dien Live Server Monitor     : http://localhost:${PORT}`);
+    console.log(`  Cong Quan Tri Admin Dashboard     : http://localhost:${PORT}/admin`);
     console.log(`  Gemini API Key da cau hinh        : ${isGeminiConfigured() ? "CO (Live AI)" : "CHUA (Che do Dev Fallback)"}`);
     console.log("==============================================================");
   });

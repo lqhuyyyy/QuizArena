@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Arena — Admin Console</title>
+  <link rel="icon" type="image/png" href="/admin/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP QUẢN TRỊ VIÊN                                      -->
+  <!-- ===================================================================== -->
+  <section id="loginGate" class="login-gate" aria-label="Đăng nhập Quản trị viên">
+    <div class="login-shell">
+      <div class="login-brand">
+        <img src="/admin/logo.png" alt="Quiz Arena Logo" class="brand-logo-lg" />
+        <div>
+          <span class="eyebrow">QUIZ ARENA CONTROL PLANE</span>
+          <h1>Admin Console</h1>
+        </div>
+      </div>
+
+      <p class="login-subtitle">
+        Quản trị tập trung tài khoản Firebase Auth, ngân hàng bộ đề Firestore, lịch sử thi đấu và phòng PIN 6 số thời gian thực.
+      </p>
+
+      <form id="adminLoginForm" class="login-form" autocomplete="on">
+        <div class="field">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" name="username" type="text" placeholder="admin" value="admin" required autocomplete="username" />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Mật khẩu quản trị</label>
+          <div class="input-password-wrap">
+            <input id="loginPassword" name="password" type="password" placeholder="Nhập mật khẩu quản trị..." required autocomplete="current-password" />
+            <button type="button" id="toggleLoginPass" class="icon-btn-inline" aria-label="Hiện/ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+
+        <div id="loginErrorBox" class="inline-alert error hidden" role="alert"></div>
+
+        <button type="submit" id="btnAdminLoginSubmit" class="btn btn-coral btn-full">
+          Đăng Nhập Cổng Quản Trị
+        </button>
+      </form>
+
+      <div class="login-footnote">
+        <span>Cấu hình <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code> và <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> trên Render Environment Variables.</span>
+        <a href="/" class="link-subtle">← Quay lại Live Server Monitor</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CỔNG QUẢN TRỊ CHÍNH (BENTO GRID + SIDEBAR + INSPECTOR DRAWER)         -->
+  <!-- ===================================================================== -->
+  <div id="adminShell" class="admin-shell hidden">
+    <!-- Mobile Scrim -->
+    <div id="navScrim" class="scrim hidden" aria-hidden="true"></div>
+
+    <!-- SIDEBAR NAVIGATION (Qiaomu Sidebar + Responsive Drawer) -->
+    <aside id="sidebarNav" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-head">
+        <div class="sidebar-brand">
+          <img src="/admin/logo.png" alt="Quiz Arena" class="brand-logo" />
+          <div>
+            <div class="brand-title">Quiz Arena</div>
+            <div class="brand-sub">Admin Console</div>
+          </div>
+        </div>
+        <button id="btnCloseSidebar" class="icon-btn mobile-only" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <div class="sidebar-section-label">QUẢN TRỊ HỆ THỐNG</div>
+      <nav class="nav-list" role="tablist" aria-orientation="vertical">
+        <button class="nav-item active" role="tab" aria-selected="true" data-tab="overview">
+          <span class="nav-icon">◫</span>
+          <span class="nav-label">Tổng quan</span>
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="users">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">Tài khoản</span>
+          <span id="badgeUsersCount" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="quizzes">
+          <span class="nav-icon">▤</span>
+          <span class="nav-label">Ngân hàng đề</span>
+          <span id="badgeQuizzesCount" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="attempts">
+          <span class="nav-icon">◷</span>
+          <span class="nav-label">Lịch sử thi</span>
+          <span id="badgeAttemptsCount" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">VẬN HÀNH TRỰC TIẾP</div>
+      <nav class="nav-list">
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="rooms">
+          <span class="nav-icon">⚔</span>
+          <span class="nav-label">Đấu trường Live</span>
+          <span id="badgeRoomsCount" class="nav-badge live">0</span>
+        </button>
+        <button class="nav-item" role="tab" aria-selected="false" data-tab="audit">
+          <span class="nav-icon">⛨</span>
+          <span class="nav-label">Nhật ký &amp; Firebase</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-card-mini">
+          <div class="avatar-circle" id="adminAvatarInitial">A</div>
+          <div class="admin-card-meta">
+            <div id="adminDisplayName" class="admin-name">admin</div>
+            <div id="sidebarDbPill" class="status-dot-label">Đang kiểm tra DB...</div>
+          </div>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button id="btnToggleTheme" class="btn btn-ghost btn-sm" type="button" title="Đổi giao diện Sáng / Tối">🌙 Giao diện</button>
+          <button id="btnAdminLogout" class="btn btn-ghost btn-sm danger-text" type="button">Đăng xuất</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-stage">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnOpenSidebar" class="icon-btn mobile-only" aria-expanded="false" aria-controls="sidebarNav" aria-label="Mở menu điều hướng">☰</button>
+          <div>
+            <h2 id="pageTitle" class="page-title">Tổng quan hệ thống</h2>
+            <p id="pageSubtitle" class="page-subtitle">Dữ liệu đồng bộ trực tiếp từ Firebase &amp; Socket.IO Render</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="topModeBadge" class="pill pill-neutral">Đang kết nối...</span>
+          <button id="btnRefreshCurrent" class="btn btn-outline btn-sm" type="button">↻ Làm mới</button>
+          <a href="/" class="btn btn-jet btn-sm" target="_blank" rel="noopener">📡 Live Monitor</a>
+        </div>
+      </header>
+
+      <!-- BANNER CẢNH BÁO CHẾ ĐỘ DEMO / MẬT KHẨU MẶC ĐỊNH -->
+      <div id="setupBanner" class="setup-banner hidden">
+        <div class="setup-banner-content">
+          <strong id="setupBannerTitle">Chế độ xem trước (Demo Mode)</strong>
+          <p id="setupBannerDesc"></p>
+        </div>
+        <button id="btnOpenSetupGuide" class="btn btn-coral btn-sm" type="button">Hướng dẫn nối Firebase →</button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- TAB 1: TỔNG QUAN (QIAOMU BENTO GRID 4 CỘT)                       -->
+      <!-- ================================================================ -->
+      <section id="panel-overview" class="tab-panel active" role="tabpanel">
+        <div class="bento-grid">
+          <!-- KPI 1 -->
+          <article class="bento-tile kpi-tile">
+            <div class="tile-head">
+              <span class="tile-label">Tổng tài khoản</span>
+              <span class="pill pill-coral">Auth + DB</span>
+            </div>
+            <div id="kpiTotalUsers" class="kpi-value">0</div>
+            <div id="kpiUsersSub" class="kpi-sub">0 đang hoạt động • 0 bị khóa</div>
+          </article>
+
+          <!-- KPI 2 -->
+          <article class="bento-tile kpi-tile">
+            <div class="tile-head">
+              <span class="tile-label">Ngân hàng bộ đề</span>
+              <span class="pill pill-dark">Firestore</span>
+            </div>
+            <div id="kpiTotalQuizzes" class="kpi-value">0</div>
+            <div id="kpiQuizzesSub" class="kpi-sub">0 đề Gemini AI • 0 công khai</div>
+          </article>
+
+          <!-- KPI 3 -->
+          <article class="bento-tile kpi-tile">
+            <div class="tile-head">
+              <span class="tile-label">Lượt làm bài</span>
+              <span class="pill pill-green">Chính xác</span>
+            </div>
+            <div id="kpiTotalAttempts" class="kpi-value">0</div>
+            <div id="kpiAttemptsSub" class="kpi-sub">Tỉ lệ đúng trung bình: 0%</div>
+          </article>
+
+          <!-- KPI 4 (Hero Đen Tuyền đồng bộ App) -->
+          <article class="bento-tile kpi-tile hero-jet-tile">
+            <div class="tile-head">
+              <span class="tile-label">Đấu trường Live</span>
+              <span class="pill pill-live">● LIVE</span>
+            </div>
+            <div id="kpiActiveRooms" class="kpi-value">0</div>
+            <div id="kpiClientsSub" class="kpi-sub">0 thiết bị đang nối Socket.IO</div>
+          </article>
+
+          <!-- BENTO SPAN-2: BIỂU ĐỒ XU HƯỚNG 7 NGÀY -->
+          <article class="bento-tile span-2">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Lượt thi 7 ngày gần nhất</h3>
+                <p class="tile-desc">Tổng hợp theo thời gian hoàn thành bài thi</p>
+              </div>
+              <span class="pill pill-neutral">7 ngày</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </article>
+
+          <!-- BENTO SPAN-2: PHÂN BỐ CHẾ ĐỘ & NGUỒN ĐĂNG NHẬP -->
+          <article class="bento-tile span-2">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Phân bố chế độ &amp; nhà cung cấp</h3>
+                <p class="tile-desc">Tỷ trọng Đấu trường PIN / Solo / Offline &amp; Auth</p>
+              </div>
+            </div>
+            <div class="dual-mini-grid">
+              <div class="chart-wrap-sm">
+                <canvas id="modeChart"></canvas>
+              </div>
+              <div id="providerBreakdown" class="breakdown-list"></div>
+            </div>
+          </article>
+
+          <!-- BENTO SPAN-2: TOP BẢNG XẾP HẠNG XP -->
+          <article class="bento-tile span-2">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Top bảng xếp hạng XP</h3>
+                <p class="tile-desc">Người chơi tích lũy điểm cao nhất hệ thống</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" data-jump-tab="users">Xem tất cả →</button>
+            </div>
+            <div id="overviewLeaderboard" class="rank-list"></div>
+          </article>
+
+          <!-- BENTO SPAN-2: NHẬT KÝ QUẢN TRỊ GẦN ĐÂY -->
+          <article class="bento-tile span-2">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Thao tác quản trị gần đây</h3>
+                <p class="tile-desc">Theo dõi mọi thay đổi tài khoản, bộ đề và phòng đấu</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" data-jump-tab="audit">Chi tiết →</button>
+            </div>
+            <div id="overviewAuditList" class="audit-mini-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 2: QUẢN LÝ TÀI KHOẢN (USERS)                                 -->
+      <!-- ================================================================ -->
+      <section id="panel-users" class="tab-panel" role="tabpanel">
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input id="userSearchInput" type="search" placeholder="Tìm theo tên, email, số điện thoại hoặc UID..." />
+            </div>
+            <div class="toolbar-actions">
+              <select id="userProviderFilter" class="select-pill" aria-label="Lọc theo phương thức đăng nhập">
+                <option value="ALL">Mọi phương thức</option>
+                <option value="google">Google</option>
+                <option value="facebook">Facebook</option>
+                <option value="email">Email</option>
+                <option value="phone">Số điện thoại</option>
+              </select>
+              <select id="userStatusFilter" class="select-pill" aria-label="Lọc theo trạng thái">
+                <option value="ALL">Mọi trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="disabled">Đã khóa</option>
+              </select>
+              <button id="btnExportUsersCsv" class="btn btn-outline btn-sm" type="button">⬇ Xuất CSV</button>
+              <button id="btnExportUsersJson" class="btn btn-ghost btn-sm" type="button">JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Người dùng</th>
+                  <th>Liên hệ</th>
+                  <th>Nguồn</th>
+                  <th class="num">Tổng XP</th>
+                  <th class="num">Lượt thi</th>
+                  <th>Trạng thái</th>
+                  <th class="actions-col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr><td colspan="7" class="empty-cell">Đang tải danh sách tài khoản...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 3: QUẢN LÝ NGÂN HÀNG ĐỀ (QUIZ SETS)                          -->
+      <!-- ================================================================ -->
+      <section id="panel-quizzes" class="tab-panel" role="tabpanel">
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input id="quizSearchInput" type="search" placeholder="Tìm theo tiêu đề bộ đề, tác giả hoặc ID..." />
+            </div>
+            <div class="toolbar-actions">
+              <select id="quizDifficultyFilter" class="select-pill" aria-label="Lọc độ khó">
+                <option value="ALL">Mọi độ khó</option>
+                <option value="easy">Dễ</option>
+                <option value="medium">Trung bình</option>
+                <option value="hard">Khó</option>
+              </select>
+              <select id="quizVisibilityFilter" class="select-pill" aria-label="Lọc trạng thái công khai">
+                <option value="ALL">Tất cả hiển thị</option>
+                <option value="public">Công khai</option>
+                <option value="private">Riêng tư</option>
+              </select>
+              <button id="btnExportQuizzesCsv" class="btn btn-outline btn-sm" type="button">⬇ Xuất CSV</button>
+              <button id="btnNewQuiz" class="btn btn-coral btn-sm" type="button">+ Tạo bộ đề mới</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bộ đề</th>
+                  <th>Tác giả / Nguồn</th>
+                  <th>Độ khó</th>
+                  <th class="num">Số câu</th>
+                  <th>Hiển thị</th>
+                  <th class="actions-col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="quizzesTableBody">
+                <tr><td colspan="6" class="empty-cell">Đang tải ngân hàng bộ đề...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 4: LỊCH SỬ LÀM BÀI (ATTEMPTS)                                -->
+      <!-- ================================================================ -->
+      <section id="panel-attempts" class="tab-panel" role="tabpanel">
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <span class="search-ico">⌕</span>
+              <input id="attemptSearchInput" type="search" placeholder="Tìm theo người chơi, tên bộ đề hoặc UID..." />
+            </div>
+            <div class="toolbar-actions">
+              <div class="chip-group" id="attemptModeChips" role="group" aria-label="Lọc chế độ thi">
+                <button type="button" class="chip active" data-mode="ALL" aria-pressed="true">Tất cả</button>
+                <button type="button" class="chip" data-mode="ARENA" aria-pressed="false">Đấu trường PIN</button>
+                <button type="button" class="chip" data-mode="SOLO" aria-pressed="false">Solo</button>
+                <button type="button" class="chip" data-mode="OFFLINE" aria-pressed="false">Offline</button>
+              </div>
+              <button id="btnExportAttemptsCsv" class="btn btn-outline btn-sm" type="button">⬇ Xuất CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Người chơi</th>
+                  <th>Bộ đề</th>
+                  <th>Chế độ</th>
+                  <th class="num">Điểm</th>
+                  <th>Độ chính xác</th>
+                  <th>Thời gian</th>
+                  <th class="actions-col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="attemptsTableBody">
+                <tr><td colspan="7" class="empty-cell">Đang tải lịch sử thi đấu...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 5: ĐẤU TRƯỜNG LIVE (REAL-TIME SOCKET.IO)                     -->
+      <!-- ================================================================ -->
+      <section id="panel-rooms" class="tab-panel" role="tabpanel">
+        <div class="toolbar-card">
+          <div class="toolbar-row">
+            <div>
+              <span class="pill pill-live" id="roomsLiveStatus">● Socket.IO Monitor Connected</span>
+              <span class="muted-inline" id="roomsClientSummary">0 thiết bị đang kết nối</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btnCreateDemoRoom" class="btn btn-coral btn-sm" type="button">+ Tạo Phòng PIN Mẫu</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-grid rooms-bento">
+          <article class="bento-tile span-2">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Phòng PIN 6 số đang hoạt động</h3>
+                <p class="tile-desc">Giám sát người chơi và đóng cưỡng bức phòng khi cần</p>
+              </div>
+            </div>
+            <div id="liveRoomsList" class="rooms-stack"></div>
+          </article>
+
+          <article class="bento-tile span-2">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Luồng sự kiện mạng thời gian thực</h3>
+                <p class="tile-desc">REST AI &amp; WebSocket Arena events</p>
+              </div>
+              <button id="btnClearLiveLogs" class="btn btn-ghost btn-sm" type="button">Xóa màn hình</button>
+            </div>
+            <div id="liveLogsFeed" class="live-log-feed"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 6: NHẬT KÝ & CẤU HÌNH FIREBASE ADMIN                         -->
+      <!-- ================================================================ -->
+      <section id="panel-audit" class="tab-panel" role="tabpanel">
+        <div class="bento-grid">
+          <article class="bento-tile span-4 setup-guide-card">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Trạng thái kết nối Firebase Admin SDK</h3>
+                <p class="tile-desc">Kết nối trực tiếp Firebase Authentication &amp; Cloud Firestore từ Render Backend</p>
+              </div>
+              <span id="firebaseStatusPill" class="pill pill-neutral">Đang kiểm tra...</span>
+            </div>
+            <div id="firebaseSetupSteps" class="setup-steps-grid">
+              <div class="step-box">
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Tải Service Account JSON</strong>
+                  <p>Mở Firebase Console → <em>Project Settings</em> → <em>Service accounts</em> → <em>Generate new private key</em>.</p>
+                </div>
+              </div>
+              <div class="step-box">
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Thêm biến môi trường trên Render</strong>
+                  <p>Vào Render Dashboard → <em>Environment</em> → thêm <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> (dán toàn bộ nội dung file JSON) và <code>ADMIN_PASSWORD</code> mạnh.</p>
+                </div>
+              </div>
+              <div class="step-box">
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Lưu &amp; tự động khởi động lại</strong>
+                  <p>Sau khi Render redeploy xong (~30s), trang <code>/admin</code> sẽ tự chuyển sang chế độ <strong>LIVE FIREBASE</strong> và quản lý toàn bộ user thật.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-tile span-4">
+            <div class="tile-head">
+              <div>
+                <h3 class="tile-title">Nhật ký thao tác quản trị (Audit Log)</h3>
+                <p class="tile-desc">Lưu vết mọi thao tác khóa/xóa tài khoản, chỉnh sửa đề và đóng phòng đấu</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Quản trị viên</th>
+                    <th>Hành động</th>
+                    <th>Đối tượng</th>
+                    <th>Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody">
+                  <tr><td colspan="5" class="empty-cell">Chưa có nhật ký nào.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT INSPECTOR DRAWER (Qiaomu Inspector / Contextual Edit Sheet)     -->
+  <!-- ===================================================================== -->
+  <div id="inspectorScrim" class="scrim hidden" aria-hidden="true"></div>
+  <aside id="inspectorDrawer" class="inspector-drawer" aria-hidden="true" aria-label="Bảng chỉnh sửa chi tiết">
+    <div class="inspector-head">
+      <div>
+        <span id="inspectorEyebrow" class="eyebrow">CHỈNH SỬA</span>
+        <h3 id="inspectorTitle" class="inspector-title">Chi tiết</h3>
+      </div>
+      <button id="btnCloseInspector" class="icon-btn" type="button" aria-label="Đóng bảng chi tiết">✕</button>
+    </div>
+    <div id="inspectorBody" class="inspector-body"></div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- NATIVE <dialog> CONFIRM MODAL (Qiaomu Modal Dialog Spec)              -->
+  <!-- ===================================================================== -->
+  <dialog id="confirmDialog" class="confirm-dialog">
+    <div class="dialog-inner">
+      <h3 id="confirmDialogTitle">Xác nhận thao tác</h3>
+      <p id="confirmDialogMessage" class="dialog-message"></p>
+      <label id="confirmExtraToggleWrap" class="checkbox-row hidden">
+        <input type="checkbox" id="confirmExtraCheckbox" checked />
+        <span id="confirmExtraLabel">Xóa kèm lịch sử thi đấu của tài khoản này</span>
+      </label>
+      <div class="dialog-actions">
+        <button id="btnConfirmCancel" class="btn btn-outline" type="button">Hủy bỏ</button>
+        <button id="btnConfirmOk" class="btn btn-danger" type="button">Xác nhận xóa</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- ACCESSIBLE LIVE TOAST VIEWPORT (Qiaomu Toast Spec)                    -->
+  <!-- ===================================================================== -->
+  <div id="toastViewport" class="toast-viewport" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>

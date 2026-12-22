@@ -34,6 +34,32 @@ export function getActiveRoomsSummary() {
   }));
 }
 
+export function forceCloseRoomByAdmin(io, roomPin) {
+  const cleanPin = String(roomPin || "").trim();
+  const room = activeRooms.get(cleanPin);
+  if (!room) return null;
+
+  clearRoomTimers(room);
+  const summary = {
+    roomPin: room.roomPin,
+    quizTitle: room.quizTitle,
+    playerCount: room.players.size
+  };
+
+  if (io) {
+    io.to(cleanPin).emit("arena_error", {
+      success: false,
+      message: "Phòng thi đã được đóng bởi quản trị viên Quiz Arena."
+    });
+    io.in(cleanPin).socketsLeave?.(cleanPin);
+  }
+
+  activeRooms.delete(cleanPin);
+  pushMonitorLog("SYSTEM", "ADMIN_CLOSE_ROOM", summary);
+  broadcastMonitorState();
+  return summary;
+}
+
 export function createDemoRoomForMonitor() {
   const roomPin = generateUniquePin();
   activeRooms.set(roomPin, {
