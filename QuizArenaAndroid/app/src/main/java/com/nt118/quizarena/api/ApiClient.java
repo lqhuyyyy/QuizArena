@@ -9,8 +9,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
  * Tầng Core Dùng Chung: Khởi tạo Retrofit 2.
- * Mặc định gọi http://127.0.0.1:3000/ (nhờ adb reverse trong Start-QuizArena-Dev.bat),
- * đồng thời cho phép đổi sang IP LAN bất kỳ lúc nào qua SessionManager.
+ * Mặc định gọi Backend Cloud (https://quizarena-8o22.onrender.com/),
+ * đồng thời cho phép đổi sang server cục bộ/IP LAN bất kỳ lúc nào qua SessionManager.
  */
 public class ApiClient {
     private static String currentBaseUrl = null;
