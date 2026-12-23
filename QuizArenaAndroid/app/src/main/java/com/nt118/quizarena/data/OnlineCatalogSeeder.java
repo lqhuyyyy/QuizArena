@@ -1,8 +1,10 @@
 package com.nt118.quizarena.data;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -14,28 +16,29 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Nạp tự động 50 bộ đề đa thể loại lên Cloud Firestore (kho đề Online) nếu trên server chưa đủ.
- * Lưu ý quan trọng:
- * - Lớp này CHỈ chạy khi thiết bị đang có kết nối mạng và truy vấn trực tiếp Server thành công.
- * - KHÔNG BAO GIỜ trả kho đề này khi ngoại tuyến; khi tắt mạng, người dùng chỉ thấy các bộ đề đã lưu về SQLite.
+ * Nạp tự động 200 bộ đề đa thể loại (10 chủ đề × 20 bộ đề) lên Cloud Firestore (kho đề Online)
+ * nếu trên server chưa đủ.
+ * Tối ưu chi phí đọc Firestore:
+ * - Chỉ kiểm tra duy nhất 1 document mốc (catalog_200) bằng Source.SERVER (tốn đúng 1 read).
+ * - Ghi hàng loạt theo từng lô 50 bộ đề (WriteBatch) và đánh dấu đã nạp trong SharedPreferences.
+ * - KHÔNG BAO GIỜ trả kho đề này khi ngoại tuyến; khi tắt mạng, người dùng chỉ thấy các đề đã lưu về SQLite.
  */
 public final class OnlineCatalogSeeder {
 
-    private static final String ASSET_PATH = "online_quiz_catalog_50.json";
+    public static final String ASSET_PATH = "online_quiz_catalog_200.json";
+    private static final String SENTINEL_DOC_ID = "catalog_200";
+    private static final String PREFS_NAME = "quizarena_catalog_seed";
+    private static final String KEY_SEEDED_V200 = "seeded_v200";
+    private static final int BATCH_CHUNK_SIZE = 50;
+
     private static final AtomicBoolean SEED_IN_PROGRESS = new AtomicBoolean(false);
     private static volatile boolean seededThisSession = false;
 
     private OnlineCatalogSeeder() {}
-
-    public interface SeedCallback {
-        void onComplete(List<QuizSet> addedQuizzes);
-    }
 
     public static List<QuizSet> loadCatalogTemplate(Context context) {
         try (InputStream is = context.getApplicationContext().getAssets().open(ASSET_PATH);
@@ -54,58 +57,75 @@ public final class OnlineCatalogSeeder {
     }
 
     /**
-     * Kiểm tra danh sách bộ đề hiện có trên Cloud Firestore Server;
-     * nếu còn thiếu bộ đề nào trong 50 bộ đề kho Online thì đồng bộ hàng loạt lên Firestore.
+     * Đảm bảo kho 200 bộ đề Online đã tồn tại trên Firestore Server mà không tốn lượt đọc thừa.
      */
-    public static void seedMissingToCloud(Context context, List<QuizSet> currentServerQuizzes, SeedCallback callback) {
-        if (seededThisSession || !SEED_IN_PROGRESS.compareAndSet(false, true)) {
-            if (callback != null) callback.onComplete(new ArrayList<>());
+    public static void ensureCatalogSeededToCloud(Context context, Runnable onDone) {
+        Context appCtx = context.getApplicationContext();
+        SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (seededThisSession || prefs.getBoolean(KEY_SEEDED_V200, false)) {
+            seededThisSession = true;
+            if (onDone != null) onDone.run();
             return;
         }
-
-        Set<String> existingIds = new HashSet<>();
-        if (currentServerQuizzes != null) {
-            for (QuizSet q : currentServerQuizzes) {
-                if (q != null && q.getId() != null) {
-                    existingIds.add(q.getId());
-                }
-            }
-        }
-
-        List<QuizSet> catalog = loadCatalogTemplate(context);
-        List<QuizSet> missing = new ArrayList<>();
-        for (QuizSet item : catalog) {
-            if (item != null && item.getId() != null && !existingIds.contains(item.getId())) {
-                missing.add(item);
-            }
-        }
-
-        if (missing.isEmpty()) {
-            seededThisSession = true;
-            SEED_IN_PROGRESS.set(false);
-            if (callback != null) callback.onComplete(new ArrayList<>());
+        if (!SEED_IN_PROGRESS.compareAndSet(false, true)) {
+            if (onDone != null) onDone.run();
             return;
         }
 
         try {
             FirebaseFirestore db = FirebaseFirestore.getInstance();
-            WriteBatch batch = db.batch();
-            for (QuizSet item : missing) {
-                batch.set(db.collection(FirebaseRepository.COL_QUIZ_SETS).document(item.getId()), item);
-            }
-            batch.commit()
-                    .addOnSuccessListener(unused -> {
-                        seededThisSession = true;
-                        SEED_IN_PROGRESS.set(false);
-                        if (callback != null) callback.onComplete(missing);
+            // Kiểm tra duy nhất 1 document mốc (catalog_200) từ Server (chỉ tốn 1 read)
+            db.collection(FirebaseRepository.COL_QUIZ_SETS)
+                    .document(SENTINEL_DOC_ID)
+                    .get(Source.SERVER)
+                    .addOnSuccessListener(doc -> {
+                        if (doc != null && doc.exists()) {
+                            prefs.edit().putBoolean(KEY_SEEDED_V200, true).apply();
+                            seededThisSession = true;
+                            SEED_IN_PROGRESS.set(false);
+                            if (onDone != null) onDone.run();
+                            return;
+                        }
+                        List<QuizSet> catalog = loadCatalogTemplate(appCtx);
+                        if (catalog.isEmpty()) {
+                            SEED_IN_PROGRESS.set(false);
+                            if (onDone != null) onDone.run();
+                            return;
+                        }
+                        commitChunksRecursive(db, catalog, 0, prefs, onDone);
                     })
                     .addOnFailureListener(err -> {
                         SEED_IN_PROGRESS.set(false);
-                        if (callback != null) callback.onComplete(new ArrayList<>());
+                        if (onDone != null) onDone.run();
                     });
         } catch (Exception e) {
             SEED_IN_PROGRESS.set(false);
-            if (callback != null) callback.onComplete(new ArrayList<>());
+            if (onDone != null) onDone.run();
         }
+    }
+
+    private static void commitChunksRecursive(FirebaseFirestore db, List<QuizSet> catalog, int startIndex,
+                                              SharedPreferences prefs, Runnable onDone) {
+        if (startIndex >= catalog.size()) {
+            prefs.edit().putBoolean(KEY_SEEDED_V200, true).apply();
+            seededThisSession = true;
+            SEED_IN_PROGRESS.set(false);
+            if (onDone != null) onDone.run();
+            return;
+        }
+        int end = Math.min(startIndex + BATCH_CHUNK_SIZE, catalog.size());
+        WriteBatch batch = db.batch();
+        for (int i = startIndex; i < end; i++) {
+            QuizSet item = catalog.get(i);
+            if (item != null && item.getId() != null) {
+                batch.set(db.collection(FirebaseRepository.COL_QUIZ_SETS).document(item.getId()), item);
+            }
+        }
+        batch.commit()
+                .addOnSuccessListener(unused -> commitChunksRecursive(db, catalog, end, prefs, onDone))
+                .addOnFailureListener(err -> {
+                    SEED_IN_PROGRESS.set(false);
+                    if (onDone != null) onDone.run();
+                });
     }
 }

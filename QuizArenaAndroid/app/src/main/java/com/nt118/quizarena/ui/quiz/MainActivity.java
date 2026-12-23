@@ -20,10 +20,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.nt118.quizarena.R;
 import com.nt118.quizarena.adapter.QuizSetAdapter;
 import com.nt118.quizarena.auth.SocialAuthHelper;
@@ -62,7 +64,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private QuizSetAdapter quizSetAdapter;
+    private NestedScrollView scrollHomeRoot;
     private RecyclerView rvQuizSets;
+    private View layoutHomeLoadMore;
+    private View progressHomeLoadMore;
+    private TextView tvHomeLoadMoreStatus;
     private TextView tvSectionTitle;
     private TextView tvQuizListSummary;
     private TextView tvQuizEmptyState;
@@ -80,9 +86,15 @@ public class MainActivity extends AppCompatActivity {
     private final List<QuizSet> cloudQuizSets = new ArrayList<>();
     private final List<QuizSet> offlineQuizSets = new ArrayList<>();
     private final Set<String> offlineQuizIds = new HashSet<>();
+    private final List<QuizSet> displayedItems = new ArrayList<>();
+    private final Set<String> displayedItemIds = new HashSet<>();
 
     private FilterMode currentFilter = FilterMode.ALL;
     private String currentUserUid = "";
+    private DocumentSnapshot lastCloudCursor = null;
+    private boolean hasMoreCloudPages = false;
+    private boolean isLoadingCloudPage = false;
+    private int activeCloudRequestToken = 0;
     private static String lastSyncedThemeUid = "";
 
     @Override
@@ -93,6 +105,10 @@ public class MainActivity extends AppCompatActivity {
         sessionManager = new SessionManager(this);
         offlineDbHelper = new OfflineQuizDbHelper(this);
 
+        scrollHomeRoot = findViewById(R.id.scrollHomeRoot);
+        layoutHomeLoadMore = findViewById(R.id.layoutHomeLoadMore);
+        progressHomeLoadMore = findViewById(R.id.progressHomeLoadMore);
+        tvHomeLoadMoreStatus = findViewById(R.id.tvHomeLoadMoreStatus);
         tvSectionTitle = findViewById(R.id.tvSectionTitle);
         tvQuizListSummary = findViewById(R.id.tvQuizListSummary);
         tvQuizEmptyState = findViewById(R.id.tvQuizEmptyState);
@@ -122,7 +138,9 @@ public class MainActivity extends AppCompatActivity {
         bindHeader();
         reloadOfflineCache();
         applyFilterAndSearch(false);
-        loadCloudQuizSets();
+        if (currentFilter != FilterMode.OFFLINE) {
+            loadCloudPage(true);
+        }
         syncSavedQuizzesFromCloud();
     }
 
@@ -135,11 +153,13 @@ public class MainActivity extends AppCompatActivity {
         if (theme.atmospheric) {
             tvSectionTitle.setTextColor(theme.textPrimaryColor);
             tvQuizListSummary.setTextColor(theme.textSecondaryColor);
+            tvHomeLoadMoreStatus.setTextColor(theme.textSecondaryColor);
             ThemeBinder.styleBackdropIconButton(btnToggleTheme, theme);
             ThemeBinder.styleBackdropIconButton(btnOpenSearchHome, theme);
         } else {
             tvSectionTitle.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
             tvQuizListSummary.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
+            tvHomeLoadMoreStatus.setTextColor(ContextCompat.getColor(this, R.color.ink_muted));
             int inkPrimary = ContextCompat.getColor(this, R.color.ink_primary);
             btnToggleTheme.setBackgroundTintList(null);
             btnToggleTheme.setImageTintList(android.content.res.ColorStateList.valueOf(inkPrimary));
@@ -149,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupEditorialHeadline() {
-        setupEditorialHeadline(QuizThemeCatalog.resolve(sessionManager.getGameThemeId()));
+        setupEditorialHeadline(QuizThemeCatalog.resolve(sessionManager.getGameThemeId(), sessionManager.isDarkMode()));
     }
 
     private void setupEditorialHeadline(QuizThemeCatalog.QuizTheme theme) {
@@ -229,6 +249,26 @@ public class MainActivity extends AppCompatActivity {
                 this::confirmDeleteQuiz
         );
         rvQuizSets.setAdapter(quizSetAdapter);
+
+        // Cuộn sâu xuống gần cuối trang -> tự động tải tiếp 20 bộ đề kế tiếp mượt mà
+        scrollHomeRoot.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                    if (scrollY <= oldScrollY) return;
+                    if (currentFilter == FilterMode.OFFLINE || currentFilter == FilterMode.MINE) return;
+                    if (!hasMoreCloudPages || isLoadingCloudPage) return;
+                    View child = v.getChildAt(0);
+                    if (child == null) return;
+                    int distanceToBottom = child.getMeasuredHeight() - (scrollY + v.getMeasuredHeight());
+                    if (distanceToBottom <= dp(280)) {
+                        loadCloudPage(false);
+                    }
+                });
+
+        layoutHomeLoadMore.setOnClickListener(v -> {
+            if (hasMoreCloudPages && !isLoadingCloudPage && currentFilter != FilterMode.OFFLINE) {
+                loadCloudPage(false);
+            }
+        });
     }
 
     private void setupCurvedCategoryArc() {
@@ -253,7 +293,15 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 currentFilter = FilterMode.ALL;
             }
+            cloudQuizSets.clear();
+            lastCloudCursor = null;
+            hasMoreCloudPages = false;
+            isLoadingCloudPage = false;
+            activeCloudRequestToken++;
             applyFilterAndSearch(true);
+            if (currentFilter != FilterMode.OFFLINE) {
+                loadCloudPage(true);
+            }
         });
     }
 
@@ -310,24 +358,121 @@ public class MainActivity extends AppCompatActivity {
                 });
     }
 
-    private void loadCloudQuizSets() {
-        FirebaseRepository.getInstance().fetchQuizSets(this, new FirebaseRepository.DataCallback<List<QuizSet>>() {
-            @Override
-            public void onSuccess(List<QuizSet> result) {
-                cloudQuizSets.clear();
-                if (result != null) {
-                    cloudQuizSets.addAll(result);
-                }
-                applyFilterAndSearch(false);
-            }
+    private void loadCloudPage(boolean reset) {
+        if (currentFilter == FilterMode.OFFLINE) {
+            updateLoadMoreFooter();
+            return;
+        }
+        if (!reset && (isLoadingCloudPage || !hasMoreCloudPages)) {
+            return;
+        }
+        final int token = reset ? ++activeCloudRequestToken : activeCloudRequestToken;
+        final DocumentSnapshot cursor = reset ? null : lastCloudCursor;
+        isLoadingCloudPage = true;
+        updateLoadMoreFooter();
 
-            @Override
-            public void onError(String message) {
-                // Tắt mạng -> xóa sạch danh sách kho đề Online, chỉ giữ lại các đề người dùng đã lưu về máy (SQLite)
-                cloudQuizSets.clear();
-                applyFilterAndSearch(false);
+        FirebaseRepository.getInstance().fetchQuizSetsByFilter(
+                this,
+                currentFilter.name(),
+                currentUserUid,
+                cursor,
+                FirebaseRepository.DEFAULT_PAGE_SIZE,
+                new FirebaseRepository.DataCallback<FirebaseRepository.QuizPageResult>() {
+                    @Override
+                    public void onSuccess(FirebaseRepository.QuizPageResult page) {
+                        if (isFinishing() || isDestroyed() || token != activeCloudRequestToken) return;
+                        isLoadingCloudPage = false;
+                        if (reset) {
+                            cloudQuizSets.clear();
+                        }
+                        List<QuizSet> incoming = page != null ? page.quizzes : new ArrayList<>();
+                        Set<String> existingCloudIds = new HashSet<>();
+                        for (QuizSet q : cloudQuizSets) {
+                            if (q != null && q.getId() != null) existingCloudIds.add(q.getId());
+                        }
+                        List<QuizSet> uniqueIncoming = new ArrayList<>();
+                        for (QuizSet q : incoming) {
+                            if (q != null && q.getId() != null && existingCloudIds.add(q.getId())) {
+                                cloudQuizSets.add(q);
+                                uniqueIncoming.add(q);
+                            }
+                        }
+                        lastCloudCursor = page != null ? page.lastVisible : cursor;
+                        hasMoreCloudPages = page != null && page.hasMore;
+
+                        if (reset) {
+                            applyFilterAndSearch(false);
+                        } else {
+                            appendFilteredCloudItems(uniqueIncoming);
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (isFinishing() || isDestroyed() || token != activeCloudRequestToken) return;
+                        isLoadingCloudPage = false;
+                        hasMoreCloudPages = false;
+                        if (reset) {
+                            // Tắt mạng -> xóa sạch danh sách kho đề Online, chỉ giữ lại các đề người dùng đã lưu về máy (SQLite)
+                            cloudQuizSets.clear();
+                            applyFilterAndSearch(false);
+                        } else {
+                            updateLoadMoreFooter();
+                        }
+                    }
+                }
+        );
+    }
+
+    private void appendFilteredCloudItems(List<QuizSet> newlyFetched) {
+        List<QuizSet> toAppend = new ArrayList<>();
+        for (QuizSet quiz : newlyFetched) {
+            if (quiz == null || quiz.getId() == null) continue;
+            if (!(quiz.isPublicQuiz() || currentUserUid.equals(quiz.getCreatorUid()))) continue;
+            if (displayedItemIds.add(quiz.getId())) {
+                displayedItems.add(quiz);
+                toAppend.add(quiz);
             }
-        });
+        }
+        if (!toAppend.isEmpty()) {
+            quizSetAdapter.updateState(offlineQuizIds, currentUserUid, false);
+            quizSetAdapter.appendItems(toAppend);
+            tvQuizEmptyState.setVisibility(View.GONE);
+        }
+        updateSummaryAndFooter(false);
+    }
+
+    private void updateSummaryAndFooter(boolean isOfflineNow) {
+        if (currentFilter == FilterMode.ALL && !isOfflineNow) {
+            tvQuizListSummary.setText(FirebaseRepository.formatAllTabCountLabel(
+                    displayedItems.size(), true, hasMoreCloudPages));
+        } else if ((currentFilter == FilterMode.AI || currentFilter == FilterMode.HARD)
+                && !isOfflineNow && hasMoreCloudPages && displayedItems.size() > 0) {
+            tvQuizListSummary.setText(displayedItems.size() + "+ bộ đề");
+        } else {
+            tvQuizListSummary.setText(displayedItems.size() + " bộ đề");
+        }
+        updateLoadMoreFooter();
+    }
+
+    private void updateLoadMoreFooter() {
+        if (layoutHomeLoadMore == null) return;
+        boolean canPaginate = currentFilter != FilterMode.OFFLINE && currentFilter != FilterMode.MINE;
+        if (!canPaginate || displayedItems.isEmpty()) {
+            layoutHomeLoadMore.setVisibility(View.GONE);
+            return;
+        }
+        if (isLoadingCloudPage) {
+            layoutHomeLoadMore.setVisibility(View.VISIBLE);
+            progressHomeLoadMore.setVisibility(View.VISIBLE);
+            tvHomeLoadMoreStatus.setText("Đang tải thêm bộ đề...");
+        } else if (hasMoreCloudPages) {
+            layoutHomeLoadMore.setVisibility(View.VISIBLE);
+            progressHomeLoadMore.setVisibility(View.GONE);
+            tvHomeLoadMoreStatus.setText("Lướt tiếp hoặc chạm để tải thêm");
+        } else {
+            layoutHomeLoadMore.setVisibility(View.GONE);
+        }
     }
 
     private void applyFilterAndSearch(boolean animateTransition) {
@@ -386,16 +531,24 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        displayedItems.clear();
+        displayedItemIds.clear();
+        for (QuizSet item : source) {
+            if (item != null && item.getId() != null && displayedItemIds.add(item.getId())) {
+                displayedItems.add(item);
+            }
+        }
+
         tvSectionTitle.setText(heading);
-        tvQuizListSummary.setText(source.size() + " bộ đề");
+        updateSummaryAndFooter(isOfflineNow);
 
         quizSetAdapter.updateState(offlineQuizIds, currentUserUid, currentFilter == FilterMode.OFFLINE);
-        submitFilteredWithCrossfade(source, animateTransition);
+        submitFilteredWithCrossfade(new ArrayList<>(displayedItems), animateTransition);
 
-        if (source.isEmpty()) {
+        if (displayedItems.isEmpty()) {
             tvQuizEmptyState.setVisibility(View.VISIBLE);
             if (isOfflineNow) {
-                tvQuizEmptyState.setText("Đang tắt mạng — chỉ hiển thị bộ đề bạn đã lưu về máy.\nHãy bật mạng để khám phá kho 50+ bộ đề Online và lưu về học Offline.");
+                tvQuizEmptyState.setText("Đang tắt mạng — chỉ hiển thị bộ đề bạn đã lưu về máy.\nHãy bật mạng để khám phá kho 200+ bộ đề Online và lưu về học Offline.");
             } else if (currentFilter == FilterMode.OFFLINE) {
                 tvQuizEmptyState.setText("Chưa có bộ đề đã lưu.\nMở một bộ đề từ Kho Online và bấm \"Lưu về máy\" để học Offline hoặc tạo phòng thi.");
             } else if (currentFilter == FilterMode.MINE || currentFilter == FilterMode.AI) {

@@ -104,7 +104,7 @@ public class LeaderboardAdapter extends RecyclerView.Adapter<LeaderboardAdapter.
         holder.tvScore.setText(formattedScore + " đ");
 
         SessionManager sm = new SessionManager(holder.itemView.getContext());
-        QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(sm.getGameThemeId());
+        QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(sm.getGameThemeId(), sm.isDarkMode());
         if (activeTheme.atmospheric) {
             ThemeBinder.styleGlassCard(holder.card, activeTheme);
             holder.tvName.setTextColor(activeTheme.textPrimaryColor);

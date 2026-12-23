@@ -34,6 +34,7 @@
 
             <!-- Thanh chuyển chế độ: Tạo bằng AI | Tạo thủ công -->
             <LinearLayout
+                android:id="@+id/layoutAuthorModeToggle"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:layout_marginTop="14dp"

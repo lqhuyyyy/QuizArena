@@ -112,6 +112,138 @@ public class FirebaseRepository {
         }
     }
 
+    public static final int DEFAULT_PAGE_SIZE = 20;
+
+    public static final class QuizPageResult {
+        public final List<QuizSet> quizzes;
+        public final DocumentSnapshot lastVisible;
+        public final boolean hasMore;
+
+        public QuizPageResult(List<QuizSet> quizzes, DocumentSnapshot lastVisible, boolean hasMore) {
+            this.quizzes = quizzes != null ? quizzes : new ArrayList<>();
+            this.lastVisible = lastVisible;
+            this.hasMore = hasMore;
+        }
+    }
+
+    /**
+     * Định dạng nhãn số lượng bộ đề ở Trang chủ:
+     * Mục "Tất cả" khi trực tuyến và kho lớn (còn trang hoặc >= 100 đề) hiển thị gọn "100+ bộ đề".
+     */
+    public static String formatAllTabCountLabel(int visibleCount, boolean isOnlineAllTab, boolean hasMore) {
+        if (isOnlineAllTab && (hasMore || visibleCount >= 100)) {
+            return "100+ bộ đề";
+        }
+        return Math.max(0, visibleCount) + " bộ đề";
+    }
+
+    public void fetchQuizSetsPage(Context context, DocumentSnapshot startAfter, int pageSize,
+                                  DataCallback<QuizPageResult> callback) {
+        fetchQuizSetsByFilter(context, "ALL", "", startAfter, pageSize, callback);
+    }
+
+    /**
+     * Phân trang kho đề Online trực tiếp từ Server (Source.SERVER) — chỉ đọc 20 bộ đề mỗi lượt cuộn,
+     * không tạo truy vấn cần composite index và tuyệt đối không trả đề Online khi tắt mạng.
+     */
+    public void fetchQuizSetsByFilter(Context context, String filterKey, String userUid,
+                                      DocumentSnapshot startAfter, int pageSize,
+                                      DataCallback<QuizPageResult> callback) {
+        if (!isNetworkAvailable(context)) {
+            callback.onError("Không có kết nối mạng.");
+            return;
+        }
+        int safePageSize = Math.max(1, pageSize);
+        if (!isFirebaseConfigured(context)) {
+            List<QuizSet> copy = new ArrayList<>(fallbackQuizSets);
+            callback.onSuccess(new QuizPageResult(copy, null, false));
+            return;
+        }
+
+        Runnable executeQuery = () -> {
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            String mode = filterKey != null ? filterKey.toUpperCase(java.util.Locale.US) : "ALL";
+
+            if ("MINE".equals(mode)) {
+                db.collection(COL_QUIZ_SETS)
+                        .whereEqualTo("creatorUid", userUid != null ? userUid : "")
+                        .get(Source.SERVER)
+                        .addOnSuccessListener(snap -> {
+                            List<QuizSet> items = parseQuizSnapshots(snap.getDocuments());
+                            items.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+                            callback.onSuccess(new QuizPageResult(items, null, false));
+                        })
+                        .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                return;
+            }
+
+            if ("HARD".equals(mode)) {
+                Query q = db.collection(COL_QUIZ_SETS)
+                        .whereEqualTo("difficulty", "hard")
+                        .limit(safePageSize);
+                if (startAfter != null) {
+                    q = q.startAfter(startAfter);
+                }
+                q.get(Source.SERVER)
+                        .addOnSuccessListener(snap -> {
+                            List<DocumentSnapshot> docs = snap.getDocuments();
+                            List<QuizSet> items = parseQuizSnapshots(docs);
+                            DocumentSnapshot last = docs.isEmpty() ? startAfter : docs.get(docs.size() - 1);
+                            callback.onSuccess(new QuizPageResult(items, last, docs.size() >= safePageSize));
+                        })
+                        .addOnFailureListener(e -> callback.onError(e.getMessage()));
+                return;
+            }
+
+            // Mục ALL hoặc AI: truy vấn theo createdAt DESC (single-field index mặc định), mỗi lượt 20-30 doc
+            int queryLimit = "AI".equals(mode) ? Math.max(safePageSize, 30) : safePageSize;
+            Query q = db.collection(COL_QUIZ_SETS)
+                    .orderBy("createdAt", Query.Direction.DESCENDING)
+                    .limit(queryLimit);
+            if (startAfter != null) {
+                q = q.startAfter(startAfter);
+            }
+            q.get(Source.SERVER)
+                    .addOnSuccessListener(snap -> {
+                        List<DocumentSnapshot> docs = snap.getDocuments();
+                        List<QuizSet> items = parseQuizSnapshots(docs);
+                        if ("AI".equals(mode)) {
+                            List<QuizSet> aiOnly = new ArrayList<>();
+                            for (QuizSet quiz : items) {
+                                String gen = quiz.getGeneratedBy() != null
+                                        ? quiz.getGeneratedBy().toLowerCase(java.util.Locale.US) : "";
+                                if (gen.contains("ai") || gen.contains("gemini") || gen.contains("fallback")) {
+                                    aiOnly.add(quiz);
+                                }
+                            }
+                            items = aiOnly;
+                        }
+                        DocumentSnapshot last = docs.isEmpty() ? startAfter : docs.get(docs.size() - 1);
+                        callback.onSuccess(new QuizPageResult(items, last, docs.size() >= queryLimit));
+                    })
+                    .addOnFailureListener(e -> callback.onError(e.getMessage()));
+        };
+
+        if (startAfter == null) {
+            OnlineCatalogSeeder.ensureCatalogSeededToCloud(context, executeQuery);
+        } else {
+            executeQuery.run();
+        }
+    }
+
+    private List<QuizSet> parseQuizSnapshots(List<DocumentSnapshot> docs) {
+        List<QuizSet> result = new ArrayList<>();
+        if (docs == null) return result;
+        for (DocumentSnapshot doc : docs) {
+            QuizSet set = doc.toObject(QuizSet.class);
+            if (set != null) {
+                set.setId(doc.getId());
+                result.add(set);
+            }
+        }
+        return result;
+    }
+
     public void fetchQuizSets(Context context, DataCallback<List<QuizSet>> callback) {
         if (!isNetworkAvailable(context)) {
             callback.onError("Không có kết nối mạng.");
@@ -121,28 +253,15 @@ public class FirebaseRepository {
             callback.onSuccess(new ArrayList<>(fallbackQuizSets));
             return;
         }
-        // Bắt buộc đọc trực tiếp từ Server (Source.SERVER) để khi tắt mạng các đề Online chưa lưu KHÔNG xuất hiện từ cache ẩn của Firestore
-        FirebaseFirestore.getInstance()
-                .collection(COL_QUIZ_SETS)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .get(Source.SERVER)
-                .addOnSuccessListener(querySnapshot -> {
-                    List<QuizSet> result = new ArrayList<>();
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        QuizSet set = doc.toObject(QuizSet.class);
-                        if (set != null) {
-                            set.setId(doc.getId());
-                            result.add(set);
-                        }
-                    }
-                    OnlineCatalogSeeder.seedMissingToCloud(context, result, added -> {
-                        if (added != null && !added.isEmpty()) {
-                            result.addAll(added);
-                        }
-                        callback.onSuccess(result);
-                    });
-                })
-                .addOnFailureListener(e -> callback.onError(e.getMessage()));
+        OnlineCatalogSeeder.ensureCatalogSeededToCloud(context, () ->
+                FirebaseFirestore.getInstance()
+                        .collection(COL_QUIZ_SETS)
+                        .orderBy("createdAt", Query.Direction.DESCENDING)
+                        .get(Source.SERVER)
+                        .addOnSuccessListener(querySnapshot ->
+                                callback.onSuccess(parseQuizSnapshots(querySnapshot.getDocuments())))
+                        .addOnFailureListener(e -> callback.onError(e.getMessage()))
+        );
     }
 
     public void saveQuizSet(Context context, QuizSet quizSet, DataCallback<QuizSet> callback) {

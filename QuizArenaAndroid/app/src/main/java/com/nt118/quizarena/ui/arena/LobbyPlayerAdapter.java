@@ -53,7 +53,7 @@ public class LobbyPlayerAdapter extends RecyclerView.Adapter<LobbyPlayerAdapter.
                 : player.getDisplayName().trim();
         boolean isCurrentUser = !currentUserId.isEmpty() && currentUserId.equals(player.getUserId());
         SessionManager sm = new SessionManager(holder.itemView.getContext());
-        QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(sm.getGameThemeId());
+        QuizThemeCatalog.QuizTheme activeTheme = QuizThemeCatalog.resolve(sm.getGameThemeId(), sm.isDarkMode());
         if (holder.itemView instanceof MaterialCardView) {
             MaterialCardView rowCard = (MaterialCardView) holder.itemView;
             if (activeTheme.atmospheric) {
@@ -74,10 +74,16 @@ public class LobbyPlayerAdapter extends RecyclerView.Adapter<LobbyPlayerAdapter.
         holder.tvRole.setText(player.isHost() ? "Điều phối phòng đấu" : "Thành viên tham gia");
         holder.tvHostBadge.setVisibility(player.isHost() ? View.VISIBLE : View.GONE);
         holder.tvStatus.setText(player.isDisconnected() ? "Đang kết nối lại" : "Sẵn sàng");
-        holder.tvStatus.setBackgroundResource(player.isDisconnected()
-                ? R.drawable.bg_pill_input : R.drawable.bg_pill_green);
-        holder.tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(),
-                player.isDisconnected() ? R.color.ink_secondary : R.color.arena_success_text));
+        if (player.isDisconnected() && activeTheme.atmospheric) {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.tvStatus, ThemeBinder.createThemedPillDrawable(holder.itemView.getContext(), activeTheme, 12f));
+            holder.tvStatus.setTextColor(activeTheme.textSecondaryColor);
+        } else {
+            holder.tvStatus.setBackgroundResource(player.isDisconnected()
+                    ? R.drawable.bg_pill_input : R.drawable.bg_pill_green);
+            holder.tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(),
+                    player.isDisconnected() ? R.color.ink_secondary : R.color.arena_success_text));
+        }
     }
 
     @Override

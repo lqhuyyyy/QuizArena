@@ -374,7 +374,7 @@ public class ProfileActivity extends AppCompatActivity {
         switchKeepSignedIn.setChecked(sessionManager.isKeepSignedIn());
         bindingSwitches = false;
 
-        renderThemePreviewCard(QuizThemeCatalog.resolve(sessionManager.getGameThemeId()));
+        renderThemePreviewCard(QuizThemeCatalog.resolve(sessionManager.getGameThemeId(), sessionManager.isDarkMode()));
 
         tvServerUrl.setText(sessionManager.getServerUrl());
         int offlineCount = offlineDbHelper.getAllOfflineQuizzes(uid).size();
@@ -420,7 +420,8 @@ public class ProfileActivity extends AppCompatActivity {
         LinearLayout container = content.findViewById(R.id.layoutThemeOptionContainer);
         String activeId = sessionManager.getGameThemeId();
 
-        for (QuizThemeCatalog.QuizTheme theme : QuizThemeCatalog.getAllThemes()) {
+        boolean darkMode = sessionManager.isDarkMode();
+        for (QuizThemeCatalog.QuizTheme theme : QuizThemeCatalog.getAllThemes(darkMode)) {
             View row = LayoutInflater.from(this).inflate(R.layout.item_theme_option, container, false);
             MaterialCardView cardRoot = row.findViewById(R.id.cardThemeOptionRoot);
             ThemeAtmosphereView atmo = row.findViewById(R.id.atmosphereThemeOption);
@@ -429,6 +430,7 @@ public class ProfileActivity extends AppCompatActivity {
             TextView tvName = row.findViewById(R.id.tvThemeOptionName);
             TextView tvTag = row.findViewById(R.id.tvThemeOptionTag);
             MaterialCardView checkCard = row.findViewById(R.id.cardThemeSelectedCheck);
+            ImageView ivCheck = row.findViewById(R.id.ivThemeSelectedCheckIcon);
 
             boolean selected = theme.id.equals(activeId);
             atmo.setMiniPreviewMode(true);
@@ -446,20 +448,22 @@ public class ProfileActivity extends AppCompatActivity {
                 cardRoot.setStrokeColor(selected ? theme.accentColor : theme.cardStrokeColor);
                 cardRoot.setStrokeWidth(selected ? dp(2) : dp(1));
             } else {
-                int stroke = ContextCompat.getColor(this, R.color.surface_card_stroke);
                 int coral = ContextCompat.getColor(this, R.color.brand_coral);
-                badge.setCardBackgroundColor(0xFFFFFFFF);
-                badge.setStrokeColor(stroke);
+                badge.setCardBackgroundColor(theme.cardSurfaceColor);
+                badge.setStrokeColor(theme.cardStrokeColor);
                 icon.setImageTintList(ColorStateList.valueOf(coral));
-                tvName.setTextColor(0xFF18181B);
-                tvTag.setTextColor(0xFF52525B);
-                cardRoot.setStrokeColor(selected ? coral : stroke);
+                tvName.setTextColor(theme.textPrimaryColor);
+                tvTag.setTextColor(theme.textSecondaryColor);
+                cardRoot.setStrokeColor(selected ? coral : theme.cardStrokeColor);
                 cardRoot.setStrokeWidth(selected ? dp(2) : dp(1));
             }
 
             if (selected) {
                 checkCard.setVisibility(View.VISIBLE);
                 checkCard.setCardBackgroundColor(theme.accentColor);
+                if (ivCheck != null) {
+                    ivCheck.setImageTintList(ColorStateList.valueOf(theme.accentTextColor));
+                }
             } else {
                 checkCard.setVisibility(View.GONE);
             }

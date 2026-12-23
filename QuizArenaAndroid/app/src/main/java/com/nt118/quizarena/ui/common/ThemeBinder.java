@@ -1,10 +1,14 @@
 package com.nt118.quizarena.ui.common;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -30,8 +34,9 @@ import com.nt118.quizarena.utils.SessionManager;
 /**
  * Bộ đồng bộ Chủ đề toàn ứng dụng (ThemeBinder):
  * - Gắn ThemeAtmosphereView toàn màn hình trên mọi Activity (Home, Search, Tạo đề, Chi tiết, Solo, Arena, Lobby, Live, Kết quả, Lịch sử, Cài đặt)
- * - Tự động chuyển các thẻ trắng/xám sang kính mờ tương phản cao (WCAG AA >= 7:1) và giữ nguyên các nút nhấn thương hiệu / avatar / thanh dock
- * - Khi chọn "Mặc định", khôi phục nguyên bản Warm Swiss Editorial Light/Dark.
+ * - Tự động thích ứng 2 biến thể Light Mode (sáng lạt trong trẻo) & Dark Mode (tối dịu mềm mại)
+ * - Đồng bộ thẻ kính mờ, khung dropzone nét đứt, thanh pill, ô nhập liệu, chip chọn và nút bấm đạt chuẩn WCAG AA/AAA (>= 4.5:1)
+ * - Bảo vệ các thẻ anh hùng nền tối (dock_bg), huy hiệu màu thương hiệu và nút ngữ nghĩa không bị mất tương phản.
  */
 public final class ThemeBinder {
 
@@ -41,27 +46,32 @@ public final class ThemeBinder {
     private ThemeBinder() {}
 
     /**
-     * Áp dụng chủ đề hiện tại cho Activity; nếu người dùng vừa đổi chủ đề từ màn Cài đặt
-     * rồi quay lại Activity đang mở sẵn, tự động recreate() để khôi phục sạch toàn bộ màu chữ/thẻ.
+     * Áp dụng chủ đề hiện tại (kèm trạng thái Light/Dark Mode) cho Activity;
+     * nếu người dùng vừa đổi chủ đề hoặc bật/tắt Dark Mode ở màn khác rồi quay lại,
+     * tự động recreate() để khôi phục sạch toàn bộ màu nền, viền và chữ.
      */
     public static QuizThemeCatalog.QuizTheme applyOrRecreateIfChanged(Activity activity) {
         SessionManager sm = new SessionManager(activity);
         String targetId = sm.getGameThemeId();
+        boolean darkMode = sm.isDarkMode();
+        String targetKey = targetId + ":" + darkMode;
+
         ViewGroup contentFrame = activity.findViewById(android.R.id.content);
         if (contentFrame != null) {
             Object prev = contentFrame.getTag(TAG_APPLIED_THEME_KEY);
-            if (prev instanceof String && !targetId.equals(prev)) {
+            if (prev instanceof String && !targetKey.equals(prev)) {
                 activity.recreate();
-                return QuizThemeCatalog.resolve(targetId);
+                return QuizThemeCatalog.resolve(targetId, darkMode);
             }
-            contentFrame.setTag(TAG_APPLIED_THEME_KEY, targetId);
+            contentFrame.setTag(TAG_APPLIED_THEME_KEY, targetKey);
         }
         return applyToActivity(activity);
     }
 
     public static QuizThemeCatalog.QuizTheme applyToActivity(Activity activity) {
         SessionManager sm = new SessionManager(activity);
-        QuizThemeCatalog.QuizTheme theme = QuizThemeCatalog.resolve(sm.getGameThemeId());
+        boolean darkMode = sm.isDarkMode();
+        QuizThemeCatalog.QuizTheme theme = QuizThemeCatalog.resolve(sm.getGameThemeId(), darkMode);
 
         ViewGroup contentFrame = activity.findViewById(android.R.id.content);
         if (contentFrame == null || contentFrame.getChildCount() == 0) {
@@ -95,7 +105,7 @@ public final class ThemeBinder {
                 window.setStatusBarColor(canvas);
                 window.setNavigationBarColor(canvas);
                 if (insetsCtrl != null) {
-                    boolean lightBars = !sm.isDarkMode();
+                    boolean lightBars = !darkMode;
                     insetsCtrl.setAppearanceLightStatusBars(lightBars);
                     insetsCtrl.setAppearanceLightNavigationBars(lightBars);
                 }
@@ -121,16 +131,16 @@ public final class ThemeBinder {
             window.setStatusBarColor(theme.gradientTop);
             window.setNavigationBarColor(theme.gradientBottom);
             if (insetsCtrl != null) {
-                insetsCtrl.setAppearanceLightStatusBars(false);
-                insetsCtrl.setAppearanceLightNavigationBars(false);
+                insetsCtrl.setAppearanceLightStatusBars(theme.lightBackdrop);
+                insetsCtrl.setAppearanceLightNavigationBars(theme.lightBackdrop);
             }
         }
         return theme;
     }
 
     /**
-     * Duyệt cây giao diện an toàn để đồng bộ thẻ kính mờ, chữ sáng tương phản cao, ô nhập và nút viền
-     * trên toàn bộ màn hình khi người dùng bật 1 trong 4 chủ đề khí quyển.
+     * Duyệt cây giao diện an toàn để đồng bộ thẻ kính mờ, khung dropzone nét đứt, thanh pill,
+     * ô nhập liệu, chip chọn và nút bấm theo đúng chế độ Sáng/Tối của chủ đề khí quyển.
      */
     public static void applyGlassHierarchy(View view, QuizThemeCatalog.QuizTheme theme) {
         if (view == null || theme == null || !theme.atmospheric) return;
@@ -144,6 +154,8 @@ public final class ThemeBinder {
                 || id == R.id.cardThemeOptionRoot
                 || id == R.id.cardGuestUpgrade
                 || id == R.id.layoutAvatarPickerRow
+                || id == R.id.btnModeAi
+                || id == R.id.btnModeManual
                 || view instanceof ThemeAtmosphereView
                 || view instanceof CurvedArcCategoryBar
                 || view instanceof RecyclerView) {
@@ -155,15 +167,23 @@ public final class ThemeBinder {
             return;
         }
 
-        // Xử lý thanh top bar/bottom bar/khung con có nền canvas_bg cứng để lộ trọn cảnh nền chủ đề
-        if (!(view instanceof MaterialCardView) && !(view instanceof MaterialButton)
+        Context ctx = view.getContext();
+
+        // Đồng bộ các khung chứa dùng drawable hình khối đặc biệt
+        if (id == R.id.layoutDropzonePdf) {
+            applyBackgroundPreservingPadding(view, createThemedCardDrawable(ctx, theme, 18f, true));
+        } else if (id == R.id.layoutAuthorModeToggle) {
+            applyBackgroundPreservingPadding(view, createThemedPillDrawable(ctx, theme, 16f));
+        } else if (id == R.id.layoutSearchPillBar) {
+            applyBackgroundPreservingPadding(view, createThemedCardDrawable(ctx, theme, 22f, false));
+        } else if (!(view instanceof MaterialCardView) && !(view instanceof MaterialButton)
                 && !(view instanceof EditText) && !(view instanceof Chip)
-                && !(view instanceof ImageButton)) {
+                && !(view instanceof ImageButton) && !(view instanceof TextView)) {
             if (id == R.id.layoutSoloTopBar || id == R.id.layoutSoloBottomBar) {
                 view.setBackgroundColor(Color.TRANSPARENT);
             } else if (view.getBackground() instanceof ColorDrawable) {
                 int bgColor = ((ColorDrawable) view.getBackground()).getColor();
-                int canvasColor = ContextCompat.getColor(view.getContext(), R.color.canvas_bg);
+                int canvasColor = ContextCompat.getColor(ctx, R.color.canvas_bg);
                 if (bgColor == canvasColor) {
                     view.setBackgroundColor(Color.TRANSPARENT);
                 }
@@ -173,18 +193,17 @@ public final class ThemeBinder {
         if (view instanceof MaterialCardView) {
             MaterialCardView card = (MaterialCardView) view;
             int bg = card.getCardBackgroundColor().getDefaultColor();
-            boolean isSemanticAccent = isVibrantAccentColor(bg);
-            if (!isSemanticAccent) {
-                styleGlassCard(card, theme);
+            int dockBg = ContextCompat.getColor(ctx, R.color.dock_bg);
+            // Giữ nguyên các thẻ anh hùng nền tối (PIN phòng, Podium, Tổng kết) và thẻ icon màu thương hiệu
+            if (bg == dockBg || isVibrantAccentColor(bg)) {
+                return;
             }
+            styleGlassCard(card, theme);
         } else if (view instanceof MaterialButton) {
             styleThemedButton((MaterialButton) view, theme);
             return;
         } else if (view instanceof Chip) {
-            Chip chip = (Chip) view;
-            chip.setTextColor(theme.textPrimaryColor);
-            chip.setChipBackgroundColor(ColorStateList.valueOf(theme.pillSurfaceColor));
-            chip.setChipStrokeColor(ColorStateList.valueOf(theme.cardStrokeColor));
+            styleThemedChip((Chip) view, theme);
             return;
         } else if (view instanceof MaterialSwitch) {
             ((MaterialSwitch) view).setTextColor(theme.textPrimaryColor);
@@ -194,11 +213,16 @@ public final class ThemeBinder {
             edt.setTextColor(theme.textPrimaryColor);
             edt.setHintTextColor(theme.textSecondaryColor);
             if (edt.getBackground() != null) {
-                edt.setBackgroundTintList(ColorStateList.valueOf(theme.pillSurfaceColor));
+                applyBackgroundPreservingPadding(edt, createThemedPillDrawable(ctx, theme, 14f));
             }
             return;
         } else if (view instanceof ImageButton) {
-            styleBackdropIconButton((ImageButton) view, theme);
+            ImageButton imgBtn = (ImageButton) view;
+            if (id == R.id.btnSearchClearInput) {
+                imgBtn.setImageTintList(ColorStateList.valueOf(theme.textSecondaryColor));
+            } else {
+                styleBackdropIconButton(imgBtn, theme);
+            }
             return;
         } else if (view instanceof ImageView) {
             ImageView iv = (ImageView) view;
@@ -209,12 +233,21 @@ public final class ThemeBinder {
             return;
         } else if (view instanceof TextView) {
             TextView tv = (TextView) view;
+            // Các nhãn dạng pill/empty dùng @drawable/bg_pill_input (StateListDrawable) -> chuyển sang pill theo chủ đề
+            if (tv.getBackground() instanceof StateListDrawable) {
+                applyBackgroundPreservingPadding(tv, createThemedPillDrawable(ctx, theme, 16f));
+            }
             int currentTextColor = tv.getCurrentTextColor();
+            // Ở Light Mode: bảo vệ chữ trắng đặt trên huy hiệu tối màu (như bg_pill_dark_overlay)
+            if (theme.lightBackdrop && ColorUtils.calculateLuminance(currentTextColor) > 0.85) {
+                return;
+            }
             if (isNeutralColor(currentTextColor)) {
                 Typeface tf = tv.getTypeface();
                 boolean isBold = tf != null && tf.isBold();
-                boolean isDarkPrimary = ColorUtils.calculateLuminance(currentTextColor) < 0.08;
-                tv.setTextColor((isBold || isDarkPrimary) ? theme.textPrimaryColor : theme.textSecondaryColor);
+                double lum = ColorUtils.calculateLuminance(currentTextColor);
+                boolean isPrimary = isBold || lum < 0.08 || (!theme.lightBackdrop && lum > 0.80);
+                tv.setTextColor(isPrimary ? theme.textPrimaryColor : theme.textSecondaryColor);
             }
             return;
         }
@@ -227,30 +260,98 @@ public final class ThemeBinder {
         }
     }
 
+    private static void styleThemedChip(Chip chip, QuizThemeCatalog.QuizTheme theme) {
+        int[][] states = new int[][]{
+                new int[]{android.R.attr.state_checked},
+                new int[]{}
+        };
+        ColorStateList bgColors = new ColorStateList(states,
+                new int[]{theme.accentColor, theme.pillSurfaceColor});
+        ColorStateList textColors = new ColorStateList(states,
+                new int[]{theme.accentTextColor, theme.textPrimaryColor});
+        ColorStateList strokeColors = new ColorStateList(states,
+                new int[]{theme.accentColor, theme.cardStrokeColor});
+
+        chip.setChipBackgroundColor(bgColors);
+        chip.setTextColor(textColors);
+        chip.setChipStrokeColor(strokeColors);
+        chip.setChipStrokeWidth(chip.getResources().getDisplayMetrics().density);
+        chip.setCheckedIconTint(ColorStateList.valueOf(theme.accentTextColor));
+        chip.setCloseIconTint(ColorStateList.valueOf(theme.textSecondaryColor));
+    }
+
     private static void styleThemedButton(MaterialButton btn, QuizThemeCatalog.QuizTheme theme) {
+        Context ctx = btn.getContext();
         ColorStateList bgTint = btn.getBackgroundTintList();
         int bgColor = bgTint != null ? bgTint.getDefaultColor() : Color.TRANSPARENT;
+
+        // Giữ nguyên nút nhấn màu thương hiệu (vd: brand_coral)
         boolean hasSolidVibrantBg = Color.alpha(bgColor) > 200 && isVibrantAccentColor(bgColor);
         if (hasSolidVibrantBg) {
             return;
         }
+
+        // Giữ nguyên nút văn bản màu nhấn (vd: chữ đỏ xóa tài khoản, chữ coral "+ Thêm câu hỏi")
         int curText = btn.getCurrentTextColor();
         if (!isNeutralColor(curText)) {
-            // Giữ nút chữ đỏ xóa tài khoản / chữ coral nổi bật
             return;
         }
-        boolean isOutlinedOrTransparent = Color.alpha(bgColor) < 120 || ColorUtils.calculateLuminance(bgColor) > 0.55;
-        if (isOutlinedOrTransparent) {
+
+        int ctaJetBg = ContextCompat.getColor(ctx, R.color.cta_jet_bg);
+        int dockBg = ContextCompat.getColor(ctx, R.color.dock_bg);
+        boolean isPrimaryCta = btn.getStrokeWidth() == 0
+                && Color.alpha(bgColor) > 200
+                && (bgColor == ctaJetBg || bgColor == dockBg);
+
+        if (isPrimaryCta) {
+            btn.setBackgroundTintList(ColorStateList.valueOf(theme.accentColor));
+            btn.setTextColor(theme.accentTextColor);
+            btn.setIconTint(ColorStateList.valueOf(theme.accentTextColor));
+        } else {
+            // Nút viền (OutlinedButton), nút trong suốt, hoặc nút nền surface_card_soft
             btn.setBackgroundTintList(ColorStateList.valueOf(theme.pillSurfaceColor));
             btn.setStrokeColor(ColorStateList.valueOf(theme.cardStrokeColor));
+            if (btn.getStrokeWidth() <= 0) {
+                btn.setStrokeWidth(Math.round(ctx.getResources().getDisplayMetrics().density));
+            }
             btn.setTextColor(theme.textPrimaryColor);
             btn.setIconTint(ColorStateList.valueOf(theme.textPrimaryColor));
-        } else {
-            // Nút CTA obsidian tối -> dùng màu accent nổi bật của chủ đề
-            btn.setBackgroundTintList(ColorStateList.valueOf(theme.accentColor));
-            btn.setTextColor(Color.WHITE);
-            btn.setIconTint(ColorStateList.valueOf(Color.WHITE));
         }
+    }
+
+    public static GradientDrawable createThemedPillDrawable(Context ctx, QuizThemeCatalog.QuizTheme theme, float cornerDp) {
+        return createGlassSurfaceDrawable(ctx, theme.pillSurfaceColor, theme.cardStrokeColor, cornerDp, false);
+    }
+
+    public static GradientDrawable createThemedCardDrawable(Context ctx, QuizThemeCatalog.QuizTheme theme,
+                                                            float cornerDp, boolean dashed) {
+        return createGlassSurfaceDrawable(ctx, theme.cardSurfaceColor, theme.cardStrokeColor, cornerDp, dashed);
+    }
+
+    private static GradientDrawable createGlassSurfaceDrawable(Context ctx, int fillColor, int strokeColor,
+                                                               float cornerDp, boolean dashed) {
+        float density = ctx.getResources().getDisplayMetrics().density;
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setColor(fillColor);
+        drawable.setCornerRadius(cornerDp * density);
+        int strokePx = Math.max(1, Math.round((dashed ? 1.3f : 1f) * density));
+        if (dashed) {
+            drawable.setStroke(strokePx, strokeColor, 6f * density, 5f * density);
+        } else {
+            drawable.setStroke(strokePx, strokeColor);
+        }
+        return drawable;
+    }
+
+    public static void applyBackgroundPreservingPadding(View view, Drawable drawable) {
+        if (view == null) return;
+        int pl = view.getPaddingLeft();
+        int pt = view.getPaddingTop();
+        int pr = view.getPaddingRight();
+        int pb = view.getPaddingBottom();
+        view.setBackground(drawable);
+        view.setPadding(pl, pt, pr, pb);
     }
 
     private static boolean containsAtmosphereChild(ViewGroup vg) {
@@ -260,7 +361,7 @@ public final class ThemeBinder {
         return false;
     }
 
-    /** Nhận diện màu chữ/icon trung tính (đen, xám, trắng nhạt) để tự đổi sang màu sáng chủ đề mà không làm hỏng màu semantic (đỏ/xanh/cam). */
+    /** Nhận diện màu chữ/icon trung tính (đen, xám, trắng nhạt) để đổi sang màu chữ tương phản của chủ đề. */
     private static boolean isNeutralColor(int color) {
         if (Color.alpha(color) < 40) return false;
         float[] hsl = new float[3];
@@ -283,7 +384,7 @@ public final class ThemeBinder {
         card.setStrokeWidth(Math.round(card.getResources().getDisplayMetrics().density));
     }
 
-    /** Áp dụng tương phản chữ sáng sắc nét cho tiêu đề/nhãn đặt trực tiếp trên nền chủ đề khí quyển. */
+    /** Áp dụng tương phản chữ sắc nét cho tiêu đề/nhãn đặt trực tiếp trên nền chủ đề khí quyển. */
     public static void styleBackdropText(TextView view, QuizThemeCatalog.QuizTheme theme, boolean secondary) {
         if (view == null || theme == null || !theme.atmospheric) return;
         view.setTextColor(secondary ? theme.textSecondaryColor : theme.textPrimaryColor);

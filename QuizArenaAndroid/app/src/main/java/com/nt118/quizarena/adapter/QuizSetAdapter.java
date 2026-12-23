@@ -78,6 +78,13 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
         notifyDataSetChanged();
     }
 
+    public void appendItems(List<QuizSet> extraItems) {
+        if (extraItems == null || extraItems.isEmpty()) return;
+        int start = items.size();
+        items.addAll(extraItems);
+        notifyItemRangeInserted(start, extraItems.size());
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -132,9 +139,13 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_flame);
             holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_amber_text));
         } else {
-            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.surface_input_soft));
+            holder.cardMedallion.setCardBackgroundColor(atmo
+                    ? activeTheme.pillSurfaceColor
+                    : ContextCompat.getColor(ctx, R.color.surface_input_soft));
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_book_open);
-            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.ink_primary));
+            holder.ivMedallionIcon.setColorFilter(atmo
+                    ? activeTheme.textPrimaryColor
+                    : ContextCompat.getColor(ctx, R.color.ink_primary));
         }
 
         // Tag độ khó mềm tinh gọn, tương phản chuẩn WCAG AA

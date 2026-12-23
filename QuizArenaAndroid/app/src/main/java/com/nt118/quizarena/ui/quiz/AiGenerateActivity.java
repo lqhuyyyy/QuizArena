@@ -100,6 +100,7 @@ public class AiGenerateActivity extends AppCompatActivity {
     private QuestionPreviewAdapter previewAdapter;
     private OfflineQuizDbHelper offlineDbHelper;
     private QuizSet currentDraftQuiz;
+    private QuizThemeCatalog.QuizTheme activeTheme;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
 
     private final ActivityResultLauncher<String[]> pickDocumentLauncher =
@@ -132,9 +133,10 @@ public class AiGenerateActivity extends AppCompatActivity {
         super.onResume();
         View bottomNav = findViewById(R.id.bottomNavView);
         BottomNavHelper.select(bottomNav, R.id.nav_ai);
-        QuizThemeCatalog.QuizTheme theme = ThemeBinder.applyOrRecreateIfChanged(this);
+        activeTheme = ThemeBinder.applyOrRecreateIfChanged(this);
+        applyAuthorModeStyle();
         if (previewAdapter != null) {
-            previewAdapter.setActiveTheme(theme);
+            previewAdapter.setActiveTheme(activeTheme);
         }
     }
 
@@ -214,20 +216,9 @@ public class AiGenerateActivity extends AppCompatActivity {
 
     private void switchAuthorMode(boolean isManual) {
         this.manualMode = isManual;
-
-        int activeBg = ContextCompat.getColor(this, R.color.cta_jet_bg);
-        int activeInk = ContextCompat.getColor(this, R.color.cta_jet_text);
-        int idleInk = ContextCompat.getColor(this, R.color.ink_secondary);
+        applyAuthorModeStyle();
 
         if (isManual) {
-            btnModeManual.setBackgroundTintList(ColorStateList.valueOf(activeBg));
-            btnModeManual.setTextColor(activeInk);
-            btnModeManual.setIconTint(ColorStateList.valueOf(activeInk));
-
-            btnModeAi.setBackgroundTintList(ColorStateList.valueOf(0x00000000));
-            btnModeAi.setTextColor(idleInk);
-            btnModeAi.setIconTint(ColorStateList.valueOf(idleInk));
-
             layoutAiInputSection.setVisibility(View.GONE);
             layoutManualDifficultyRow.setVisibility(View.VISIBLE);
             ensureDraftInitialized();
@@ -236,14 +227,6 @@ public class AiGenerateActivity extends AppCompatActivity {
             previewAdapter.submitList(currentDraftQuiz.getQuestions());
             updatePreviewCountHeader();
         } else {
-            btnModeAi.setBackgroundTintList(ColorStateList.valueOf(activeBg));
-            btnModeAi.setTextColor(activeInk);
-            btnModeAi.setIconTint(ColorStateList.valueOf(activeInk));
-
-            btnModeManual.setBackgroundTintList(ColorStateList.valueOf(0x00000000));
-            btnModeManual.setTextColor(idleInk);
-            btnModeManual.setIconTint(ColorStateList.valueOf(idleInk));
-
             layoutAiInputSection.setVisibility(View.VISIBLE);
             layoutManualDifficultyRow.setVisibility(View.GONE);
             boolean hasQuestions = currentDraftQuiz != null
@@ -252,6 +235,26 @@ public class AiGenerateActivity extends AppCompatActivity {
             layoutDraftEditorSection.setVisibility(hasQuestions ? View.VISIBLE : View.GONE);
             tvDraftModelBadge.setText("AI");
         }
+    }
+
+    private void applyAuthorModeStyle() {
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
+        int activeBg = atmo ? activeTheme.accentColor : ContextCompat.getColor(this, R.color.cta_jet_bg);
+        int activeInk = atmo ? activeTheme.accentTextColor : ContextCompat.getColor(this, R.color.cta_jet_text);
+        int idleInk = atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(this, R.color.ink_secondary);
+
+        MaterialButton activeBtn = manualMode ? btnModeManual : btnModeAi;
+        MaterialButton idleBtn = manualMode ? btnModeAi : btnModeManual;
+
+        activeBtn.setBackgroundTintList(ColorStateList.valueOf(activeBg));
+        activeBtn.setStrokeWidth(0);
+        activeBtn.setTextColor(activeInk);
+        activeBtn.setIconTint(ColorStateList.valueOf(activeInk));
+
+        idleBtn.setBackgroundTintList(ColorStateList.valueOf(0x00000000));
+        idleBtn.setStrokeWidth(0);
+        idleBtn.setTextColor(idleInk);
+        idleBtn.setIconTint(ColorStateList.valueOf(idleInk));
     }
 
     private void ensureDraftInitialized() {
