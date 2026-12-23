@@ -80,6 +80,7 @@ public class LobbyActivity extends AppCompatActivity {
     private String currentQuizId;
     private boolean quizUpdatePending;
     private GameExperienceHelper gameExperience;
+    private QuizThemeCatalog.QuizTheme activeTheme;
     private final Runnable retryRoomRequest = () -> {
         if (!isFinishing() && !isDestroyed() && currentPin.isEmpty()
                 && socket != null && socket.connected()) {
@@ -119,7 +120,7 @@ public class LobbyActivity extends AppCompatActivity {
         findViewById(R.id.btnCopyPin).setOnClickListener(v -> copyPinToClipboard());
 
         gameExperience = new GameExperienceHelper(this);
-        QuizThemeCatalog.QuizTheme activeTheme = ThemeBinder.applyOrRecreateIfChanged(this);
+        activeTheme = ThemeBinder.applyOrRecreateIfChanged(this);
         if (activeTheme != null && activeTheme.atmospheric) {
             ThemeBinder.styleBackdropIconButton(findViewById(R.id.btnLobbyLeave), activeTheme);
             ThemeBinder.styleBackdropText(findViewById(R.id.tvLobbyHeaderTitle), activeTheme, false);
@@ -250,9 +251,17 @@ public class LobbyActivity extends AppCompatActivity {
     private void updateConnectionBadge(boolean connected) {
         if (tvLobbySocketStatus == null) return;
         tvLobbySocketStatus.setText(connected ? "● WebSocket Đã Kết Nối" : "● Đang kết nối...");
-        tvLobbySocketStatus.setBackgroundResource(connected ? R.drawable.bg_pill_green : R.drawable.bg_pill_input);
-        tvLobbySocketStatus.setTextColor(ContextCompat.getColor(
-                this, connected ? R.color.arena_success_text : R.color.ink_secondary));
+        if (!connected && activeTheme != null && activeTheme.atmospheric) {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    tvLobbySocketStatus, ThemeBinder.createThemedPillDrawable(this, activeTheme, 12f));
+            tvLobbySocketStatus.setTextColor(activeTheme.textSecondaryColor);
+        } else {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    tvLobbySocketStatus,
+                    ContextCompat.getDrawable(this, connected ? R.drawable.bg_pill_green : R.drawable.bg_pill_input));
+            tvLobbySocketStatus.setTextColor(ContextCompat.getColor(
+                    this, connected ? R.color.arena_success_text : R.color.ink_secondary));
+        }
     }
 
     private void copyPinToClipboard() {

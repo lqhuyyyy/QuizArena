@@ -28,6 +28,7 @@
             app:tint="@color/ink_primary" />
 
         <LinearLayout
+            android:id="@+id/layoutSearchPillBar"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_marginStart="10dp"

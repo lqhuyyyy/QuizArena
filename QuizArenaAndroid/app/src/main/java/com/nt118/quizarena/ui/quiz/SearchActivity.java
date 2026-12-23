@@ -61,6 +61,7 @@ public class SearchActivity extends AppCompatActivity {
     private SearchHistoryManager historyManager;
     private OfflineQuizDbHelper offlineDbHelper;
     private QuizSetAdapter quizAdapter;
+    private QuizThemeCatalog.QuizTheme activeTheme;
 
     private String currentUserUid = "";
     private final List<QuizSet> allMergedQuizzes = new ArrayList<>();
@@ -92,8 +93,10 @@ public class SearchActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        QuizThemeCatalog.QuizTheme theme = ThemeBinder.applyOrRecreateIfChanged(this);
-        quizAdapter.setActiveTheme(theme);
+        activeTheme = ThemeBinder.applyOrRecreateIfChanged(this);
+        quizAdapter.setActiveTheme(activeTheme);
+        renderRecentChips();
+        renderSuggestions(getCurrentQuery());
         loadQuizzes();
     }
 
@@ -289,9 +292,15 @@ public class SearchActivity extends AppCompatActivity {
         chip.setCloseIconVisible(closable);
         chip.setCheckable(false);
         chip.setTextSize(12.5f);
-        chip.setTextColor(ContextCompat.getColor(this, R.color.ink_primary));
-        chip.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_card_soft)));
-        chip.setChipStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_card_stroke)));
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
+        chip.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(this, R.color.ink_primary));
+        chip.setChipBackgroundColor(ColorStateList.valueOf(
+                atmo ? activeTheme.pillSurfaceColor : ContextCompat.getColor(this, R.color.surface_card_soft)));
+        chip.setChipStrokeColor(ColorStateList.valueOf(
+                atmo ? activeTheme.cardStrokeColor : ContextCompat.getColor(this, R.color.surface_card_stroke)));
+        if (closable && atmo) {
+            chip.setCloseIconTint(ColorStateList.valueOf(activeTheme.textSecondaryColor));
+        }
         chip.setChipStrokeWidth(dp(1));
         chip.setChipCornerRadius(dp(16));
         return chip;

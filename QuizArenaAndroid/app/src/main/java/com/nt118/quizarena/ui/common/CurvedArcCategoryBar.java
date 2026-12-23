@@ -163,7 +163,7 @@ public class CurvedArcCategoryBar extends HorizontalScrollView {
         Context ctx = getContext();
         boolean atmo = activeQuizTheme != null && activeQuizTheme.atmospheric;
         int activeBg = atmo ? activeQuizTheme.accentColor : ContextCompat.getColor(ctx, R.color.cta_jet_bg);
-        int activeInk = atmo ? 0xFFFFFFFF : ContextCompat.getColor(ctx, R.color.cta_jet_text);
+        int activeInk = atmo ? activeQuizTheme.accentTextColor : ContextCompat.getColor(ctx, R.color.cta_jet_text);
         int idleBg = atmo ? activeQuizTheme.cardSurfaceColor : ContextCompat.getColor(ctx, R.color.surface_card_soft);
         int idleStroke = atmo ? activeQuizTheme.cardStrokeColor : ContextCompat.getColor(ctx, R.color.surface_card_stroke);
         int idleInk = atmo ? activeQuizTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_secondary);

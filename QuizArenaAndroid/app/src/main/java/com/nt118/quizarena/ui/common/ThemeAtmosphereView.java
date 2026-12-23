@@ -129,8 +129,10 @@ public class ThemeAtmosphereView extends View {
                 Shader.TileMode.CLAMP
         ));
 
-        int glow1 = (activeTheme.accentColor & 0x00FFFFFF) | (activeTheme.atmospheric ? 0x33000000 : 0x10000000);
-        int glow2 = (activeTheme.secondaryAccentColor & 0x00FFFFFF) | (activeTheme.atmospheric ? 0x26000000 : 0x0A000000);
+        int alpha1 = activeTheme.atmospheric ? (activeTheme.lightBackdrop ? 0x1E000000 : 0x2A000000) : 0x10000000;
+        int alpha2 = activeTheme.atmospheric ? (activeTheme.lightBackdrop ? 0x18000000 : 0x22000000) : 0x0A000000;
+        int glow1 = (activeTheme.accentColor & 0x00FFFFFF) | alpha1;
+        int glow2 = (activeTheme.secondaryAccentColor & 0x00FFFFFF) | alpha2;
         glowPaint.setShader(new RadialGradient(
                 w * 0.80f, h * 0.16f, Math.max(w, h) * 0.58f,
                 glow1, 0x00000000, Shader.TileMode.CLAMP
@@ -194,13 +196,14 @@ public class ThemeAtmosphereView extends View {
     // 1. TUYẾT GIÁNG SINH: Trăng, Ông già Noel & tuần lộc, cây thông, bông tuyết 6 cánh
     // =========================================================================
     private void drawChristmasScene(Canvas canvas, int w, int h) {
-        // Trăng mùa đông dịu sáng góc trên phải
+        boolean light = activeTheme.lightBackdrop;
+        // Trăng / mặt trời mùa đông dịu sáng góc trên phải
         float moonR = miniPreviewMode ? dp(14f) : dp(30f);
         float moonX = w * 0.84f;
         float moonY = miniPreviewMode ? h * 0.28f : h * 0.12f;
-        fillPaint.setColor(0x28FEF9C3);
+        fillPaint.setColor(light ? 0x35F59E0B : 0x28FEF9C3);
         canvas.drawCircle(moonX, moonY, moonR * 1.55f, fillPaint);
-        fillPaint.setColor(0x55FFFBEB);
+        fillPaint.setColor(light ? 0x70FCD34D : 0x55FFFBEB);
         canvas.drawCircle(moonX, moonY, moonR, fillPaint);
 
         // Ông già Noel cưỡi xe trượt tuyết & đàn tuần lộc bay ngang bầu trời
@@ -211,7 +214,7 @@ public class ThemeAtmosphereView extends View {
         drawSantaAndReindeer(canvas, santaX, santaY, miniPreviewMode ? 0.55f : 1.0f);
 
         // Đồi tuyết mềm & hàng cây thông Noel dọc chân màn hình
-        fillPaint.setColor(0x36DCEEFF);
+        fillPaint.setColor(light ? 0x99FFFFFF : 0x36DCEEFF);
         sharedPath.reset();
         sharedPath.moveTo(0f, h);
         sharedPath.lineTo(0f, h * (miniPreviewMode ? 0.82f : 0.90f));
@@ -231,7 +234,9 @@ public class ThemeAtmosphereView extends View {
             drawPineTree(canvas, w * 0.91f, h * 0.96f, dp(40f), dp(68f), true);
         }
 
-        // Bông tuyết 6 cánh & hạt tuyết rơi nhiều lớp
+        // Bông tuyết 6 cánh & hạt tuyết rơi nhiều lớp (xanh băng sắc nét ở Light Mode, trắng sáng ở Dark Mode)
+        int snowCrystalHex = light ? 0x0038BDF8 : 0x00F1F5F9;
+        int snowDotHex = light ? 0x007DD3FC : 0x00E2F1FF;
         int count = miniPreviewMode ? 14 : PARTICLE_COUNT;
         for (int i = 0; i < count; i++) {
             Particle p = particles[i];
@@ -240,9 +245,9 @@ public class ThemeAtmosphereView extends View {
             int alpha = Math.round(255 * p.baseAlpha);
             if (p.special) {
                 float r = dp(miniPreviewMode ? 4.2f : (5.5f + p.sizeDp));
-                drawSnowflakeCrystal(canvas, px, py, r, elapsedSec * 0.45f + p.phase, (alpha << 24) | 0x00F1F5F9);
+                drawSnowflakeCrystal(canvas, px, py, r, elapsedSec * 0.45f + p.phase, (alpha << 24) | snowCrystalHex);
             } else {
-                fillPaint.setColor((alpha << 24) | 0x00E2F1FF);
+                fillPaint.setColor((alpha << 24) | snowDotHex);
                 canvas.drawCircle(px, py, dp(miniPreviewMode ? p.sizeDp * 0.55f : p.sizeDp * 0.85f), fillPaint);
             }
         }
@@ -303,20 +308,22 @@ public class ThemeAtmosphereView extends View {
     }
 
     private void drawReindeer(Canvas canvas, float rx, float ry, float gallopPhase) {
+        boolean light = activeTheme.lightBackdrop;
         float bounce = (float) Math.sin(gallopPhase) * dp(1.8f);
         canvas.save();
         canvas.translate(rx, ry + bounce);
-        fillPaint.setColor(0x72F8FAFC);
+        int bodyColor = light ? 0x8592400E : 0x72F8FAFC;
+        fillPaint.setColor(bodyColor);
         // Thân tuần lộc
         sharedRect.set(-dp(7f), -dp(3f), dp(6f), dp(3.5f));
         canvas.drawRoundRect(sharedRect, dp(3f), dp(3f), fillPaint);
         // Cổ & đầu
         canvas.drawCircle(dp(7.5f), -dp(5.5f), dp(3f), fillPaint);
         // Mũi đỏ Rudolph dễ thương
-        fillPaint.setColor(0x99F43F5E);
+        fillPaint.setColor(0xB8E11D48);
         canvas.drawCircle(dp(10.5f), -dp(5.2f), dp(1.3f), fillPaint);
         // Sừng tuần lộc & chân phi
-        strokePaint.setColor(0x72F8FAFC);
+        strokePaint.setColor(bodyColor);
         strokePaint.setStrokeWidth(dp(1.2f));
         canvas.drawLine(dp(6f), -dp(8f), dp(4f), -dp(13f), strokePaint);
         canvas.drawLine(dp(7.5f), -dp(8f), dp(9.5f), -dp(13f), strokePaint);
@@ -387,8 +394,9 @@ public class ThemeAtmosphereView extends View {
     // 2. BIỂN SÂU: Sóng, tia sáng caustic, sứa phát sáng, cá, rùa biển, san hô & bọt khí
     // =========================================================================
     private void drawOceanScene(Canvas canvas, int w, int h) {
+        boolean light = activeTheme.lightBackdrop;
         // Dải tia sáng mặt trời xuyên mặt nước phía trên
-        fillPaint.setColor(0x167DD3FC);
+        fillPaint.setColor(light ? 0x2638BDF8 : 0x167DD3FC);
         for (int i = 0; i < 3; i++) {
             float sway = (float) Math.sin(elapsedSec * 0.6f + i * 1.4f) * dp(12f);
             float topX = w * (0.20f + i * 0.30f) + sway;
@@ -402,7 +410,7 @@ public class ThemeAtmosphereView extends View {
         }
 
         // Sóng nước dịu nhẹ sát đỉnh màn hình
-        strokePaint.setColor(0x387DD3FC);
+        strokePaint.setColor(light ? 0x550284C7 : 0x387DD3FC);
         strokePaint.setStrokeWidth(dp(1.8f));
         sharedPath.reset();
         float waveBaseY = miniPreviewMode ? h * 0.22f : h * 0.06f;
@@ -437,41 +445,44 @@ public class ThemeAtmosphereView extends View {
         // Bọt khí nổi trong suốt
         int count = miniPreviewMode ? 12 : PARTICLE_COUNT;
         strokePaint.setStrokeWidth(dp(1.1f));
+        int bubbleFillHex = light ? 0x0038BDF8 : 0x007DD3FC;
+        int bubbleStrokeHex = light ? 0x000284C7 : 0x00BAE6FD;
         for (int i = 0; i < count; i++) {
             Particle p = particles[i];
             float px = p.xNorm * w;
             float py = p.yNorm * h;
             float r = dp(miniPreviewMode ? p.sizeDp * 0.85f : p.sizeDp * 1.35f);
             int fillA = Math.round(255 * p.baseAlpha * 0.24f);
-            int strokeA = Math.round(255 * p.baseAlpha * 0.76f);
-            fillPaint.setColor((fillA << 24) | 0x007DD3FC);
-            strokePaint.setColor((strokeA << 24) | 0x00BAE6FD);
+            int strokeA = Math.round(255 * p.baseAlpha * 0.72f);
+            fillPaint.setColor((fillA << 24) | bubbleFillHex);
+            strokePaint.setColor((strokeA << 24) | bubbleStrokeHex);
             canvas.drawCircle(px, py, r, fillPaint);
             canvas.drawCircle(px, py, r, strokePaint);
         }
     }
 
     private void drawJellyfish(Canvas canvas, float cx, float cy, float scale) {
+        boolean light = activeTheme.lightBackdrop;
         canvas.save();
         canvas.translate(cx, cy);
         canvas.scale(scale, scale);
 
         float pulse = 1f + 0.06f * (float) Math.sin(elapsedSec * 2.6f);
         // Quầng phát sáng sinh học
-        fillPaint.setColor(0x2022D3EE);
+        fillPaint.setColor(light ? 0x2606B6D4 : 0x2022D3EE);
         canvas.drawCircle(0f, 0f, dp(26f), fillPaint);
 
         // Vòm đầu sứa bán nguyệt
-        fillPaint.setColor(0x5238BDF8);
+        fillPaint.setColor(light ? 0x5C0284C7 : 0x5238BDF8);
         sharedRect.set(-dp(16f) * pulse, -dp(13f), dp(16f) * pulse, dp(11f));
         canvas.drawArc(sharedRect, 180f, 180f, true, fillPaint);
 
-        strokePaint.setColor(0x78BAE6FD);
+        strokePaint.setColor(light ? 0x800369A1 : 0x78BAE6FD);
         strokePaint.setStrokeWidth(dp(1.4f));
         canvas.drawArc(sharedRect, 180f, 180f, false, strokePaint);
 
         // 4 xúc tu uốn lượn mềm mại
-        strokePaint.setColor(0x587DD3FC);
+        strokePaint.setColor(light ? 0x620284C7 : 0x587DD3FC);
         strokePaint.setStrokeWidth(dp(1.3f));
         for (int t = -1; t <= 2; t++) {
             float startX = (t - 0.5f) * dp(7f);
@@ -488,7 +499,7 @@ public class ThemeAtmosphereView extends View {
         canvas.save();
         canvas.translate(cx, cy);
         if (!facingRight) canvas.scale(-1f, 1f);
-        fillPaint.setColor(0x48BAE6FD);
+        fillPaint.setColor(activeTheme.lightBackdrop ? 0x5E0284C7 : 0x48BAE6FD);
         sharedRect.set(-len, -len * 0.45f, len, len * 0.45f);
         canvas.drawOval(sharedRect, fillPaint);
         // Đuôi cá
@@ -502,9 +513,10 @@ public class ThemeAtmosphereView extends View {
     }
 
     private void drawSeaTurtle(Canvas canvas, float cx, float cy) {
+        boolean light = activeTheme.lightBackdrop;
         canvas.save();
         canvas.translate(cx, cy);
-        fillPaint.setColor(0x4238BDF8);
+        fillPaint.setColor(light ? 0x580D9488 : 0x4238BDF8);
         // Mai rùa
         sharedRect.set(-dp(15f), -dp(9f), dp(15f), dp(9f));
         canvas.drawOval(sharedRect, fillPaint);
@@ -512,7 +524,7 @@ public class ThemeAtmosphereView extends View {
         canvas.drawCircle(-dp(18f), -dp(1f), dp(4.5f), fillPaint);
         // Vây bơi đập nhẹ
         float flap = (float) Math.sin(elapsedSec * 2.4f) * dp(4f);
-        strokePaint.setColor(0x4838BDF8);
+        strokePaint.setColor(light ? 0x5E0D9488 : 0x4838BDF8);
         strokePaint.setStrokeWidth(dp(4f));
         canvas.drawLine(-dp(6f), -dp(6f), -dp(12f), -dp(16f) + flap, strokePaint);
         canvas.drawLine(-dp(6f), dp(6f), -dp(12f), dp(16f) - flap, strokePaint);
@@ -588,6 +600,7 @@ public class ThemeAtmosphereView extends View {
         }
 
         // Đom đóm vàng ấm áp phát sáng nhịp thở & lá rừng
+        boolean light = activeTheme.lightBackdrop;
         int count = miniPreviewMode ? 12 : PARTICLE_COUNT;
         for (int i = 0; i < count; i++) {
             Particle p = particles[i];
@@ -597,7 +610,7 @@ public class ThemeAtmosphereView extends View {
             float pulse = 0.35f + 0.65f * (0.5f + 0.5f * (float) Math.sin(elapsedSec * 1.9f + p.phase));
             int haloA = Math.round(255 * p.baseAlpha * pulse * 0.30f);
             int coreA = Math.round(255 * p.baseAlpha * pulse);
-            int hex = (i % 3 == 0) ? 0x0034D399 : 0x00FDE68A;
+            int hex = (i % 3 == 0) ? (light ? 0x00059669 : 0x0034D399) : (light ? 0x00D97706 : 0x00FDE68A);
             fillPaint.setColor((haloA << 24) | hex);
             canvas.drawCircle(px, py, rad * 2.4f, fillPaint);
             fillPaint.setColor((coreA << 24) | hex);
@@ -608,21 +621,22 @@ public class ThemeAtmosphereView extends View {
     private void drawBroadleafTree(Canvas canvas, float cx, float bottomY, float radius) {
         fillPaint.setColor(0x4578350F);
         canvas.drawRect(cx - dp(4f), bottomY - radius * 1.4f, cx + dp(4f), bottomY, fillPaint);
-        fillPaint.setColor(0x4834D399);
+        fillPaint.setColor(activeTheme.lightBackdrop ? 0x58059669 : 0x4834D399);
         canvas.drawCircle(cx, bottomY - radius * 1.55f, radius * 0.78f, fillPaint);
         canvas.drawCircle(cx - radius * 0.5f, bottomY - radius * 1.25f, radius * 0.56f, fillPaint);
         canvas.drawCircle(cx + radius * 0.45f, bottomY - radius * 1.25f, radius * 0.54f, fillPaint);
     }
 
     private void drawForestDeer(Canvas canvas, float cx, float cy) {
+        int deerColor = activeTheme.lightBackdrop ? 0x7A78350F : 0x62A7F3D0;
         canvas.save();
         canvas.translate(cx, cy);
-        fillPaint.setColor(0x62A7F3D0);
+        fillPaint.setColor(deerColor);
         // Thân hươu
         sharedRect.set(-dp(13f), -dp(5f), dp(10f), dp(5f));
         canvas.drawRoundRect(sharedRect, dp(5f), dp(5f), fillPaint);
         // Cổ & đầu
-        strokePaint.setColor(0x62A7F3D0);
+        strokePaint.setColor(deerColor);
         strokePaint.setStrokeWidth(dp(4.2f));
         canvas.drawLine(dp(6f), -dp(2f), dp(11f), -dp(14f), strokePaint);
         canvas.drawCircle(dp(13f), -dp(16f), dp(4f), fillPaint);
@@ -641,7 +655,7 @@ public class ThemeAtmosphereView extends View {
 
     private void drawBird(Canvas canvas, float cx, float cy, float span, float flapPhase) {
         float wingY = (float) Math.sin(flapPhase) * span * 0.45f;
-        strokePaint.setColor(0x55ECFDF5);
+        strokePaint.setColor(activeTheme.lightBackdrop ? 0x6A065F46 : 0x55ECFDF5);
         strokePaint.setStrokeWidth(dp(1.6f));
         sharedPath.reset();
         sharedPath.moveTo(cx - span, cy - wingY);
@@ -652,7 +666,7 @@ public class ThemeAtmosphereView extends View {
 
     private void drawButterfly(Canvas canvas, float cx, float cy, float phase) {
         float wingW = dp(5.5f) * (0.55f + 0.45f * Math.abs((float) Math.sin(phase)));
-        fillPaint.setColor(0x66FDE68A);
+        fillPaint.setColor(activeTheme.lightBackdrop ? 0x7AD97706 : 0x66FDE68A);
         canvas.drawOval(cx - wingW - dp(1f), cy - dp(4f), cx - dp(0.5f), cy + dp(4f), fillPaint);
         canvas.drawOval(cx + dp(0.5f), cy - dp(4f), cx + wingW + dp(1f), cy + dp(4f), fillPaint);
     }
@@ -691,6 +705,7 @@ public class ThemeAtmosphereView extends View {
         }
 
         // Bầu trời sao lấp lánh + ngôi sao 4 cánh
+        boolean light = activeTheme.lightBackdrop;
         int count = miniPreviewMode ? 14 : PARTICLE_COUNT;
         for (int i = 0; i < count; i++) {
             Particle p = particles[i];
@@ -698,7 +713,12 @@ public class ThemeAtmosphereView extends View {
             float py = p.yNorm * h;
             float twinkle = 0.28f + 0.72f * (0.5f + 0.5f * (float) Math.sin(elapsedSec * 2.2f + p.phase));
             int alpha = Math.round(255 * p.baseAlpha * twinkle);
-            int hex = (i % 5 == 0) ? 0x00C4B5FD : ((i % 7 == 0) ? 0x007DD3FC : 0x00FFFFFF);
+            int hex;
+            if (light) {
+                hex = (i % 5 == 0) ? 0x006D28D9 : ((i % 7 == 0) ? 0x002563EB : 0x007C3AED);
+            } else {
+                hex = (i % 5 == 0) ? 0x00C4B5FD : ((i % 7 == 0) ? 0x007DD3FC : 0x00FFFFFF);
+            }
             if (p.special) {
                 drawFourPointStar(canvas, px, py, dp(miniPreviewMode ? 3.8f : (4.5f + p.sizeDp * 0.7f)), (alpha << 24) | hex);
             } else {
@@ -715,25 +735,26 @@ public class ThemeAtmosphereView extends View {
     }
 
     private void drawSaturn(Canvas canvas, float cx, float cy, float r) {
+        boolean light = activeTheme.lightBackdrop;
         canvas.save();
         canvas.translate(cx, cy);
         canvas.rotate(-18f);
 
         // Vành đai sau
-        strokePaint.setColor(0x45C4B5FD);
+        strokePaint.setColor(light ? 0x557C3AED : 0x45C4B5FD);
         strokePaint.setStrokeWidth(r * 0.22f);
         sharedRect.set(-r * 2.05f, -r * 0.52f, r * 2.05f, r * 0.52f);
         canvas.drawArc(sharedRect, 180f, 180f, false, strokePaint);
 
         // Thân hành tinh Sao Thổ
-        fillPaint.setColor(0x66A78BFA);
+        fillPaint.setColor(light ? 0x6E7C3AED : 0x66A78BFA);
         canvas.drawCircle(0f, 0f, r, fillPaint);
-        fillPaint.setColor(0x35FDE68A);
+        fillPaint.setColor(light ? 0x48F59E0B : 0x35FDE68A);
         sharedRect.set(-r * 0.92f, -r * 0.24f, r * 0.92f, r * 0.14f);
         canvas.drawOval(sharedRect, fillPaint);
 
         // Vành đai trước
-        strokePaint.setColor(0x75DDD6FE);
+        strokePaint.setColor(light ? 0x856D28D9 : 0x75DDD6FE);
         strokePaint.setStrokeWidth(r * 0.22f);
         sharedRect.set(-r * 2.05f, -r * 0.52f, r * 2.05f, r * 0.52f);
         canvas.drawArc(sharedRect, 0f, 180f, false, strokePaint);
@@ -759,15 +780,16 @@ public class ThemeAtmosphereView extends View {
 
     private void drawShootingStar(Canvas canvas, int w, int h, float cycle, float startXRatio, float startYRatio) {
         if (cycle >= 1.15f) return;
+        boolean light = activeTheme.lightBackdrop;
         float t = cycle / 1.15f;
         float sx = w * (startXRatio - 0.48f * t);
         float sy = h * (startYRatio + 0.22f * t);
         float len = dp(44f);
         int alpha = Math.round(220 * (float) Math.sin(t * Math.PI));
-        strokePaint.setColor((alpha << 24) | 0x00E0E7FF);
+        strokePaint.setColor((alpha << 24) | (light ? 0x006D28D9 : 0x00E0E7FF));
         strokePaint.setStrokeWidth(dp(1.8f));
         canvas.drawLine(sx, sy, sx + len, sy - len * 0.46f, strokePaint);
-        fillPaint.setColor((alpha << 24) | 0x00FFFFFF);
+        fillPaint.setColor((alpha << 24) | (light ? 0x004C1D95 : 0x00FFFFFF));
         canvas.drawCircle(sx, sy, dp(2.2f), fillPaint);
     }
 

@@ -64,9 +64,23 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
                 card.setStrokeColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke));
             }
         }
-        holder.tvTitle.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_primary));
-        holder.tvDate.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_muted));
-        holder.tvFeedback.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+        android.content.Context ctx = holder.itemView.getContext();
+        holder.tvTitle.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(ctx, R.color.ink_primary));
+        holder.tvDate.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_muted));
+        if (holder.tvScoreLabel != null) {
+            holder.tvScoreLabel.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_muted));
+        }
+        if (holder.tvAccuracyLabel != null) {
+            holder.tvAccuracyLabel.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_muted));
+        }
+        holder.tvFeedback.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_secondary));
+        if (atmo) {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.tvFeedback, ThemeBinder.createThemedPillDrawable(ctx, activeTheme, 14f));
+        } else {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.tvFeedback, ContextCompat.getDrawable(ctx, R.drawable.bg_pill_input));
+        }
 
         if ("ARENA".equalsIgnoreCase(mode)) {
             holder.tvModeBadge.setText("Đấu trường");
@@ -96,8 +110,9 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
                     ContextCompat.getColor(holder.itemView.getContext(), R.color.brand_coral));
         } else {
             holder.tvScore.setText(formattedScore + " đ (không XP)");
-            holder.tvScore.setTextColor(
-                    ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+            holder.tvScore.setTextColor(atmo
+                    ? activeTheme.textSecondaryColor
+                    : ContextCompat.getColor(ctx, R.color.ink_secondary));
         }
 
         int total = Math.max(0, attempt.getTotalQuestions());
@@ -123,7 +138,9 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
         final TextView tvModeBadge;
         final TextView tvDate;
         final TextView tvTitle;
+        final TextView tvScoreLabel;
         final TextView tvScore;
+        final TextView tvAccuracyLabel;
         final TextView tvAccuracy;
         final TextView tvFeedback;
 
@@ -132,7 +149,9 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
             tvModeBadge = itemView.findViewById(R.id.tvAttemptModeBadge);
             tvDate = itemView.findViewById(R.id.tvAttemptDate);
             tvTitle = itemView.findViewById(R.id.tvAttemptTitle);
+            tvScoreLabel = itemView.findViewById(R.id.tvAttemptScoreLabel);
             tvScore = itemView.findViewById(R.id.tvAttemptScore);
+            tvAccuracyLabel = itemView.findViewById(R.id.tvAttemptAccuracyLabel);
             tvAccuracy = itemView.findViewById(R.id.tvAttemptAccuracy);
             tvFeedback = itemView.findViewById(R.id.tvAttemptFeedback);
         }

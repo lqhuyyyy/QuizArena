@@ -1,6 +1,7 @@
 package com.nt118.quizarena.ui.arena;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -249,11 +250,16 @@ public class ArenaHubActivity extends AppCompatActivity {
                 ThemeBinder.styleGlassCard(h.cardRow, activeTheme);
                 h.tvTitle.setTextColor(activeTheme.textPrimaryColor);
                 h.tvMeta.setTextColor(activeTheme.textSecondaryColor);
+                h.btnHost.setBackgroundTintList(ColorStateList.valueOf(activeTheme.accentColor));
+                h.btnHost.setTextColor(activeTheme.accentTextColor);
             } else {
                 h.cardRow.setCardBackgroundColor(ContextCompat.getColor(h.itemView.getContext(), R.color.surface_card_soft));
                 h.cardRow.setStrokeColor(ContextCompat.getColor(h.itemView.getContext(), R.color.surface_card_stroke));
                 h.tvTitle.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.ink_primary));
                 h.tvMeta.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.ink_muted));
+                h.btnHost.setBackgroundTintList(ColorStateList.valueOf(
+                        ContextCompat.getColor(h.itemView.getContext(), R.color.cta_jet_bg)));
+                h.btnHost.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.cta_jet_text));
             }
 
             h.tvTitle.setText(q.getTitle() != null ? q.getTitle() : "Bộ đề Quiz Arena");

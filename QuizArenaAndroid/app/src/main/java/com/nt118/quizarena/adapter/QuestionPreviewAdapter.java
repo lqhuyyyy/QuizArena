@@ -81,9 +81,22 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
                 card.setStrokeColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.surface_card_stroke));
             }
         }
-        holder.tvQuestion.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_primary));
-        holder.tvOptions.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
-        holder.tvExplanation.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+        android.content.Context ctx = holder.itemView.getContext();
+        holder.tvQuestion.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(ctx, R.color.ink_primary));
+        holder.tvOptions.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_secondary));
+        holder.tvExplanation.setTextColor(atmo ? activeTheme.textSecondaryColor : ContextCompat.getColor(ctx, R.color.ink_secondary));
+        holder.btnEdit.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(ctx, R.color.ink_primary));
+        if (atmo) {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.tvExplanation, ThemeBinder.createThemedPillDrawable(ctx, activeTheme, 12f));
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.btnEdit, ThemeBinder.createThemedPillDrawable(ctx, activeTheme, 12f));
+        } else {
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.tvExplanation, ContextCompat.getDrawable(ctx, R.drawable.bg_pill_input));
+            ThemeBinder.applyBackgroundPreservingPadding(
+                    holder.btnEdit, ContextCompat.getDrawable(ctx, R.drawable.bg_pill_input));
+        }
 
         holder.tvIndex.setText("Câu " + (position + 1));
         holder.tvQuestion.setText(q.getQuestionText());
@@ -114,8 +127,15 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
             }
         } else {
             holder.tvAnswerBadge.setVisibility(View.VISIBLE);
-            holder.tvAnswerBadge.setBackgroundResource(R.drawable.bg_pill_input);
-            holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink_secondary));
+            if (atmo) {
+                ThemeBinder.applyBackgroundPreservingPadding(
+                        holder.tvAnswerBadge, ThemeBinder.createThemedPillDrawable(ctx, activeTheme, 12f));
+                holder.tvAnswerBadge.setTextColor(activeTheme.textSecondaryColor);
+            } else {
+                ThemeBinder.applyBackgroundPreservingPadding(
+                        holder.tvAnswerBadge, ContextCompat.getDrawable(ctx, R.drawable.bg_pill_input));
+                holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ink_secondary));
+            }
             holder.tvAnswerBadge.setText(q.getTimeLimitSec() + " giây");
             holder.tvOptions.setVisibility(View.GONE);
             holder.tvExplanation.setVisibility(View.GONE);
