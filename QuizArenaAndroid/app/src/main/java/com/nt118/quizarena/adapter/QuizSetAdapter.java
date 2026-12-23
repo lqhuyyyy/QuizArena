@@ -125,11 +125,26 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
         boolean isSavedOffline = quiz.getId() != null && offlineQuizIds.contains(quiz.getId());
         String generatedBy = quiz.getGeneratedBy() != null ? quiz.getGeneratedBy().toLowerCase(Locale.US) : "";
 
-        // Squircle vector icon theo nguồn bộ đề (không dùng emoji)
+        boolean pureTrueFalse = quiz.hasTrueFalseQuestions()
+                && !quiz.hasOrderingQuestions() && quiz.countMcqQuestions() == 0;
+        boolean pureOrdering = quiz.hasOrderingQuestions()
+                && !quiz.hasTrueFalseQuestions() && quiz.countMcqQuestions() == 0;
+        boolean mixedInteractive = (quiz.hasTrueFalseQuestions() || quiz.hasOrderingQuestions())
+                && !(pureTrueFalse || pureOrdering);
+
+        // Squircle vector icon theo nguồn & định dạng bộ đề (không dùng emoji)
         if (isSavedOffline) {
             holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_success_soft));
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_category_offline);
             holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_success));
+        } else if (pureOrdering) {
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.arena_primary_soft));
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_drag_order);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.arena_primary));
+        } else if (pureTrueFalse) {
+            holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.brand_coral_soft));
+            holder.ivMedallionIcon.setImageResource(R.drawable.ic_swipe_cards);
+            holder.ivMedallionIcon.setColorFilter(ContextCompat.getColor(ctx, R.color.brand_coral));
         } else if (generatedBy.contains("ai") || generatedBy.contains("gemini")) {
             holder.cardMedallion.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.brand_coral_soft));
             holder.ivMedallionIcon.setImageResource(R.drawable.ic_nav_ai);
@@ -174,7 +189,15 @@ public class QuizSetAdapter extends RecyclerView.Adapter<QuizSetAdapter.ViewHold
         } else {
             holder.tvSubtitle.setText(cat != null ? ("Online · " + cat) : ("Online · " + creator));
         }
-        holder.tvMetaStat.setText(count + " câu · " + secPerQ + "s");
+        if (pureTrueFalse) {
+            holder.tvMetaStat.setText(count + " câu · Đúng/Sai");
+        } else if (pureOrdering) {
+            holder.tvMetaStat.setText(count + " câu · Sắp xếp");
+        } else if (mixedInteractive) {
+            holder.tvMetaStat.setText(count + " câu · Đa dạng");
+        } else {
+            holder.tvMetaStat.setText(count + " câu · " + secPerQ + "s");
+        }
 
         boolean isOwner = !currentUserUid.isEmpty()
                 && quiz.getCreatorUid() != null

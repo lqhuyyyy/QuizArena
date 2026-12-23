@@ -1,5 +1,7 @@
 package com.nt118.quizarena.model;
 
+import com.google.firebase.firestore.Exclude;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +18,7 @@ public class QuizSet implements Serializable {
     private String generatedBy;
     private long createdAt;
     private List<Question> questions = new ArrayList<>();
+    private List<StudyFlashcard> studyFlashcards = new ArrayList<>();
 
     public QuizSet() {
     }
@@ -28,7 +31,7 @@ public class QuizSet implements Serializable {
         this.description = description;
         this.category = "Kiến thức tổng hợp";
         this.difficulty = difficulty;
-        this.questions = questions;
+        this.questions = questions != null ? questions : new ArrayList<>();
         this.createdAt = System.currentTimeMillis();
     }
 
@@ -64,4 +67,78 @@ public class QuizSet implements Serializable {
 
     public List<Question> getQuestions() { return questions; }
     public void setQuestions(List<Question> questions) { this.questions = questions; }
+
+    public List<StudyFlashcard> getStudyFlashcards() { return studyFlashcards; }
+    public void setStudyFlashcards(List<StudyFlashcard> studyFlashcards) {
+        this.studyFlashcards = studyFlashcards != null ? studyFlashcards : new ArrayList<>();
+    }
+
+    @Exclude
+    public int countTrueFalseQuestions() {
+        int c = 0;
+        if (questions != null) {
+            for (Question q : questions) {
+                if (q != null && q.isTrueFalse()) c++;
+            }
+        }
+        return c;
+    }
+
+    @Exclude
+    public int countOrderingQuestions() {
+        int c = 0;
+        if (questions != null) {
+            for (Question q : questions) {
+                if (q != null && q.isOrdering()) c++;
+            }
+        }
+        return c;
+    }
+
+    @Exclude
+    public int countMcqQuestions() {
+        int c = 0;
+        if (questions != null) {
+            for (Question q : questions) {
+                if (q != null && q.isMcq()) c++;
+            }
+        }
+        return c;
+    }
+
+    @Exclude
+    public boolean hasTrueFalseQuestions() {
+        return countTrueFalseQuestions() > 0;
+    }
+
+    @Exclude
+    public boolean hasOrderingQuestions() {
+        return countOrderingQuestions() > 0;
+    }
+
+    @Exclude
+    public boolean hasCustomStudyFlashcards() {
+        return studyFlashcards != null && !studyFlashcards.isEmpty();
+    }
+
+    /**
+     * Trả nhãn ngắn gọn mô tả định dạng câu hỏi có trong bộ đề để hiển thị trên thẻ & chi tiết bộ đề.
+     */
+    @Exclude
+    public String getFormatBadgeLabel() {
+        int mcq = countMcqQuestions();
+        int tf = countTrueFalseQuestions();
+        int ord = countOrderingQuestions();
+        int activeTypes = (mcq > 0 ? 1 : 0) + (tf > 0 ? 1 : 0) + (ord > 0 ? 1 : 0);
+        if (activeTypes >= 2) {
+            return "Đa định dạng";
+        }
+        if (tf > 0) {
+            return "Đúng/Sai · Vuốt";
+        }
+        if (ord > 0) {
+            return "Sắp xếp · Kéo thả";
+        }
+        return "Trắc nghiệm";
+    }
 }

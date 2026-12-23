@@ -16,15 +16,15 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Nạp tự động 200 bộ đề đa thể loại (10 chủ đề × 20 bộ đề) lên Cloud Firestore (kho đề Online)
- * nếu trên server chưa đủ.
- * Tối ưu chi phí đọc Firestore:
- * - Chỉ kiểm tra duy nhất 1 document mốc (catalog_200) bằng Source.SERVER (tốn đúng 1 read).
- * - Ghi hàng loạt theo từng lô 50 bộ đề (WriteBatch) và đánh dấu đã nạp trong SharedPreferences.
+ * nếu trên server chưa đủ, đồng thời bổ sung mượt các định dạng mới (TRUE_FALSE, ORDERING, studyFlashcards)
+ * cho các document catalog_* phiên bản cũ đã tồn tại trên Firestore mà không cần quyền ghi đè Admin.
  * - KHÔNG BAO GIỜ trả kho đề này khi ngoại tuyến; khi tắt mạng, người dùng chỉ thấy các đề đã lưu về SQLite.
  */
 public final class OnlineCatalogSeeder {
@@ -37,6 +37,7 @@ public final class OnlineCatalogSeeder {
 
     private static final AtomicBoolean SEED_IN_PROGRESS = new AtomicBoolean(false);
     private static volatile boolean seededThisSession = false;
+    private static volatile Map<String, QuizSet> cachedTemplateById = null;
 
     private OnlineCatalogSeeder() {}
 
@@ -54,6 +55,49 @@ public final class OnlineCatalogSeeder {
         } catch (Exception e) {
             return new ArrayList<>();
         }
+    }
+
+    private static Map<String, QuizSet> getTemplateMap(Context context) {
+        Map<String, QuizSet> existing = cachedTemplateById;
+        if (existing != null) return existing;
+        synchronized (OnlineCatalogSeeder.class) {
+            if (cachedTemplateById == null) {
+                Map<String, QuizSet> map = new HashMap<>();
+                for (QuizSet q : loadCatalogTemplate(context)) {
+                    if (q != null && q.getId() != null) {
+                        map.put(q.getId(), q);
+                    }
+                }
+                cachedTemplateById = map;
+            }
+            return cachedTemplateById;
+        }
+    }
+
+    /**
+     * Nếu một bộ đề chính thức (catalog_*) đọc trực tuyến từ Firestore Server vẫn là phiên bản v1
+     * (chưa có studyFlashcards & định dạng TRUE_FALSE/ORDERING mới), tự động cập nhật nội dung câu hỏi
+     * và bộ Flashcard ôn tập từ bản chuẩn đi kèm ứng dụng.
+     */
+    public static QuizSet enrichOfficialCatalogIfNeeded(Context context, QuizSet serverQuiz) {
+        if (context == null || serverQuiz == null) return serverQuiz;
+        String id = serverQuiz.getId();
+        if (id == null || !id.startsWith("catalog_") || serverQuiz.hasCustomStudyFlashcards()) {
+            return serverQuiz;
+        }
+        QuizSet upgraded = getTemplateMap(context).get(id);
+        if (upgraded != null) {
+            if (upgraded.getQuestions() != null && !upgraded.getQuestions().isEmpty()) {
+                serverQuiz.setQuestions(new ArrayList<>(upgraded.getQuestions()));
+            }
+            if (upgraded.hasCustomStudyFlashcards()) {
+                serverQuiz.setStudyFlashcards(new ArrayList<>(upgraded.getStudyFlashcards()));
+            }
+            if (upgraded.getDescription() != null && !upgraded.getDescription().trim().isEmpty()) {
+                serverQuiz.setDescription(upgraded.getDescription());
+            }
+        }
+        return serverQuiz;
     }
 
     /**

@@ -124,7 +124,6 @@ public class LobbyActivity extends AppCompatActivity {
         if (activeTheme != null && activeTheme.atmospheric) {
             ThemeBinder.styleBackdropIconButton(findViewById(R.id.btnLobbyLeave), activeTheme);
             ThemeBinder.styleBackdropText(findViewById(R.id.tvLobbyHeaderTitle), activeTheme, false);
-            ThemeBinder.styleBackdropText(tvLobbyPlayerCount, activeTheme, false);
             ThemeBinder.styleBackdropText(tvLobbyWaitHint, activeTheme, true);
         }
 

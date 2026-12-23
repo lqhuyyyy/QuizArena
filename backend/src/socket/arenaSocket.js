@@ -244,18 +244,24 @@ export function registerArenaSocketHandlers(io) {
         if (room.status === "IN_PROGRESS" && !room.isResolvingQuestion
             && room.currentQuestionIndex >= 0 && room.currentQuestionIndex < room.questions.length) {
           const currentQuestion = room.questions[room.currentQuestionIndex];
+          const qType = normalizeQuestionType(currentQuestion);
           const timeLimitMs = getTimeLimitMs(currentQuestion);
+          const sentOptions = qType === "ORDERING"
+            ? (room.currentShuffledOptions || shuffleArrayNonTrivial(currentQuestion.options))
+            : currentQuestion.options;
           socket.emit("new_question", {
             roomPin: room.roomPin,
             questionIndex: room.currentQuestionIndex,
             totalQuestions: room.questions.length,
+            questionType: qType,
             questionText: currentQuestion.questionText,
-            options: currentQuestion.options,
+            options: sentOptions,
             timeLimitSec: timeLimitMs / 1000,
             serverTime: Date.now(),
             deadlineAt: room.deadlineAt,
             alreadyAnswered: Boolean(room.answers.get(socket.id)),
-            selectedOption: room.answers.get(socket.id)?.selectedOption ?? -1
+            selectedOption: room.answers.get(socket.id)?.selectedOption ?? -1,
+            orderedAnswers: room.answers.get(socket.id)?.orderedAnswers ?? null
           });
         }
         return;
@@ -371,13 +377,12 @@ export function registerArenaSocketHandlers(io) {
       acknowledge(ack, { success: true, roomPin, status: room.status });
     });
 
-    // 5. Mỗi người chơi chỉ được nộp một đáp án cho câu hiện tại.
+    // 5. Mỗi người chơi chỉ được nộp một đáp án cho câu hiện tại (MCQ / TRUE_FALSE / ORDERING).
     socket.on("submit_answer", (payload = {}, ack) => {
       const roomPin = String(payload.roomPin || "").trim();
       const room = activeRooms.get(roomPin);
       const player = room?.players.get(socket.id);
       const questionIndex = Number(payload.questionIndex);
-      const selectedOption = Number(payload.selectedOption);
 
       if (!room || room.status !== "IN_PROGRESS") {
         return sendArenaError(socket, ack, "Không tìm thấy trận đấu đang diễn ra.");
@@ -391,18 +396,40 @@ export function registerArenaSocketHandlers(io) {
       if (player.answeredCurrent) {
         return sendArenaError(socket, ack, "Bạn đã gửi đáp án cho câu hỏi này rồi.");
       }
+
       const question = room.questions[room.currentQuestionIndex];
-      if (payload.selectedOption === undefined || payload.selectedOption === null || payload.selectedOption === ""
-          || !Number.isInteger(selectedOption) || selectedOption < 0 || selectedOption >= question.options.length) {
-        return sendArenaError(socket, ack, "Lựa chọn đáp án không hợp lệ.");
-      }
-      if (Date.now() > room.deadlineAt) {
-        resolveCurrentQuestion(io, room);
-        return sendArenaError(socket, ack, "Đã hết thời gian trả lời câu hỏi.");
+      const qType = normalizeQuestionType(question);
+      let isCorrect = false;
+      let selectedOption = -1;
+      let orderedAnswers = null;
+
+      if (qType === "ORDERING") {
+        const incomingOrder = Array.isArray(payload.orderedAnswers)
+          ? payload.orderedAnswers.map((s) => String(s || "").trim())
+          : null;
+        if (!incomingOrder || incomingOrder.length !== question.options.length) {
+          return sendArenaError(socket, ack, "Thứ tự sắp xếp chưa đủ các bước hợp lệ.");
+        }
+        if (Date.now() > room.deadlineAt) {
+          resolveCurrentQuestion(io, room);
+          return sendArenaError(socket, ack, "Đã hết thời gian trả lời câu hỏi.");
+        }
+        orderedAnswers = incomingOrder;
+        isCorrect = question.options.every((step, idx) => String(step).trim() === incomingOrder[idx]);
+      } else {
+        selectedOption = Number(payload.selectedOption);
+        if (payload.selectedOption === undefined || payload.selectedOption === null || payload.selectedOption === ""
+            || !Number.isInteger(selectedOption) || selectedOption < 0 || selectedOption >= question.options.length) {
+          return sendArenaError(socket, ack, "Lựa chọn đáp án không hợp lệ.");
+        }
+        if (Date.now() > room.deadlineAt) {
+          resolveCurrentQuestion(io, room);
+          return sendArenaError(socket, ack, "Đã hết thời gian trả lời câu hỏi.");
+        }
+        isCorrect = selectedOption === Number(question.correctOption);
       }
 
       const receivedAt = Date.now();
-      const isCorrect = selectedOption === Number(question.correctOption);
       const timeLimitMs = getTimeLimitMs(question);
       const elapsedMs = Math.min(timeLimitMs, Math.max(0, receivedAt - room.questionStartedAt));
       // Đồng bộ với ScoreCalculator.java: đúng trước khi hết giờ luôn đạt tối thiểu 500 điểm.
@@ -417,6 +444,7 @@ export function registerArenaSocketHandlers(io) {
         userId: player.userId,
         displayName: player.displayName,
         selectedOption,
+        orderedAnswers,
         isCorrect,
         points
       });
@@ -425,6 +453,7 @@ export function registerArenaSocketHandlers(io) {
         roomPin,
         player: player.displayName,
         questionIndex,
+        questionType: qType,
         isCorrect,
         points
       });
@@ -475,21 +504,26 @@ function sendCurrentQuestion(io, room) {
   room.answers = new Map();
 
   const question = room.questions[room.currentQuestionIndex];
+  const qType = normalizeQuestionType(question);
   const now = Date.now();
   const timeLimitMs = getTimeLimitMs(question);
   room.questionStartedAt = now;
   room.deadlineAt = now + timeLimitMs;
+  room.currentShuffledOptions = qType === "ORDERING"
+    ? shuffleArrayNonTrivial(question.options)
+    : null;
   room.players.forEach((player) => {
     player.answeredCurrent = false;
   });
 
-  // Không gửi correctOption/explanation trước khi câu hỏi được tổng kết.
+  // Không gửi correctOption/explanation/correctOrder trước khi câu hỏi được tổng kết.
   io.to(room.roomPin).emit("new_question", {
     roomPin: room.roomPin,
     questionIndex: room.currentQuestionIndex,
     totalQuestions: room.questions.length,
+    questionType: qType,
     questionText: question.questionText,
-    options: question.options,
+    options: qType === "ORDERING" ? room.currentShuffledOptions : question.options,
     timeLimitSec: timeLimitMs / 1000,
     serverTime: now,
     deadlineAt: room.deadlineAt
@@ -511,13 +545,16 @@ function resolveCurrentQuestion(io, room) {
 
   const questionIndex = room.currentQuestionIndex;
   const question = room.questions[questionIndex];
+  const qType = normalizeQuestionType(question);
   const playerAnswers = Array.from(room.answers.values());
   const nextQuestionIndex = questionIndex + 1;
 
   io.to(room.roomPin).emit("question_result", {
     roomPin: room.roomPin,
     questionIndex,
-    correctOption: Number(question.correctOption),
+    questionType: qType,
+    correctOption: qType === "ORDERING" ? -1 : Number(question.correctOption),
+    correctOrder: qType === "ORDERING" ? question.options : null,
     explanation: question.explanation || "",
     answers: playerAnswers,
     leaderboard: buildLeaderboard(room),
@@ -579,16 +616,45 @@ function buildLeaderboard(room) {
     .map((player, index) => ({ ...player, rank: index + 1 }));
 }
 
+function normalizeQuestionType(question) {
+  const raw = String(question?.questionType || "").trim().toUpperCase();
+  if (raw === "TRUE_FALSE" || raw === "TF" || raw === "BOOLEAN") return "TRUE_FALSE";
+  if (raw === "ORDERING" || raw === "ORDER" || raw === "DRAG_ORDER") return "ORDERING";
+  if (raw === "MCQ") return "MCQ";
+  if (Array.isArray(question?.options) && question.options.length === 2) return "TRUE_FALSE";
+  return "MCQ";
+}
+
+function shuffleArrayNonTrivial(list) {
+  const arr = Array.isArray(list) ? [...list] : [];
+  if (arr.length <= 1) return arr;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (arr.some((v, idx) => v !== list[idx])) return arr;
+  }
+  [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
+  return arr;
+}
+
 function isValidQuestion(question) {
+  if (!question || typeof question.questionText !== "string" || !question.questionText.trim()) {
+    return false;
+  }
+  if (!Array.isArray(question.options)) return false;
+  const qType = normalizeQuestionType(question);
+  if (qType === "ORDERING") {
+    return question.options.length >= 3
+      && question.options.length <= 8
+      && question.options.every((opt) => typeof opt === "string" && opt.trim().length > 0);
+  }
   const hasCorrectOption = question?.correctOption !== undefined
     && question?.correctOption !== null
     && question?.correctOption !== "";
   return Boolean(
-    question
-    && typeof question.questionText === "string"
-    && question.questionText.trim()
-    && Array.isArray(question.options)
-    && question.options.length >= 2
+    question.options.length >= 2
     && hasCorrectOption
     && Number.isInteger(Number(question.correctOption))
     && Number(question.correctOption) >= 0

@@ -94,16 +94,31 @@ public final class QuizValidator {
             return false;
         }
         for (Question q : questions) {
-            if (q == null || q.getQuestionText() == null || q.getQuestionText().trim().isEmpty()) {
-                return false;
-            }
-            if (q.getOptions() == null || q.getOptions().size() != 4) {
-                return false;
-            }
-            if (q.getCorrectOption() < 0 || q.getCorrectOption() > 3) {
+            if (!isValidQuestion(q)) {
                 return false;
             }
         }
         return true;
+    }
+
+    public static boolean isValidQuestion(Question q) {
+        if (q == null || q.getQuestionText() == null || q.getQuestionText().trim().isEmpty()) {
+            return false;
+        }
+        List<String> opts = q.getOptions();
+        if (opts == null) return false;
+        for (String opt : opts) {
+            if (opt == null || opt.trim().isEmpty()) {
+                return false;
+            }
+        }
+        String type = q.getNormalizedType();
+        if (Question.TYPE_TRUE_FALSE.equals(type)) {
+            return opts.size() == 2 && (q.getCorrectOption() == 0 || q.getCorrectOption() == 1);
+        }
+        if (Question.TYPE_ORDERING.equals(type)) {
+            return opts.size() >= 3 && opts.size() <= 8;
+        }
+        return opts.size() == 4 && q.getCorrectOption() >= 0 && q.getCorrectOption() <= 3;
     }
 }

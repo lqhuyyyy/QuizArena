@@ -172,6 +172,19 @@
                             android:textColor="@color/ink_secondary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDetailFormatBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_pill_indigo"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="5dp"
+                            android:text="Trắc nghiệm"
+                            android:textColor="@color/arena_primary"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <View
@@ -191,15 +204,87 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 2 Nút hành động chính với Vector Icon -->
+            <!-- KHỐI ÔN TẬP KIẾN THỨC TRƯỚC KHI THI: FLASHCARD (tách biệt với bài thi) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDetailStudyFlashcard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:clickable="true"
+                android:contentDescription="Ôn tập kiến thức trước bằng Flashcard"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="@color/surface_card_soft"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/arena_success"
+                app:strokeWidth="1.2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_pill_green">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_flashcard_flip"
+                            app:tint="@color/arena_success" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Ôn tập kiến thức (Flashcard)"
+                            android:textColor="@color/ink_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDetailFlashcardMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Học trước kiến thức trọng tâm trước khi làm bài"
+                            android:textColor="@color/ink_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/arena_success" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 2 Nút làm bài thi chính (tự động hiển thị Vuốt Đúng/Sai & Kéo thả khi bộ đề có câu phù hợp) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartSolo"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Tự ôn luyện cá nhân (Solo)"
+                android:text="Bắt đầu làm bài (Solo)"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
@@ -231,6 +316,62 @@
                 app:iconPadding="8dp"
                 app:iconSize="17dp"
                 app:iconTint="@color/cta_jet_text" />
+
+            <!-- Lối vào luyện nhanh theo đúng định dạng có thật trong bộ đề (ẩn hoàn toàn nếu bộ đề chỉ có MCQ) -->
+            <LinearLayout
+                android:id="@+id/layoutDetailContextualModes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDetailQuickTrueFalse"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Vuốt Đúng/Sai"
+                    android:textAllCaps="false"
+                    android:textColor="@color/brand_coral"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/brand_coral_soft"
+                    app:cornerRadius="13dp"
+                    app:icon="@drawable/ic_swipe_cards"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/brand_coral"
+                    app:strokeColor="@color/brand_coral" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDetailQuickOrdering"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Luyện Sắp xếp"
+                    android:textAllCaps="false"
+                    android:textColor="@color/arena_primary"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/arena_primary_soft"
+                    app:cornerRadius="13dp"
+                    app:icon="@drawable/ic_drag_order"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/arena_primary"
+                    app:strokeColor="@color/arena_primary" />
+            </LinearLayout>
 
             <!-- 2 Nút tiện ích Lưu Offline & Xuất file .txt -->
             <LinearLayout

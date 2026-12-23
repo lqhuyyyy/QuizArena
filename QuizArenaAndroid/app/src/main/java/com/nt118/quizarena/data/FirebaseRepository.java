@@ -169,7 +169,7 @@ public class FirebaseRepository {
                         .whereEqualTo("creatorUid", userUid != null ? userUid : "")
                         .get(Source.SERVER)
                         .addOnSuccessListener(snap -> {
-                            List<QuizSet> items = parseQuizSnapshots(snap.getDocuments());
+                            List<QuizSet> items = parseQuizSnapshots(context, snap.getDocuments());
                             items.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
                             callback.onSuccess(new QuizPageResult(items, null, false));
                         })
@@ -187,7 +187,7 @@ public class FirebaseRepository {
                 q.get(Source.SERVER)
                         .addOnSuccessListener(snap -> {
                             List<DocumentSnapshot> docs = snap.getDocuments();
-                            List<QuizSet> items = parseQuizSnapshots(docs);
+                            List<QuizSet> items = parseQuizSnapshots(context, docs);
                             DocumentSnapshot last = docs.isEmpty() ? startAfter : docs.get(docs.size() - 1);
                             callback.onSuccess(new QuizPageResult(items, last, docs.size() >= safePageSize));
                         })
@@ -206,7 +206,7 @@ public class FirebaseRepository {
             q.get(Source.SERVER)
                     .addOnSuccessListener(snap -> {
                         List<DocumentSnapshot> docs = snap.getDocuments();
-                        List<QuizSet> items = parseQuizSnapshots(docs);
+                        List<QuizSet> items = parseQuizSnapshots(context, docs);
                         if ("AI".equals(mode)) {
                             List<QuizSet> aiOnly = new ArrayList<>();
                             for (QuizSet quiz : items) {
@@ -231,13 +231,14 @@ public class FirebaseRepository {
         }
     }
 
-    private List<QuizSet> parseQuizSnapshots(List<DocumentSnapshot> docs) {
+    private List<QuizSet> parseQuizSnapshots(Context context, List<DocumentSnapshot> docs) {
         List<QuizSet> result = new ArrayList<>();
         if (docs == null) return result;
         for (DocumentSnapshot doc : docs) {
             QuizSet set = doc.toObject(QuizSet.class);
             if (set != null) {
                 set.setId(doc.getId());
+                OnlineCatalogSeeder.enrichOfficialCatalogIfNeeded(context, set);
                 result.add(set);
             }
         }
@@ -259,7 +260,7 @@ public class FirebaseRepository {
                         .orderBy("createdAt", Query.Direction.DESCENDING)
                         .get(Source.SERVER)
                         .addOnSuccessListener(querySnapshot ->
-                                callback.onSuccess(parseQuizSnapshots(querySnapshot.getDocuments())))
+                                callback.onSuccess(parseQuizSnapshots(context, querySnapshot.getDocuments())))
                         .addOnFailureListener(e -> callback.onError(e.getMessage()))
         );
     }

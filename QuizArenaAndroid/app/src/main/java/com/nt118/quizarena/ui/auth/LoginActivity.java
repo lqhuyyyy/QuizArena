@@ -612,8 +612,9 @@ public class LoginActivity extends AppCompatActivity {
 
         try {
             setLoading(true);
-            LoginManager.getInstance().logInWithReadPermissions(
-                    this, Arrays.asList("public_profile", "email"));
+            // Dùng API mới của Facebook SDK 17 gắn trực tiếp ActivityResultRegistryOwner + CallbackManager
+            LoginManager.getInstance().logIn(
+                    this, facebookCallbackManager, Arrays.asList("public_profile", "email"));
         } catch (Exception error) {
             showAuthError("Facebook", error.getLocalizedMessage());
         }

@@ -156,6 +156,12 @@ public final class ThemeBinder {
                 || id == R.id.layoutAvatarPickerRow
                 || id == R.id.btnModeAi
                 || id == R.id.btnModeManual
+                || id == R.id.cardSwipeFront
+                || id == R.id.cardSwipeBack
+                || id == R.id.cardSoloSwipeTarget
+                || id == R.id.cardFlashcardFront
+                || id == R.id.cardFlashcardBack
+                || id == R.id.layoutOrderTopicPills
                 || view instanceof ThemeAtmosphereView
                 || view instanceof CurvedArcCategoryBar
                 || view instanceof RecyclerView) {
@@ -179,7 +185,12 @@ public final class ThemeBinder {
         } else if (!(view instanceof MaterialCardView) && !(view instanceof MaterialButton)
                 && !(view instanceof EditText) && !(view instanceof Chip)
                 && !(view instanceof ImageButton) && !(view instanceof TextView)) {
-            if (id == R.id.layoutSoloTopBar || id == R.id.layoutSoloBottomBar) {
+            if (id == R.id.layoutSoloTopBar
+                    || id == R.id.layoutSoloBottomBar
+                    || id == R.id.layoutSwipeTopBar
+                    || id == R.id.layoutOrderTopBar
+                    || id == R.id.layoutOrderBottomBar
+                    || id == R.id.layoutFlashcardTopBar) {
                 view.setBackgroundColor(Color.TRANSPARENT);
             } else if (view.getBackground() instanceof ColorDrawable) {
                 int bgColor = ((ColorDrawable) view.getBackground()).getColor();

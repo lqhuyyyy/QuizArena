@@ -33,12 +33,15 @@ import com.nt118.quizarena.api.ApiClient;
 import com.nt118.quizarena.auth.SocialAuthHelper;
 import com.nt118.quizarena.data.FirebaseRepository;
 import com.nt118.quizarena.localdb.OfflineQuizDbHelper;
+import com.nt118.quizarena.model.AiFlashcardsResponse;
 import com.nt118.quizarena.model.AiGenerateRequest;
 import com.nt118.quizarena.model.ApiResponse;
 import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.model.QuizSet;
+import com.nt118.quizarena.model.StudyFlashcard;
 import com.nt118.quizarena.ui.common.BottomNavHelper;
 import com.nt118.quizarena.ui.common.ThemeBinder;
+import com.nt118.quizarena.utils.InteractiveStudyEngine;
 import com.nt118.quizarena.utils.QuizCategoryCatalog;
 import com.nt118.quizarena.utils.QuizThemeCatalog;
 import com.nt118.quizarena.utils.QuizValidator;
@@ -62,10 +65,10 @@ import retrofit2.Response;
 
 /**
  * Màn hình Tạo Đề hợp nhất:
- * - Chế độ Tạo bằng AI: tải PDF/TXT hoặc nhập chủ đề -> AI sinh bộ câu hỏi -> cho phép chỉnh sửa / thêm / xóa từng câu
- * - Chế độ Tạo thủ công: tự nhập tiêu đề, mô tả, câu hỏi & 4 đáp án (có nút "AI gợi ý đáp án" ngay trong từng câu)
- * - Chọn Chủ đề bộ đề (Category) để tìm kiếm trong trang Search
- * - Lưu bộ đề lên Kho Online (Firestore) đồng thời tự lưu về máy (SQLite) cho người tạo
+ * - Chế độ Tạo bằng AI: tải PDF/TXT hoặc nhập chủ đề -> chọn định dạng câu hỏi (Đa dạng / Trắc nghiệm / Đúng-Sai / Sắp xếp)
+ *   + tự động tạo kèm bộ Flashcard ôn tập kiến thức từ tài liệu, hoặc tạo riêng bộ Flashcard để học trước ngay lập tức
+ * - Chế độ Tạo thủ công: tự nhập tiêu đề, mô tả và câu hỏi thuộc cả 3 định dạng (Trắc nghiệm 4 đáp án / Đúng-Sai / Sắp xếp thứ tự)
+ * - Lưu bộ đề (cùng studyFlashcards) lên Kho Online (Firestore) & tự lưu về máy (SQLite) cho người tạo
  */
 public class AiGenerateActivity extends AppCompatActivity {
 
@@ -85,10 +88,14 @@ public class AiGenerateActivity extends AppCompatActivity {
     private TextView tvSelectedFile;
     private MaterialButton btnClearSelectedFile;
     private EditText edtPromptTopic;
+    private MaterialSwitch switchGenerateFlashcards;
     private MaterialButton btnGenerateQuizAi;
+    private MaterialButton btnGenerateFlashcardsOnly;
     private LinearProgressIndicator progressAiGenerating;
     private TextView tvAiLoadingStatus;
     private LinearLayout layoutDraftEditorSection;
+    private View cardDraftFlashcardsBanner;
+    private TextView tvDraftFlashcardsTitle;
     private TextView tvDraftModelBadge;
     private EditText edtDraftQuizTitle;
     private EditText edtDraftQuizDesc;
@@ -157,10 +164,14 @@ public class AiGenerateActivity extends AppCompatActivity {
         tvSelectedFile = findViewById(R.id.tvSelectedFile);
         btnClearSelectedFile = findViewById(R.id.btnClearSelectedFile);
         edtPromptTopic = findViewById(R.id.edtPromptTopic);
+        switchGenerateFlashcards = findViewById(R.id.switchGenerateFlashcards);
         btnGenerateQuizAi = findViewById(R.id.btnGenerateQuizAi);
+        btnGenerateFlashcardsOnly = findViewById(R.id.btnGenerateFlashcardsOnly);
         progressAiGenerating = findViewById(R.id.progressAiGenerating);
         tvAiLoadingStatus = findViewById(R.id.tvAiLoadingStatus);
         layoutDraftEditorSection = findViewById(R.id.layoutDraftEditorSection);
+        cardDraftFlashcardsBanner = findViewById(R.id.cardDraftFlashcardsBanner);
+        tvDraftFlashcardsTitle = findViewById(R.id.tvDraftFlashcardsTitle);
         tvDraftModelBadge = findViewById(R.id.tvDraftModelBadge);
         edtDraftQuizTitle = findViewById(R.id.edtDraftQuizTitle);
         edtDraftQuizDesc = findViewById(R.id.edtDraftQuizDesc);
@@ -207,6 +218,18 @@ public class AiGenerateActivity extends AppCompatActivity {
         });
 
         btnGenerateQuizAi.setOnClickListener(v -> startAiGeneration());
+        btnGenerateFlashcardsOnly.setOnClickListener(v -> startStandaloneFlashcardsGeneration());
+
+        findViewById(R.id.btnPreviewDraftFlashcards).setOnClickListener(v -> {
+            if (currentDraftQuiz == null || !currentDraftQuiz.hasCustomStudyFlashcards()) {
+                Toast.makeText(this, "Chưa có bộ Flashcard ôn tập cho bản nháp này.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = new Intent(this, FlashcardActivity.class);
+            intent.putExtra("EXTRA_QUIZ_SET", currentDraftQuiz);
+            startActivity(intent);
+        });
+
         findViewById(R.id.btnAddManualQuestion).setOnClickListener(v -> {
             ensureDraftInitialized();
             showQuestionEditorDialog(null, -1);
@@ -225,6 +248,7 @@ public class AiGenerateActivity extends AppCompatActivity {
             layoutDraftEditorSection.setVisibility(View.VISIBLE);
             tvDraftModelBadge.setText("Thủ công");
             previewAdapter.submitList(currentDraftQuiz.getQuestions());
+            updateDraftFlashcardsBanner();
             updatePreviewCountHeader();
         } else {
             layoutAiInputSection.setVisibility(View.VISIBLE);
@@ -234,6 +258,7 @@ public class AiGenerateActivity extends AppCompatActivity {
                     && !currentDraftQuiz.getQuestions().isEmpty();
             layoutDraftEditorSection.setVisibility(hasQuestions ? View.VISIBLE : View.GONE);
             tvDraftModelBadge.setText("AI");
+            updateDraftFlashcardsBanner();
         }
     }
 
@@ -289,36 +314,67 @@ public class AiGenerateActivity extends AppCompatActivity {
     }
 
     /**
-     * Hộp thoại Thêm / Sửa một câu hỏi (dùng chung cho cả bộ đề Thủ công và bộ đề do AI tạo).
-     * Tích hợp nút "AI gợi ý đáp án & giải thích" ngay trong hộp thoại khi người dùng nhập câu hỏi.
+     * Hộp thoại Thêm / Sửa câu hỏi hỗ trợ cả 3 định dạng (Trắc nghiệm 4 đáp án / Đúng-Sai / Sắp xếp thứ tự).
      */
     private void showQuestionEditorDialog(Question existing, int editIndex) {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_question_editor, null);
+        ChipGroup chipType = view.findViewById(R.id.chipGroupDialogType);
+        View mcqBlock = view.findViewById(R.id.layoutDialogMcqBlock);
+        View tfBlock = view.findViewById(R.id.layoutDialogTrueFalseBlock);
+        View orderBlock = view.findViewById(R.id.layoutDialogOrderingBlock);
+
         EditText edtQuestion = view.findViewById(R.id.edtDialogQuestionText);
         EditText edtA = view.findViewById(R.id.edtDialogOptA);
         EditText edtB = view.findViewById(R.id.edtDialogOptB);
         EditText edtC = view.findViewById(R.id.edtDialogOptC);
         EditText edtD = view.findViewById(R.id.edtDialogOptD);
+        EditText edtOrderingSteps = view.findViewById(R.id.edtDialogOrderingSteps);
         EditText edtExp = view.findViewById(R.id.edtDialogExplanation);
         ChipGroup chipCorrect = view.findViewById(R.id.chipGroupDialogCorrect);
+        ChipGroup chipTfCorrect = view.findViewById(R.id.chipGroupDialogTfCorrect);
         ChipGroup chipTime = view.findViewById(R.id.chipGroupDialogTime);
         MaterialButton btnAiSuggest = view.findViewById(R.id.btnDialogAiSuggestOptions);
+
+        Runnable syncBlocks = () -> {
+            int checkedTypeId = chipType.getCheckedChipId();
+            mcqBlock.setVisibility(checkedTypeId == R.id.chipTypeMcq ? View.VISIBLE : View.GONE);
+            tfBlock.setVisibility(checkedTypeId == R.id.chipTypeTrueFalse ? View.VISIBLE : View.GONE);
+            orderBlock.setVisibility(checkedTypeId == R.id.chipTypeOrdering ? View.VISIBLE : View.GONE);
+        };
+        chipType.setOnCheckedStateChangeListener((group, checkedIds) -> syncBlocks.run());
 
         if (existing != null) {
             edtQuestion.setText(existing.getQuestionText());
             List<String> opts = existing.getOptions();
-            if (opts != null) {
-                if (opts.size() > 0) edtA.setText(opts.get(0));
-                if (opts.size() > 1) edtB.setText(opts.get(1));
-                if (opts.size() > 2) edtC.setText(opts.get(2));
-                if (opts.size() > 3) edtD.setText(opts.get(3));
+            if (existing.isTrueFalse()) {
+                chipType.check(R.id.chipTypeTrueFalse);
+                chipTfCorrect.check(existing.isTrueFalseStatementCorrect() ? R.id.chipTfTrue : R.id.chipTfFalse);
+            } else if (existing.isOrdering()) {
+                chipType.check(R.id.chipTypeOrdering);
+                if (opts != null && !opts.isEmpty()) {
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < opts.size(); i++) {
+                        if (i > 0) sb.append("\n");
+                        sb.append(opts.get(i));
+                    }
+                    edtOrderingSteps.setText(sb.toString());
+                }
+            } else {
+                chipType.check(R.id.chipTypeMcq);
+                if (opts != null) {
+                    if (opts.size() > 0) edtA.setText(opts.get(0));
+                    if (opts.size() > 1) edtB.setText(opts.get(1));
+                    if (opts.size() > 2) edtC.setText(opts.get(2));
+                    if (opts.size() > 3) edtD.setText(opts.get(3));
+                }
+                int c = existing.getCorrectOption();
+                chipCorrect.check(c == 1 ? R.id.chipCorrectB : (c == 2 ? R.id.chipCorrectC : (c == 3 ? R.id.chipCorrectD : R.id.chipCorrectA)));
             }
-            int c = existing.getCorrectOption();
-            chipCorrect.check(c == 1 ? R.id.chipCorrectB : (c == 2 ? R.id.chipCorrectC : (c == 3 ? R.id.chipCorrectD : R.id.chipCorrectA)));
             int t = existing.getTimeLimitSec();
             chipTime.check(t <= 10 ? R.id.chipTime10 : (t <= 15 ? R.id.chipTime15 : (t <= 20 ? R.id.chipTime20 : R.id.chipTime30)));
             if (existing.getExplanation() != null) edtExp.setText(existing.getExplanation());
         }
+        syncBlocks.run();
 
         btnAiSuggest.setOnClickListener(v -> {
             String qPrompt = edtQuestion.getText().toString().trim();
@@ -334,7 +390,7 @@ public class AiGenerateActivity extends AppCompatActivity {
             btnAiSuggest.setEnabled(false);
             btnAiSuggest.setText("AI đang tạo đáp án...");
             String prompt = "Hãy giữ nguyên câu hỏi sau và sinh 4 phương án A, B, C, D rõ ràng cùng đáp án đúng và giải thích ngắn gọn bằng tiếng Việt: " + qPrompt;
-            AiGenerateRequest req = new AiGenerateRequest(prompt, 1, getSelectedManualDifficulty());
+            AiGenerateRequest req = new AiGenerateRequest(prompt, 1, getSelectedManualDifficulty(), "MCQ", false);
             ApiClient.getService(this).generateQuizFromText(req).enqueue(new Callback<ApiResponse<QuizSet>>() {
                 @Override
                 public void onResponse(@NonNull Call<ApiResponse<QuizSet>> call,
@@ -386,35 +442,47 @@ public class AiGenerateActivity extends AppCompatActivity {
 
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String qText = edtQuestion.getText().toString().trim();
-            String a = edtA.getText().toString().trim();
-            String b = edtB.getText().toString().trim();
-            String c = edtC.getText().toString().trim();
-            String dOpt = edtD.getText().toString().trim();
-
             if (qText.isEmpty()) {
                 edtQuestion.setError("Vui lòng nhập nội dung câu hỏi");
                 return;
             }
-            if (a.isEmpty() || b.isEmpty() || c.isEmpty() || dOpt.isEmpty()) {
-                Toast.makeText(this, "Vui lòng nhập đủ 4 phương án A, B, C, D.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            int correctId = chipCorrect.getCheckedChipId();
-            int correctIdx = correctId == R.id.chipCorrectB ? 1
-                    : (correctId == R.id.chipCorrectC ? 2 : (correctId == R.id.chipCorrectD ? 3 : 0));
 
             int timeId = chipTime.getCheckedChipId();
             int timeSec = timeId == R.id.chipTime10 ? 10
                     : (timeId == R.id.chipTime20 ? 20 : (timeId == R.id.chipTime30 ? 30 : 15));
+            String exp = edtExp.getText().toString().trim();
 
-            Question updated = new Question(
-                    qText,
-                    Arrays.asList(a, b, c, dOpt),
-                    correctIdx,
-                    edtExp.getText().toString().trim(),
-                    timeSec
-            );
+            Question updated;
+            int checkedTypeId = chipType.getCheckedChipId();
+            if (checkedTypeId == R.id.chipTypeTrueFalse) {
+                int tfCorrect = chipTfCorrect.getCheckedChipId() == R.id.chipTfFalse ? 1 : 0;
+                updated = new Question(Question.TYPE_TRUE_FALSE, qText, Arrays.asList("Đúng", "Sai"), tfCorrect, exp, timeSec);
+            } else if (checkedTypeId == R.id.chipTypeOrdering) {
+                String rawLines = edtOrderingSteps.getText().toString();
+                List<String> steps = new ArrayList<>();
+                for (String line : rawLines.split("\\r?\\n")) {
+                    String trimmed = line.trim();
+                    if (!trimmed.isEmpty()) steps.add(trimmed);
+                }
+                if (steps.size() < 3 || steps.size() > 8) {
+                    Toast.makeText(this, "Câu sắp xếp cần từ 3 đến 8 bước (mỗi dòng 1 bước).", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                updated = new Question(Question.TYPE_ORDERING, qText, steps, 0, exp, Math.max(timeSec, 20));
+            } else {
+                String a = edtA.getText().toString().trim();
+                String b = edtB.getText().toString().trim();
+                String c = edtC.getText().toString().trim();
+                String dOpt = edtD.getText().toString().trim();
+                if (a.isEmpty() || b.isEmpty() || c.isEmpty() || dOpt.isEmpty()) {
+                    Toast.makeText(this, "Vui lòng nhập đủ 4 phương án A, B, C, D.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int correctId = chipCorrect.getCheckedChipId();
+                int correctIdx = correctId == R.id.chipCorrectB ? 1
+                        : (correctId == R.id.chipCorrectC ? 2 : (correctId == R.id.chipCorrectD ? 3 : 0));
+                updated = new Question(Question.TYPE_MCQ, qText, Arrays.asList(a, b, c, dOpt), correctIdx, exp, timeSec);
+            }
 
             ensureDraftInitialized();
             List<Question> list = currentDraftQuiz.getQuestions();
@@ -434,6 +502,8 @@ public class AiGenerateActivity extends AppCompatActivity {
     private void startAiGeneration() {
         int count = getSelectedQuestionCount();
         String difficulty = getSelectedDifficulty();
+        String questionFormat = getSelectedQuestionFormat();
+        boolean includeFlashcards = switchGenerateFlashcards.isChecked();
         String topic = edtPromptTopic.getText().toString().trim();
 
         if (selectedFileUri == null && topic.isEmpty()) {
@@ -448,7 +518,10 @@ public class AiGenerateActivity extends AppCompatActivity {
         edtPromptTopic.setError(null);
 
         if (selectedFileUri != null) {
-            setGeneratingState(true, "Đang đọc \"" + selectedFileName + "\" và gửi lên AI...");
+            String msg = includeFlashcards
+                    ? "Đang đọc \"" + selectedFileName + "\" để tạo bộ đề & Flashcard ôn tập..."
+                    : "Đang đọc \"" + selectedFileName + "\" và gửi lên AI...";
+            setGeneratingState(true, msg);
             final Uri fileUriSnapshot = selectedFileUri;
             final String fileNameSnapshot = selectedFileName != null ? selectedFileName : "document.pdf";
             ioExecutor.execute(() -> {
@@ -457,7 +530,8 @@ public class AiGenerateActivity extends AppCompatActivity {
                     String mimeType = resolveMimeType(fileUriSnapshot, fileNameSnapshot);
                     runOnUiThread(() -> {
                         if (isFinishing() || isDestroyed()) return;
-                        callGenerateFromFileApi(bytes, fileNameSnapshot, mimeType, topic, count, difficulty);
+                        callGenerateFromFileApi(bytes, fileNameSnapshot, mimeType, topic,
+                                count, difficulty, questionFormat, includeFlashcards);
                     });
                 } catch (IOException e) {
                     runOnUiThread(() -> {
@@ -468,14 +542,137 @@ public class AiGenerateActivity extends AppCompatActivity {
                 }
             });
         } else {
-            setGeneratingState(true, "AI đang biên soạn " + count + " câu hỏi...");
-            AiGenerateRequest req = new AiGenerateRequest(topic, count, difficulty);
-            ApiClient.getService(this).generateQuizFromText(req).enqueue(createAiResponseCallback(difficulty));
+            setGeneratingState(true, includeFlashcards
+                    ? "AI đang biên soạn " + count + " câu hỏi & bộ Flashcard kiến thức..."
+                    : "AI đang biên soạn " + count + " câu hỏi...");
+            AiGenerateRequest req = new AiGenerateRequest(topic, count, difficulty, questionFormat, includeFlashcards);
+            ApiClient.getService(this).generateQuizFromText(req)
+                    .enqueue(createAiResponseCallback(difficulty, includeFlashcards));
         }
     }
 
+    /**
+     * Tạo riêng 1 bộ Flashcard ôn tập kiến thức từ file PDF/TXT hoặc ghi chú bài giảng,
+     * mở thẳng màn FlashcardActivity để người học ôn tập kiến thức trước khi làm bài.
+     */
+    private void startStandaloneFlashcardsGeneration() {
+        String topic = edtPromptTopic.getText().toString().trim();
+        if (selectedFileUri == null && topic.isEmpty()) {
+            edtPromptTopic.setError("Chọn file PDF/TXT hoặc nhập nội dung để AI tạo Flashcard ôn tập");
+            edtPromptTopic.requestFocus();
+            return;
+        }
+        if (!FirebaseRepository.getInstance().isNetworkAvailable(this)) {
+            Toast.makeText(this, "Cần kết nối mạng để AI tạo bộ Flashcard từ tài liệu.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        edtPromptTopic.setError(null);
+        int cardCount = Math.max(6, Math.min(12, getSelectedQuestionCount() + 2));
+
+        if (selectedFileUri != null) {
+            setGeneratingState(true, "AI đang trích xuất Flashcard kiến thức từ \"" + selectedFileName + "\"...");
+            final Uri fileUriSnapshot = selectedFileUri;
+            final String fileNameSnapshot = selectedFileName != null ? selectedFileName : "document.pdf";
+            ioExecutor.execute(() -> {
+                try {
+                    byte[] bytes = readBytesFromUri(fileUriSnapshot);
+                    String mimeType = resolveMimeType(fileUriSnapshot, fileNameSnapshot);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        MediaType fileMediaType = MediaType.parse(mimeType);
+                        RequestBody fileBody = RequestBody.create(bytes, fileMediaType);
+                        MultipartBody.Part filePart = MultipartBody.Part.createFormData("document", fileNameSnapshot, fileBody);
+                        MediaType textPlain = MediaType.parse("text/plain");
+                        ApiClient.getService(this)
+                                .generateFlashcardsFromFile(
+                                        filePart,
+                                        RequestBody.create(topic, textPlain),
+                                        RequestBody.create(String.valueOf(cardCount), textPlain))
+                                .enqueue(createFlashcardsResponseCallback(fileNameSnapshot, topic));
+                    });
+                } catch (IOException e) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        setGeneratingState(false, null);
+                        Toast.makeText(this, "Không đọc được file: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        } else {
+            setGeneratingState(true, "AI đang tóm tắt kiến thức thành bộ Flashcard ôn tập...");
+            AiGenerateRequest req = new AiGenerateRequest(topic, cardCount, getSelectedDifficulty(), "MCQ", true);
+            ApiClient.getService(this)
+                    .generateFlashcardsFromText(req)
+                    .enqueue(createFlashcardsResponseCallback(null, topic));
+        }
+    }
+
+    private Callback<ApiResponse<AiFlashcardsResponse>> createFlashcardsResponseCallback(
+            String fileName, String topic) {
+        return new Callback<ApiResponse<AiFlashcardsResponse>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<AiFlashcardsResponse>> call,
+                                   @NonNull Response<ApiResponse<AiFlashcardsResponse>> response) {
+                if (isFinishing() || isDestroyed()) return;
+                setGeneratingState(false, null);
+
+                if (response.isSuccessful()
+                        && response.body() != null
+                        && response.body().isSuccess()
+                        && response.body().getData() != null
+                        && response.body().getData().getFlashcards() != null
+                        && !response.body().getData().getFlashcards().isEmpty()) {
+                    AiFlashcardsResponse data = response.body().getData();
+                    openGeneratedFlashcards(data.getTitle(), data.getFlashcards());
+                    return;
+                }
+
+                // Dự phòng an toàn nếu server cũ chưa nâng cấp route /generate-flashcards (HTTP 404)
+                if (response.code() == 404 && currentDraftQuiz != null
+                        && currentDraftQuiz.getQuestions() != null
+                        && !currentDraftQuiz.getQuestions().isEmpty()) {
+                    openGeneratedFlashcards(currentDraftQuiz.getTitle(), deriveStudyFlashcardsFromDraft(currentDraftQuiz));
+                    return;
+                }
+                Toast.makeText(AiGenerateActivity.this,
+                        "Không thể tạo bộ Flashcard từ tài liệu lúc này (HTTP " + response.code() + ").",
+                        Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AiFlashcardsResponse>> call, @NonNull Throwable t) {
+                if (isFinishing() || isDestroyed()) return;
+                setGeneratingState(false, null);
+                Toast.makeText(AiGenerateActivity.this,
+                        "Lỗi kết nối Backend AI: " + t.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        };
+    }
+
+    private void openGeneratedFlashcards(String deckTitle, List<StudyFlashcard> cards) {
+        if (currentDraftQuiz != null) {
+            currentDraftQuiz.setStudyFlashcards(cards);
+            updateDraftFlashcardsBanner();
+        }
+        QuizSet studyDeck = new QuizSet();
+        studyDeck.setTitle(deckTitle != null && !deckTitle.trim().isEmpty()
+                ? deckTitle.trim() : "Flashcard ôn tập kiến thức");
+        studyDeck.setCategory(selectedCategory);
+        studyDeck.setStudyFlashcards(cards);
+        if (currentDraftQuiz != null && currentDraftQuiz.getQuestions() != null) {
+            studyDeck.setQuestions(currentDraftQuiz.getQuestions());
+        }
+
+        Toast.makeText(this, "Đã tạo " + cards.size() + " thẻ Flashcard ôn tập kiến thức!", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, FlashcardActivity.class);
+        intent.putExtra("EXTRA_QUIZ_SET", studyDeck);
+        startActivity(intent);
+    }
+
     private void callGenerateFromFileApi(byte[] bytes, String fileName, String mimeType,
-                                         String rawText, int count, String difficulty) {
+                                         String rawText, int count, String difficulty,
+                                         String questionFormat, boolean includeFlashcards) {
         MediaType fileMediaType = MediaType.parse(mimeType);
         RequestBody fileBody = RequestBody.create(bytes, fileMediaType);
         MultipartBody.Part filePart = MultipartBody.Part.createFormData("document", fileName, fileBody);
@@ -484,13 +681,15 @@ public class AiGenerateActivity extends AppCompatActivity {
         RequestBody rawTextBody = RequestBody.create(rawText, textPlain);
         RequestBody countBody = RequestBody.create(String.valueOf(count), textPlain);
         RequestBody difficultyBody = RequestBody.create(difficulty, textPlain);
+        RequestBody formatBody = RequestBody.create(questionFormat, textPlain);
+        RequestBody flashcardsBody = RequestBody.create(String.valueOf(includeFlashcards), textPlain);
 
         ApiClient.getService(this)
-                .generateQuizFromFile(filePart, rawTextBody, countBody, difficultyBody)
-                .enqueue(createAiResponseCallback(difficulty));
+                .generateQuizFromFile(filePart, rawTextBody, countBody, difficultyBody, formatBody, flashcardsBody)
+                .enqueue(createAiResponseCallback(difficulty, includeFlashcards));
     }
 
-    private Callback<ApiResponse<QuizSet>> createAiResponseCallback(String requestedDifficulty) {
+    private Callback<ApiResponse<QuizSet>> createAiResponseCallback(String requestedDifficulty, boolean includeFlashcards) {
         return new Callback<ApiResponse<QuizSet>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<QuizSet>> call,
@@ -523,10 +722,18 @@ public class AiGenerateActivity extends AppCompatActivity {
                 }
                 draft.setGeneratedBy("AI");
 
+                // Nếu bật tự tạo Flashcard mà server cũ không trả mảng studyFlashcards -> tự tổng hợp từ câu hỏi
+                if (includeFlashcards && !draft.hasCustomStudyFlashcards()) {
+                    draft.setStudyFlashcards(deriveStudyFlashcardsFromDraft(draft));
+                }
+
                 currentDraftQuiz = draft;
                 bindDraftPreview(draft);
+                String fcNotice = draft.hasCustomStudyFlashcards()
+                        ? (" + " + draft.getStudyFlashcards().size() + " thẻ Flashcard ôn tập")
+                        : "";
                 Toast.makeText(AiGenerateActivity.this,
-                        "Đã sinh xong " + mutableQuestions.size() + " câu hỏi — bạn có thể bấm Sửa từng câu.",
+                        "Đã sinh " + mutableQuestions.size() + " câu hỏi" + fcNotice + ".",
                         Toast.LENGTH_SHORT).show();
             }
 
@@ -541,6 +748,14 @@ public class AiGenerateActivity extends AppCompatActivity {
         };
     }
 
+    private List<StudyFlashcard> deriveStudyFlashcardsFromDraft(QuizSet draft) {
+        List<StudyFlashcard> cards = new ArrayList<>();
+        for (InteractiveStudyEngine.FlashcardItem item : InteractiveStudyEngine.buildFlashcards(draft)) {
+            cards.add(new StudyFlashcard(item.frontQuestion, item.backAnswer, item.backExplanation));
+        }
+        return cards;
+    }
+
     private void bindDraftPreview(QuizSet draft) {
         layoutDraftEditorSection.setVisibility(View.VISIBLE);
         edtDraftQuizTitle.setText(draft.getTitle() != null ? draft.getTitle() : "Bộ đề Quiz Arena");
@@ -549,9 +764,20 @@ public class AiGenerateActivity extends AppCompatActivity {
         tvDraftModelBadge.setText(manualMode ? "Thủ công" : "AI");
 
         previewAdapter.submitList(draft.getQuestions());
+        updateDraftFlashcardsBanner();
         updatePreviewCountHeader();
 
         scrollAiGenerate.post(() -> scrollAiGenerate.smoothScrollTo(0, layoutDraftEditorSection.getTop()));
+    }
+
+    private void updateDraftFlashcardsBanner() {
+        if (currentDraftQuiz != null && currentDraftQuiz.hasCustomStudyFlashcards()) {
+            cardDraftFlashcardsBanner.setVisibility(View.VISIBLE);
+            tvDraftFlashcardsTitle.setText("Flashcard ôn tập kiến thức ("
+                    + currentDraftQuiz.getStudyFlashcards().size() + " thẻ)");
+        } else {
+            cardDraftFlashcardsBanner.setVisibility(View.GONE);
+        }
     }
 
     private void updatePreviewCountHeader() {
@@ -585,7 +811,7 @@ public class AiGenerateActivity extends AppCompatActivity {
         currentDraftQuiz.setCreatedAt(System.currentTimeMillis());
 
         if (!QuizValidator.isValidQuizSet(currentDraftQuiz)) {
-            Toast.makeText(this, "Bộ đề chưa hợp lệ (cần tiêu đề và câu hỏi đủ 4 đáp án).", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Bộ đề có câu hỏi chưa đủ dữ liệu hợp lệ (MCQ 4 đáp án, Đúng/Sai 2 đáp án, Sắp xếp 3-8 bước).", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -593,7 +819,6 @@ public class AiGenerateActivity extends AppCompatActivity {
         btnSaveQuizFirestore.setText("Đang lưu bộ đề...");
 
         if (!FirebaseRepository.getInstance().isNetworkAvailable(this)) {
-            // Cho phép lưu trực tiếp về máy khi người dùng tạo thủ công lúc tắt mạng
             offlineDbHelper.saveQuizOffline(uid, currentDraftQuiz);
             Toast.makeText(this, "Đã lưu bộ đề về máy (Offline).", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(this, QuizDetailActivity.class);
@@ -609,7 +834,6 @@ public class AiGenerateActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(QuizSet savedQuiz) {
                         if (isFinishing() || isDestroyed()) return;
-                        // Tự động lưu về thiết bị cho người tạo để có thể học Offline & mở phòng ngay
                         offlineDbHelper.saveQuizOffline(uid, savedQuiz);
                         FirebaseRepository.getInstance().saveUserSavedQuiz(AiGenerateActivity.this, uid, savedQuiz, null);
                         Toast.makeText(AiGenerateActivity.this,
@@ -635,8 +859,9 @@ public class AiGenerateActivity extends AppCompatActivity {
 
     private void setGeneratingState(boolean generating, String statusMessage) {
         btnGenerateQuizAi.setEnabled(!generating);
+        btnGenerateFlashcardsOnly.setEnabled(!generating);
         btnSaveQuizFirestore.setEnabled(!generating);
-        btnGenerateQuizAi.setText(generating ? "AI đang tạo câu hỏi..." : "Tạo câu hỏi bằng AI");
+        btnGenerateQuizAi.setText(generating ? "AI đang biên soạn..." : "Tạo bộ đề & Flashcard bằng AI");
         progressAiGenerating.setVisibility(generating ? View.VISIBLE : View.GONE);
         if (generating && statusMessage != null) {
             tvAiLoadingStatus.setText(statusMessage);
@@ -696,6 +921,15 @@ public class AiGenerateActivity extends AppCompatActivity {
         if (id == R.id.chipDiffEasy) return "easy";
         if (id == R.id.chipDiffHard) return "hard";
         return "medium";
+    }
+
+    private String getSelectedQuestionFormat() {
+        ChipGroup group = findViewById(R.id.chipGroupQuestionFormat);
+        int id = group.getCheckedChipId();
+        if (id == R.id.chipFormatMcq) return "MCQ";
+        if (id == R.id.chipFormatTrueFalse) return "TRUE_FALSE";
+        if (id == R.id.chipFormatOrdering) return "ORDERING";
+        return "MIXED";
     }
 
     private String getSelectedManualDifficulty() {

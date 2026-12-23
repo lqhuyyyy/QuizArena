@@ -156,7 +156,15 @@ public class SocialAuthHelper {
         AuthCredential credential = FacebookAuthProvider.getCredential(accessToken);
         FirebaseAuth.getInstance().signInWithCredential(credential)
                 .addOnSuccessListener(result -> handleFirebaseUser(context, result.getUser(), "facebook", callback))
-                .addOnFailureListener(e -> callback.onError(messageOrFallback(e)));
+                .addOnFailureListener(e -> {
+                    String msg = messageOrFallback(e);
+                    if (msg.contains("account-exists-with-different-credential")
+                            || msg.contains("different sign-in credentials")) {
+                        callback.onError("Email của tài khoản Facebook này đã được dùng cho phương thức đăng nhập khác (Email/Google). Hãy bật chế độ nhiều tài khoản cùng email trong Firebase Auth → Settings hoặc đăng nhập bằng phương thức cũ.");
+                    } else {
+                        callback.onError(msg);
+                    }
+                });
     }
 
     private static void handleFirebaseUser(Context context, FirebaseUser fbUser, String provider, AuthResultCallback callback) {

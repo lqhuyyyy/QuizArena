@@ -1,20 +1,28 @@
 package com.nt118.quizarena.ui.arena;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.CountDownTimer;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -22,11 +30,14 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.nt118.quizarena.R;
+import com.nt118.quizarena.adapter.OrderStepAdapter;
 import com.nt118.quizarena.auth.SocialAuthHelper;
+import com.nt118.quizarena.model.Question;
 import com.nt118.quizarena.network.ArenaSocketManager;
 import com.nt118.quizarena.network.SocketEvents;
 import com.nt118.quizarena.ui.common.ThemeBinder;
 import com.nt118.quizarena.utils.GameExperienceHelper;
+import com.nt118.quizarena.utils.InteractiveStudyEngine;
 import com.nt118.quizarena.utils.QuizThemeCatalog;
 
 import org.json.JSONArray;
@@ -34,16 +45,22 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import io.socket.client.Socket;
 import io.socket.client.Ack;
+import io.socket.client.Socket;
 import io.socket.emitter.Emitter;
 
-/** Màn thi đấu: nhận câu hỏi, gửi đáp án và hiển thị xếp hạng từng câu. */
+/**
+ * Màn thi đấu Real-time (Socket.IO): hỗ trợ 3 định dạng câu hỏi trong lúc thi:
+ * - MCQ: 4 lựa chọn A/B/C/D
+ * - TRUE_FALSE: Vuốt thẻ trái (Sai) / phải (Đúng) + 2 nút 1 chạm
+ * - ORDERING: Kéo thả sắp xếp thứ tự + nút ▲/▼ + gửi thứ tự chấm điểm trên Server
+ */
 public class LiveMatchActivity extends AppCompatActivity {
     public static final String EXTRA_ROOM_PIN = "EXTRA_ROOM_PIN";
     public static final String EXTRA_INITIAL_QUESTION = "EXTRA_INITIAL_QUESTION";
@@ -58,7 +75,9 @@ public class LiveMatchActivity extends AppCompatActivity {
 
     private final List<MaterialButton> answerButtons = new ArrayList<>();
     private final List<String> currentOptionTexts = new ArrayList<>();
+    private final List<String> workingOrderSteps = new ArrayList<>();
     private final Map<String, Emitter.Listener> socketListeners = new HashMap<>();
+
     private ArenaSocketManager socketManager;
     private Socket socket;
     private CountDownTimer questionTimer;
@@ -72,9 +91,17 @@ public class LiveMatchActivity extends AppCompatActivity {
     private TextView tvQuestion;
     private TextView tvTimer;
     private TextView tvFeedback;
+
+    // Thành phần động cho câu TRUE_FALSE / ORDERING
+    private MaterialCardView liveSwipeCard;
+    private OrderStepAdapter liveOrderAdapter;
+    private ItemTouchHelper liveOrderTouchHelper;
+    private MaterialButton liveConfirmOrderBtn;
+
     private String roomPin = "";
     private String playerUserId = "";
     private String currentQuestionJson;
+    private String currentQuestionType = Question.TYPE_MCQ;
     private String lastResultJson;
     private long currentLocalDeadlineAt;
     private int currentQuestionIndex = -1;
@@ -224,6 +251,11 @@ public class LiveMatchActivity extends AppCompatActivity {
         selectedOption = -1;
         answerSubmitted = false;
 
+        liveSwipeCard = null;
+        liveOrderAdapter = null;
+        liveOrderTouchHelper = null;
+        liveConfirmOrderBtn = null;
+
         tvQuestionCounter.setText("Câu " + (currentQuestionIndex + 1) + " / " + totalQuestions);
         tvStreak.setText("Chuỗi x" + currentStreak);
         String qText = question.optString("questionText", "(Thiếu nội dung câu hỏi)");
@@ -231,12 +263,12 @@ public class LiveMatchActivity extends AppCompatActivity {
         if (gameExperience != null) {
             gameExperience.speakQuestion(qText);
         }
-        tvFeedback.setText("Chọn một đáp án trước khi hết giờ.");
         progressTimer.setMax(100);
         progressTimer.setProgress(100);
         answerContainer.removeAllViews();
         answerButtons.clear();
         currentOptionTexts.clear();
+        workingOrderSteps.clear();
 
         JSONArray options = question.optJSONArray("options");
         if (options == null || options.length() == 0) {
@@ -244,14 +276,60 @@ public class LiveMatchActivity extends AppCompatActivity {
             return;
         }
 
+        List<String> optionList = new ArrayList<>();
+        for (int i = 0; i < options.length(); i++) {
+            optionList.add(options.optString(i));
+        }
+        currentQuestionType = Question.normalizeType(question.optString("questionType", ""), optionList);
+
+        if (Question.TYPE_TRUE_FALSE.equals(currentQuestionType)) {
+            tvFeedback.setText("Vuốt thẻ sang trái (Sai) hoặc sang phải (Đúng), hay bấm nút trước khi hết giờ.");
+            renderTrueFalseInteractiveControls(optionList);
+        } else if (Question.TYPE_ORDERING.equals(currentQuestionType)) {
+            tvFeedback.setText("Kéo thả hoặc bấm ▲ ▼ để xếp đúng thứ tự rồi bấm \"Gửi thứ tự\".");
+            renderOrderingInteractiveControls(optionList);
+        } else {
+            tvFeedback.setText("Chọn một đáp án trước khi hết giờ.");
+            renderMcqButtons(optionList);
+        }
+
+        if (restoredLocalDeadlineAt > 0L) {
+            currentLocalDeadlineAt = restoredLocalDeadlineAt;
+        } else {
+            long deadlineAt = question.optLong("deadlineAt", 0L);
+            long serverTime = question.optLong("serverTime", 0L);
+            long remainingFromPacket = (serverTime > 0L && deadlineAt > 0L)
+                    ? Math.max(0L, Math.min(deadlineAt - serverTime, currentTimeLimitMs))
+                    : (deadlineAt > 0L
+                        ? Math.max(0L, Math.min(deadlineAt - System.currentTimeMillis(), currentTimeLimitMs))
+                        : currentTimeLimitMs);
+            currentLocalDeadlineAt = System.currentTimeMillis() + remainingFromPacket;
+        }
+        startQuestionTimer(currentLocalDeadlineAt);
+
+        if (question.optBoolean("alreadyAnswered", false)) {
+            if (Question.TYPE_ORDERING.equals(currentQuestionType)) {
+                answerSubmitted = true;
+                disableAllInputs();
+                tvFeedback.setText("Đã gửi thứ tự sắp xếp. Chờ những người chơi còn lại…");
+            } else {
+                int serverSelectedOption = question.optInt("selectedOption", -1);
+                if (serverSelectedOption >= 0 && serverSelectedOption < answerButtons.size()) {
+                    markOptionAsSelected(serverSelectedOption);
+                }
+            }
+        }
+    }
+
+    private void renderMcqButtons(List<String> optionList) {
         float density = getResources().getDisplayMetrics().density;
         int verticalPad = (int) (10 * density);
         int horizontalPad = (int) (12 * density);
         int cornerRadiusPx = (int) (14 * density);
 
-        for (int i = 0; i < options.length(); i++) {
+        for (int i = 0; i < optionList.size(); i++) {
             final int optionIndex = i;
-            String label = (char) ('A' + i) + ".  " + options.optString(i);
+            String label = (char) ('A' + i) + ".  " + optionList.get(i);
             currentOptionTexts.add(label);
 
             MaterialButton button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
@@ -278,33 +356,241 @@ public class LiveMatchActivity extends AppCompatActivity {
             answerButtons.add(button);
             button.setOnClickListener(v -> submitAnswer(optionIndex));
         }
+    }
 
-        if (restoredLocalDeadlineAt > 0L) {
-            currentLocalDeadlineAt = restoredLocalDeadlineAt;
-        } else {
-            long deadlineAt = question.optLong("deadlineAt", 0L);
-            long serverTime = question.optLong("serverTime", 0L);
-            long remainingFromPacket = (serverTime > 0L && deadlineAt > 0L)
-                    ? Math.max(0L, Math.min(deadlineAt - serverTime, currentTimeLimitMs))
-                    : (deadlineAt > 0L
-                        ? Math.max(0L, Math.min(deadlineAt - System.currentTimeMillis(), currentTimeLimitMs))
-                        : currentTimeLimitMs);
-            currentLocalDeadlineAt = System.currentTimeMillis() + remainingFromPacket;
-        }
-        startQuestionTimer(currentLocalDeadlineAt);
+    @SuppressLint("ClickableViewAccessibility")
+    private void renderTrueFalseInteractiveControls(List<String> optionList) {
+        float density = getResources().getDisplayMetrics().density;
+        boolean atmo = activeTheme != null && activeTheme.atmospheric;
 
-        if (question.optBoolean("alreadyAnswered", false)) {
-            int serverSelectedOption = question.optInt("selectedOption", -1);
-            if (serverSelectedOption >= 0 && serverSelectedOption < answerButtons.size()) {
-                markOptionAsSelected(serverSelectedOption);
+        // Thẻ vuốt ngang trái (Sai = index 1) / phải (Đúng = index 0)
+        MaterialCardView swipeCard = new MaterialCardView(this);
+        swipeCard.setRadius(18f * density);
+        swipeCard.setCardElevation(0f);
+        swipeCard.setStrokeWidth(Math.round(1.4f * density));
+        int baseBg = atmo
+                ? ColorUtils.compositeColors(activeTheme.cardSurfaceColor, activeTheme.gradientTop)
+                : ContextCompat.getColor(this, R.color.surface_card_soft);
+        int baseStroke = atmo ? activeTheme.cardStrokeColor : ContextCompat.getColor(this, R.color.surface_card_stroke);
+        swipeCard.setCardBackgroundColor(baseBg);
+        swipeCard.setStrokeColor(baseStroke);
+
+        TextView tvSwipePrompt = new TextView(this);
+        tvSwipePrompt.setText("← Vuốt trái: SAI   ·   Vuốt phải: ĐÚNG →");
+        tvSwipePrompt.setGravity(Gravity.CENTER);
+        tvSwipePrompt.setTextSize(13.5f);
+        tvSwipePrompt.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvSwipePrompt.setTextColor(atmo ? activeTheme.textPrimaryColor : ContextCompat.getColor(this, R.color.ink_primary));
+        int pad = Math.round(18 * density);
+        tvSwipePrompt.setPadding(pad, pad, pad, pad);
+        swipeCard.addView(tvSwipePrompt);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cardLp.bottomMargin = Math.round(10 * density);
+        answerContainer.addView(swipeCard, cardLp);
+        liveSwipeCard = swipeCard;
+
+        final float[] downPos = new float[2];
+        swipeCard.setOnTouchListener((v, event) -> {
+            if (answerSubmitted || answerPending) return false;
+            float width = Math.max(v.getWidth(), 1);
+            float threshold = width * 0.22f;
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    v.animate().cancel();
+                    downPos[0] = event.getRawX();
+                    downPos[1] = event.getRawY();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downPos[0];
+                    float dy = event.getRawY() - downPos[1];
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                    v.setTranslationX(dx * 0.8f);
+                    v.setRotation(Math.max(-10f, Math.min(10f, (dx / width) * 10f)));
+                    if (dx > width * 0.1f) {
+                        swipeCard.setStrokeColor(ContextCompat.getColor(this, R.color.arena_success));
+                        tvSwipePrompt.setText("ĐÚNG → (Thả để gửi)");
+                    } else if (dx < -width * 0.1f) {
+                        swipeCard.setStrokeColor(ContextCompat.getColor(this, R.color.arena_danger));
+                        tvSwipePrompt.setText("← SAI (Thả để gửi)");
+                    } else {
+                        swipeCard.setStrokeColor(baseStroke);
+                        tvSwipePrompt.setText("← Vuốt trái: SAI   ·   Vuốt phải: ĐÚNG →");
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                    float finalDx = event.getRawX() - downPos[0];
+                    v.animate().translationX(0f).rotation(0f).setDuration(180L)
+                            .setInterpolator(new OvershootInterpolator(1.1f)).start();
+                    swipeCard.setStrokeColor(baseStroke);
+                    tvSwipePrompt.setText("← Vuốt trái: SAI   ·   Vuốt phải: ĐÚNG →");
+                    if (event.getActionMasked() == MotionEvent.ACTION_UP && Math.abs(finalDx) >= threshold) {
+                        v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                        // index 0 = "Đúng", index 1 = "Sai"
+                        submitAnswer(finalDx > 0f ? 0 : 1);
+                    }
+                    return true;
+                default:
+                    return false;
             }
-        }
+        });
+
+        // 2 nút 1 chạm chuẩn WCAG 2.2 AA (trái = Sai [idx 1], phải = Đúng [idx 0])
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        answerContainer.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        String trueLabel = optionList.size() > 0 ? optionList.get(0) : "Đúng";
+        String falseLabel = optionList.size() > 1 ? optionList.get(1) : "Sai";
+        currentOptionTexts.add(trueLabel);
+        currentOptionTexts.add(falseLabel);
+
+        MaterialButton btnFalse = createTrueFalseButton(falseLabel, false, density);
+        MaterialButton btnTrue = createTrueFalseButton(trueLabel, true, density);
+
+        LinearLayout.LayoutParams lpFalse = new LinearLayout.LayoutParams(0, Math.round(52 * density), 1f);
+        lpFalse.setMarginEnd(Math.round(7 * density));
+        LinearLayout.LayoutParams lpTrue = new LinearLayout.LayoutParams(0, Math.round(52 * density), 1f);
+        lpTrue.setMarginStart(Math.round(7 * density));
+
+        row.addView(btnFalse, lpFalse);
+        row.addView(btnTrue, lpTrue);
+
+        // Giữ đúng thứ tự index: answerButtons[0] = Đúng, answerButtons[1] = Sai
+        answerButtons.add(btnTrue);
+        answerButtons.add(btnFalse);
+        btnTrue.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            submitAnswer(0);
+        });
+        btnFalse.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            submitAnswer(1);
+        });
+    }
+
+    private MaterialButton createTrueFalseButton(String label, boolean isTrueBtn, float density) {
+        MaterialButton btn = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btn.setText(label);
+        btn.setAllCaps(false);
+        btn.setTextSize(14.5f);
+        btn.setTypeface(null, android.graphics.Typeface.BOLD);
+        btn.setCornerRadius(Math.round(15 * density));
+        btn.setStrokeWidth(Math.round(1.2f * density));
+        btn.setInsetTop(0);
+        btn.setInsetBottom(0);
+        int bg = ContextCompat.getColor(this, isTrueBtn ? R.color.arena_success_soft : R.color.arena_danger_soft);
+        int stroke = ContextCompat.getColor(this, isTrueBtn ? R.color.arena_success : R.color.arena_danger);
+        int text = ContextCompat.getColor(this, isTrueBtn ? R.color.arena_success_text : R.color.arena_danger_text);
+        btn.setBackgroundTintList(ColorStateList.valueOf(bg));
+        btn.setStrokeColor(ColorStateList.valueOf(stroke));
+        btn.setTextColor(text);
+        btn.setIconResource(isTrueBtn ? R.drawable.ic_check : R.drawable.ic_close);
+        btn.setIconTint(ColorStateList.valueOf(text));
+        btn.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        return btn;
+    }
+
+    private void renderOrderingInteractiveControls(List<String> serverShuffledSteps) {
+        workingOrderSteps.clear();
+        workingOrderSteps.addAll(serverShuffledSteps);
+
+        RecyclerView rv = new RecyclerView(this);
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.setNestedScrollingEnabled(false);
+
+        liveOrderAdapter = new OrderStepAdapter(
+                holder -> {
+                    if (!answerSubmitted && !answerPending && liveOrderTouchHelper != null) {
+                        rv.getParent().requestDisallowInterceptTouchEvent(true);
+                        holder.itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                        liveOrderTouchHelper.startDrag(holder);
+                    }
+                },
+                (fromPos, delta) -> {
+                    if (answerSubmitted || answerPending) return;
+                    int toPos = fromPos + delta;
+                    if (fromPos < 0 || toPos < 0 || fromPos >= workingOrderSteps.size() || toPos >= workingOrderSteps.size()) return;
+                    Collections.swap(workingOrderSteps, fromPos, toPos);
+                    liveOrderAdapter.notifyItemMoved(fromPos, toPos);
+                    liveOrderAdapter.notifyItemRangeChanged(Math.min(fromPos, toPos), Math.abs(toPos - fromPos) + 1);
+                }
+        );
+        liveOrderAdapter.setActiveTheme(activeTheme);
+        liveOrderAdapter.submit(workingOrderSteps, null);
+        rv.setAdapter(liveOrderAdapter);
+
+        ItemTouchHelper.SimpleCallback dragCb = new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            @Override
+            public boolean isLongPressDragEnabled() { return false; }
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                                  @NonNull RecyclerView.ViewHolder vh,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                if (answerSubmitted || answerPending) return false;
+                int from = vh.getBindingAdapterPosition();
+                int to = target.getBindingAdapterPosition();
+                if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION || from == to) return false;
+                Collections.swap(workingOrderSteps, from, to);
+                liveOrderAdapter.notifyItemMoved(from, to);
+                liveOrderAdapter.refreshSlotNumbersVisible(recyclerView);
+                vh.itemView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                return true;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {}
+
+            @Override
+            public void clearView(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                super.clearView(recyclerView, viewHolder);
+                if (recyclerView.getParent() != null) {
+                    recyclerView.getParent().requestDisallowInterceptTouchEvent(false);
+                }
+                liveOrderAdapter.notifyDataSetChanged();
+            }
+        };
+        liveOrderTouchHelper = new ItemTouchHelper(dragCb);
+        liveOrderTouchHelper.attachToRecyclerView(rv);
+
+        answerContainer.addView(rv, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        float density = getResources().getDisplayMetrics().density;
+        MaterialButton confirmBtn = new MaterialButton(this);
+        confirmBtn.setText("Gửi thứ tự sắp xếp");
+        confirmBtn.setAllCaps(false);
+        confirmBtn.setTextColor(0xFFFFFFFF);
+        confirmBtn.setTextSize(14f);
+        confirmBtn.setTypeface(null, android.graphics.Typeface.BOLD);
+        confirmBtn.setCornerRadius(Math.round(14 * density));
+        confirmBtn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.brand_coral)));
+        confirmBtn.setIconResource(R.drawable.ic_check);
+        confirmBtn.setIconTint(ColorStateList.valueOf(0xFFFFFFFF));
+        confirmBtn.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.round(48 * density));
+        btnLp.topMargin = Math.round(8 * density);
+        answerContainer.addView(confirmBtn, btnLp);
+        liveConfirmOrderBtn = confirmBtn;
+        confirmBtn.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            submitOrderAnswer();
+        });
     }
 
     private void startQuestionTimer(long localDeadlineAt) {
         long remainingMs = Math.max(0L, Math.min(localDeadlineAt - System.currentTimeMillis(), currentTimeLimitMs));
         if (remainingMs == 0L) {
-            disableAnswerButtons();
+            disableAllInputs();
             progressTimer.setProgress(0);
             tvTimer.setText("Hết giờ");
             return;
@@ -323,7 +609,7 @@ public class LiveMatchActivity extends AppCompatActivity {
             public void onFinish() {
                 progressTimer.setProgress(0);
                 tvTimer.setText("Hết giờ");
-                disableAnswerButtons();
+                disableAllInputs();
                 if (!answerSubmitted) tvFeedback.setText("Đã hết giờ, đang chờ kết quả câu hỏi…");
             }
         }.start();
@@ -348,7 +634,7 @@ public class LiveMatchActivity extends AppCompatActivity {
             payload.put("selectedOption", optionIndex);
             answerPending = true;
             int requestVersion = ++answerRequestVersion;
-            disableAnswerButtons();
+            disableAllInputs();
             tvFeedback.setText("Đang gửi đáp án…");
             socket.emit(SocketEvents.SUBMIT_ANSWER, payload, (Ack) args -> handler.post(() -> {
                 if (isFinishing() || isDestroyed() || requestVersion != answerRequestVersion
@@ -364,15 +650,61 @@ public class LiveMatchActivity extends AppCompatActivity {
                     tvFeedback.setText(hasTime ? "Chưa gửi được đáp án. Hãy thử lại." : "Đã hết giờ.");
                 }
             }));
-            handler.postDelayed(() -> {
-                if (isFinishing() || isDestroyed() || requestVersion != answerRequestVersion
-                        || !answerPending || lastResultJson != null) return;
-                tvFeedback.setText("Đang kiểm tra trạng thái đáp án với máy chủ…");
-                if (socket.connected()) emitRoomRejoin();
-            }, 5000L);
+            scheduleAnswerRejoinCheck(requestVersion);
         } catch (JSONException e) {
             Toast.makeText(this, "Không gửi được đáp án.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void submitOrderAnswer() {
+        if (answerSubmitted || answerPending || socket == null || !socket.connected()) {
+            if (socket == null || !socket.connected()) {
+                Toast.makeText(this, "Mất kết nối tới phòng đấu.", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("roomPin", roomPin);
+            payload.put("questionIndex", currentQuestionIndex);
+            payload.put("orderedAnswers", new JSONArray(workingOrderSteps));
+            answerPending = true;
+            int requestVersion = ++answerRequestVersion;
+            disableAllInputs();
+            tvFeedback.setText("Đang gửi thứ tự sắp xếp…");
+
+            socket.emit(SocketEvents.SUBMIT_ANSWER, payload, (Ack) args -> handler.post(() -> {
+                if (isFinishing() || isDestroyed() || requestVersion != answerRequestVersion
+                        || !answerPending || lastResultJson != null) return;
+                answerPending = false;
+                boolean accepted = args.length > 0 && args[0] instanceof JSONObject
+                        && ((JSONObject) args[0]).optBoolean("success", false);
+                if (accepted) {
+                    answerSubmitted = true;
+                    tvFeedback.setText("Đã gửi thứ tự sắp xếp. Chờ những người chơi còn lại…");
+                } else {
+                    boolean hasTime = System.currentTimeMillis() < currentLocalDeadlineAt;
+                    if (hasTime) {
+                        if (liveOrderAdapter != null) liveOrderAdapter.setInteractionLocked(false);
+                        if (liveConfirmOrderBtn != null) liveConfirmOrderBtn.setEnabled(true);
+                    }
+                    tvFeedback.setText(hasTime ? "Chưa gửi được thứ tự. Hãy thử lại." : "Đã hết giờ.");
+                }
+            }));
+            scheduleAnswerRejoinCheck(requestVersion);
+        } catch (JSONException e) {
+            Toast.makeText(this, "Không gửi được thứ tự.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void scheduleAnswerRejoinCheck(int requestVersion) {
+        handler.postDelayed(() -> {
+            if (isFinishing() || isDestroyed() || requestVersion != answerRequestVersion
+                    || !answerPending || lastResultJson != null) return;
+            tvFeedback.setText("Đang kiểm tra trạng thái đáp án với máy chủ…");
+            if (socket != null && socket.connected()) emitRoomRejoin();
+        }, 5000L);
     }
 
     private void markOptionAsSelected(int optionIndex) {
@@ -390,6 +722,9 @@ public class LiveMatchActivity extends AppCompatActivity {
                 button.setTextColor(coralColor);
             }
         }
+        if (liveSwipeCard != null) {
+            liveSwipeCard.setAlpha(0.6f);
+        }
         tvFeedback.setText("Đã gửi đáp án. Chờ những người chơi còn lại…");
     }
 
@@ -405,27 +740,42 @@ public class LiveMatchActivity extends AppCompatActivity {
             answerRequestVersion++;
             JSONObject result = new JSONObject(resultJson);
             cancelQuestionTimer();
-            disableAnswerButtons();
+            disableAllInputs();
 
-            int correctOption = result.optInt("correctOption", -1);
-            int successBg = ContextCompat.getColor(this, R.color.arena_success_soft);
-            int successText = ContextCompat.getColor(this, R.color.arena_success_text);
-            int dangerBg = ContextCompat.getColor(this, R.color.arena_danger_soft);
-            int dangerText = ContextCompat.getColor(this, R.color.arena_danger_text);
+            String resType = result.optString("questionType", currentQuestionType);
+            if (Question.TYPE_ORDERING.equals(resType)) {
+                JSONArray correctArr = result.optJSONArray("correctOrder");
+                if (correctArr != null && liveOrderAdapter != null) {
+                    List<String> correctSteps = new ArrayList<>();
+                    for (int i = 0; i < correctArr.length(); i++) {
+                        correctSteps.add(correctArr.optString(i));
+                    }
+                    InteractiveStudyEngine.OrderEvaluation eval =
+                            InteractiveStudyEngine.evaluateOrder(workingOrderSteps, correctSteps);
+                    liveOrderAdapter.setInteractionLocked(true);
+                    liveOrderAdapter.submit(workingOrderSteps, eval);
+                }
+            } else {
+                int correctOption = result.optInt("correctOption", -1);
+                int successBg = ContextCompat.getColor(this, R.color.arena_success_soft);
+                int successText = ContextCompat.getColor(this, R.color.arena_success_text);
+                int dangerBg = ContextCompat.getColor(this, R.color.arena_danger_soft);
+                int dangerText = ContextCompat.getColor(this, R.color.arena_danger_text);
 
-            for (int i = 0; i < answerButtons.size(); i++) {
-                MaterialButton button = answerButtons.get(i);
-                String baseText = i < currentOptionTexts.size() ? currentOptionTexts.get(i) : button.getText().toString();
-                if (i == correctOption) {
-                    button.setText("✓  " + baseText);
-                    button.setBackgroundTintList(ColorStateList.valueOf(successBg));
-                    button.setStrokeColor(ColorStateList.valueOf(successText));
-                    button.setTextColor(successText);
-                } else if (i == selectedOption) {
-                    button.setText("✕  " + baseText);
-                    button.setBackgroundTintList(ColorStateList.valueOf(dangerBg));
-                    button.setStrokeColor(ColorStateList.valueOf(dangerText));
-                    button.setTextColor(dangerText);
+                for (int i = 0; i < answerButtons.size(); i++) {
+                    MaterialButton button = answerButtons.get(i);
+                    String baseText = i < currentOptionTexts.size() ? currentOptionTexts.get(i) : button.getText().toString();
+                    if (i == correctOption) {
+                        button.setText("✓  " + baseText);
+                        button.setBackgroundTintList(ColorStateList.valueOf(successBg));
+                        button.setStrokeColor(ColorStateList.valueOf(successText));
+                        button.setTextColor(successText);
+                    } else if (i == selectedOption) {
+                        button.setText("✕  " + baseText);
+                        button.setBackgroundTintList(ColorStateList.valueOf(dangerBg));
+                        button.setStrokeColor(ColorStateList.valueOf(dangerText));
+                        button.setTextColor(dangerText);
+                    }
                 }
             }
 
@@ -512,8 +862,10 @@ public class LiveMatchActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
-    private void disableAnswerButtons() {
+    private void disableAllInputs() {
         for (MaterialButton button : answerButtons) button.setEnabled(false);
+        if (liveOrderAdapter != null) liveOrderAdapter.setInteractionLocked(true);
+        if (liveConfirmOrderBtn != null) liveConfirmOrderBtn.setEnabled(false);
     }
 
     private void cancelQuestionTimer() {

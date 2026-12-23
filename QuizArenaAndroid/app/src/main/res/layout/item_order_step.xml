@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardOrderStepRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="9dp"
+    app:cardBackgroundColor="@color/surface_card_soft"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/surface_card_stroke"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="58dp"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
+
+        <!-- Tay cầm kéo thả (touch target 40x48dp) -->
+        <ImageView
+            android:id="@+id/ivOrderDragHandle"
+            android:layout_width="36dp"
+            android:layout_height="44dp"
+            android:contentDescription="Kéo để sắp xếp lại vị trí"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_drag_handle"
+            app:tint="@color/ink_muted" />
+
+        <!-- Số thứ tự hiện tại -->
+        <TextView
+            android:id="@+id/tvOrderSlotNumber"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_pill_input"
+            android:gravity="center"
+            android:text="1"
+            android:textColor="@color/ink_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <!-- Nội dung bước + nhãn trạng thái sau khi kiểm tra -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvOrderStepLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="1.5dp"
+                android:text="Physical — Tầng Vật lý (Bit, tín hiệu điện/quang)"
+                android:textColor="@color/ink_primary"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvOrderSlotStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_pill_green"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="Đúng vị trí"
+                android:textColor="@color/arena_success_text"
+                android:textSize="10.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Nút bấm lên / xuống thay thế kéo thả chuẩn WCAG 2.2 AA -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnOrderMoveUp"
+                android:layout_width="38dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Di chuyển lên"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_arrow_up"
+                app:tint="@color/ink_secondary" />
+
+            <ImageButton
+                android:id="@+id/btnOrderMoveDown"
+                android:layout_width="38dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Di chuyển xuống"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_arrow_down"
+                app:tint="@color/ink_secondary" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
