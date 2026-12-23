@@ -98,22 +98,37 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
                     holder.btnEdit, ContextCompat.getDrawable(ctx, R.drawable.bg_pill_input));
         }
 
-        holder.tvIndex.setText("Câu " + (position + 1));
+        String typeTag = q.isTrueFalse() ? " · Đúng/Sai" : (q.isOrdering() ? " · Sắp xếp" : "");
+        holder.tvIndex.setText("Câu " + (position + 1) + typeTag);
         holder.tvQuestion.setText(q.getQuestionText());
 
         if (showFullAnswers) {
-            char correctChar = (char) ('A' + Math.max(0, Math.min(3, q.getCorrectOption())));
             holder.tvAnswerBadge.setVisibility(View.VISIBLE);
             holder.tvAnswerBadge.setBackgroundResource(R.drawable.bg_pill_green);
             holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.arena_success_text));
-            holder.tvAnswerBadge.setText("Đáp án: " + correctChar);
 
             StringBuilder opts = new StringBuilder();
             List<String> list = q.getOptions();
-            if (list != null) {
-                for (int i = 0; i < list.size(); i++) {
-                    opts.append((char) ('A' + i)).append(". ").append(list.get(i));
-                    if (i < list.size() - 1) opts.append("\n");
+            if (q.isTrueFalse()) {
+                holder.tvAnswerBadge.setText("Đáp án: " + (q.isTrueFalseStatementCorrect() ? "Đúng" : "Sai"));
+                opts.append("Vuốt phải: Đúng  ·  Vuốt trái: Sai");
+            } else if (q.isOrdering()) {
+                int stepCount = list != null ? list.size() : 0;
+                holder.tvAnswerBadge.setText("Thứ tự chuẩn (" + stepCount + " bước)");
+                if (list != null) {
+                    for (int i = 0; i < list.size(); i++) {
+                        opts.append(i + 1).append(". ").append(list.get(i));
+                        if (i < list.size() - 1) opts.append("\n");
+                    }
+                }
+            } else {
+                char correctChar = (char) ('A' + Math.max(0, Math.min(3, q.getCorrectOption())));
+                holder.tvAnswerBadge.setText("Đáp án: " + correctChar);
+                if (list != null) {
+                    for (int i = 0; i < list.size(); i++) {
+                        opts.append((char) ('A' + i)).append(". ").append(list.get(i));
+                        if (i < list.size() - 1) opts.append("\n");
+                    }
                 }
             }
             holder.tvOptions.setVisibility(View.VISIBLE);
@@ -136,7 +151,8 @@ public class QuestionPreviewAdapter extends RecyclerView.Adapter<QuestionPreview
                         holder.tvAnswerBadge, ContextCompat.getDrawable(ctx, R.drawable.bg_pill_input));
                 holder.tvAnswerBadge.setTextColor(ContextCompat.getColor(ctx, R.color.ink_secondary));
             }
-            holder.tvAnswerBadge.setText(q.getTimeLimitSec() + " giây");
+            String modeSuffix = q.isTrueFalse() ? "Vuốt Đ/S · " : (q.isOrdering() ? "Kéo thả · " : "");
+            holder.tvAnswerBadge.setText(modeSuffix + q.getTimeLimitSec() + "s");
             holder.tvOptions.setVisibility(View.GONE);
             holder.tvExplanation.setVisibility(View.GONE);
         }

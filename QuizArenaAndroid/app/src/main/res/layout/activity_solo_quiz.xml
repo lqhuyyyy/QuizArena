@@ -136,66 +136,290 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- 4 Nút đáp án bo tròn 14dp -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSoloOpt0"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <!-- 1. KHỐI TRẮC NGHIỆM 4 ĐÁP ÁN (MCQ) -->
+                <LinearLayout
+                    android:id="@+id/layoutSoloMcqContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSoloOpt0"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingVertical="11dp"
+                        android:text="A. Lựa chọn 1"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="13.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/stroke_subtle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSoloOpt1"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingVertical="11dp"
+                        android:text="B. Lựa chọn 2"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="13.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/stroke_subtle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSoloOpt2"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingVertical="11dp"
+                        android:text="C. Lựa chọn 3"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="13.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/stroke_subtle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSoloOpt3"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:gravity="start|center_vertical"
+                        android:paddingVertical="11dp"
+                        android:text="D. Lựa chọn 4"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ink_primary"
+                        android:textSize="13.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/stroke_subtle" />
+                </LinearLayout>
+
+                <!-- 2. KHỐI VUỐT ĐÚNG / SAI TRONG BÀI THI (TRUE_FALSE) -->
+                <LinearLayout
+                    android:id="@+id/layoutSoloSwipeContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardSoloSwipeTarget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="210dp"
+                        app:cardBackgroundColor="@color/surface_card_soft"
+                        app:cardCornerRadius="22dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/surface_card_stroke"
+                        app:strokeWidth="1.5dp">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:minHeight="210dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="20dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:id="@+id/tvSoloSwipeBadge"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_pill_coral"
+                                        android:paddingHorizontal="10dp"
+                                        android:paddingVertical="4dp"
+                                        android:text="Đúng / Sai"
+                                        android:textColor="@color/brand_coral"
+                                        android:textSize="11sp"
+                                        android:textStyle="bold" />
+
+                                    <View
+                                        android:layout_width="0dp"
+                                        android:layout_height="1dp"
+                                        android:layout_weight="1" />
+
+                                    <TextView
+                                        android:id="@+id/tvSoloSwipeHintDir"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="← Sai · Đúng →"
+                                        android:textColor="@color/ink_muted"
+                                        android:textSize="11.5sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvSoloSwipeStatement"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="16dp"
+                                    android:layout_marginBottom="10dp"
+                                    android:lineSpacingExtra="4dp"
+                                    android:text="Nội dung nhận định Đúng / Sai..."
+                                    android:textColor="@color/ink_primary"
+                                    android:textSize="16.5sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvSoloSwipeSubHint"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="Vuốt thẻ sang trái (Sai) hoặc sang phải (Đúng), hay bấm nút bên dưới."
+                                    android:textColor="@color/ink_muted"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvSoloStampTrue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|start"
+                                android:layout_marginStart="18dp"
+                                android:layout_marginTop="20dp"
+                                android:alpha="0"
+                                android:background="@drawable/bg_pill_green"
+                                android:paddingHorizontal="14dp"
+                                android:paddingVertical="6dp"
+                                android:rotation="-12"
+                                android:text="ĐÚNG"
+                                android:textColor="@color/arena_success_text"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvSoloStampFalse"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|end"
+                                android:layout_marginTop="20dp"
+                                android:layout_marginEnd="18dp"
+                                android:alpha="0"
+                                android:background="@drawable/bg_pill_red"
+                                android:paddingHorizontal="14dp"
+                                android:paddingVertical="6dp"
+                                android:rotation="12"
+                                android:text="SAI"
+                                android:textColor="@color/arena_danger_text"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- 2 nút 1 chạm chuẩn WCAG 2.2 AA (>= 48dp) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSoloSwipeFalse"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_marginEnd="7dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Sai"
+                            android:textAllCaps="false"
+                            android:textColor="@color/arena_danger_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/arena_danger_soft"
+                            app:cornerRadius="15dp"
+                            app:icon="@drawable/ic_close"
+                            app:iconGravity="textStart"
+                            app:iconPadding="7dp"
+                            app:iconSize="17dp"
+                            app:iconTint="@color/arena_danger_text"
+                            app:strokeColor="@color/arena_danger"
+                            app:strokeWidth="1.2dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSoloSwipeTrue"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="52dp"
+                            android:layout_marginStart="7dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Đúng"
+                            android:textAllCaps="false"
+                            android:textColor="@color/arena_success_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/arena_success_soft"
+                            app:cornerRadius="15dp"
+                            app:icon="@drawable/ic_check"
+                            app:iconGravity="textStart"
+                            app:iconPadding="7dp"
+                            app:iconSize="17dp"
+                            app:iconTint="@color/arena_success_text"
+                            app:strokeColor="@color/arena_success"
+                            app:strokeWidth="1.2dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 3. KHỐI KÉO THẢ SẮP XẾP THỨ TỰ TRONG BÀI THI (ORDERING) -->
+                <LinearLayout
+                    android:id="@+id/layoutSoloOrderContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:gravity="start|center_vertical"
-                    android:paddingVertical="11dp"
-                    android:text="A. Lựa chọn 1"
-                    android:textAllCaps="false"
-                    android:textColor="@color/ink_primary"
-                    android:textSize="13.5sp"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/stroke_subtle" />
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSoloOpt1"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:gravity="start|center_vertical"
-                    android:paddingVertical="11dp"
-                    android:text="B. Lựa chọn 2"
-                    android:textAllCaps="false"
-                    android:textColor="@color/ink_primary"
-                    android:textSize="13.5sp"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/stroke_subtle" />
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvSoloOrderSteps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSoloOpt2"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:gravity="start|center_vertical"
-                    android:paddingVertical="11dp"
-                    android:text="C. Lựa chọn 3"
-                    android:textAllCaps="false"
-                    android:textColor="@color/ink_primary"
-                    android:textSize="13.5sp"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/stroke_subtle" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSoloOpt3"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:gravity="start|center_vertical"
-                    android:paddingVertical="11dp"
-                    android:text="D. Lựa chọn 4"
-                    android:textAllCaps="false"
-                    android:textColor="@color/ink_primary"
-                    android:textSize="13.5sp"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/stroke_subtle" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSoloConfirmOrder"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Xác nhận thứ tự"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/brand_coral"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_check"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="17dp"
+                        app:iconTint="#FFFFFF" />
+                </LinearLayout>
 
                 <!-- Thẻ Meme phản hồi vui (bật/tắt trong Cài đặt trò chơi) -->
                 <com.google.android.material.card.MaterialCardView

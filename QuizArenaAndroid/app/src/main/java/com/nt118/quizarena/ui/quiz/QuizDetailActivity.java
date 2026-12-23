@@ -145,7 +145,16 @@ public class QuizDetailActivity extends AppCompatActivity {
 
         ((TextView) findViewById(R.id.tvDetailQuestionCount)).setText(qCount + " câu hỏi");
         ((TextView) findViewById(R.id.tvDetailTimeLimit)).setText(secPerQ + " giây/câu");
+        ((TextView) findViewById(R.id.tvDetailFormatBadge)).setText(quizSet.getFormatBadgeLabel());
         ((TextView) findViewById(R.id.tvDetailPreviewHeader)).setText("Danh sách câu hỏi (" + qCount + ")");
+
+        int fcCount = quizSet.hasCustomStudyFlashcards()
+                ? quizSet.getStudyFlashcards().size()
+                : qCount;
+        String fcSubtitle = quizSet.hasCustomStudyFlashcards()
+                ? (fcCount + " thẻ kiến thức biên soạn sẵn · Học trước khi làm bài")
+                : (fcCount + " thẻ ghi nhớ tóm tắt từ nội dung bộ đề");
+        ((TextView) findViewById(R.id.tvDetailFlashcardMeta)).setText(fcSubtitle);
 
         String creator = quizSet.getCreatorName() != null && !quizSet.getCreatorName().trim().isEmpty()
                 ? quizSet.getCreatorName().trim() : "Lê Quang Huy";
@@ -206,6 +215,55 @@ public class QuizDetailActivity extends AppCompatActivity {
 
         btnSaveSqliteOffline.setOnClickListener(v -> toggleOfflineStorage());
         findViewById(R.id.btnExportQuizTxt).setOnClickListener(v -> exportQuizToTxt());
+
+        // Flashcard là tính năng Ôn tập kiến thức trước khi làm bài (tách biệt với chế độ thi)
+        findViewById(R.id.cardDetailStudyFlashcard).setOnClickListener(v -> {
+            if (!quizSet.hasCustomStudyFlashcards()
+                    && (quizSet.getQuestions() == null || quizSet.getQuestions().isEmpty())) {
+                Toast.makeText(this, "Bộ đề chưa có nội dung để ôn tập Flashcard.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = new Intent(this, FlashcardActivity.class);
+            intent.putExtra("EXTRA_QUIZ_SET", quizSet);
+            startActivity(intent);
+        });
+
+        // Chỉ hiện nút Vuốt Đúng/Sai hoặc Luyện Sắp xếp khi bộ đề thực sự có câu hỏi định dạng tương ứng
+        int tfCount = quizSet.countTrueFalseQuestions();
+        int ordCount = quizSet.countOrderingQuestions();
+        View contextualRow = findViewById(R.id.layoutDetailContextualModes);
+        MaterialButton btnQuickTf = findViewById(R.id.btnDetailQuickTrueFalse);
+        MaterialButton btnQuickOrd = findViewById(R.id.btnDetailQuickOrdering);
+
+        if (tfCount > 0 || ordCount > 0) {
+            contextualRow.setVisibility(View.VISIBLE);
+            if (tfCount > 0) {
+                btnQuickTf.setVisibility(View.VISIBLE);
+                btnQuickTf.setText("Vuốt Đúng/Sai (" + tfCount + " câu)");
+                btnQuickTf.setOnClickListener(v -> {
+                    Intent intent = new Intent(this, RapidSwipeActivity.class);
+                    intent.putExtra("EXTRA_QUIZ_SET", quizSet);
+                    startActivity(intent);
+                });
+            }
+            if (ordCount > 0) {
+                btnQuickOrd.setVisibility(View.VISIBLE);
+                btnQuickOrd.setText("Luyện Sắp xếp (" + ordCount + " câu)");
+                if (tfCount > 0) {
+                    android.widget.LinearLayout.LayoutParams lp =
+                            (android.widget.LinearLayout.LayoutParams) btnQuickOrd.getLayoutParams();
+                    lp.setMarginStart(Math.round(8 * getResources().getDisplayMetrics().density));
+                    btnQuickOrd.setLayoutParams(lp);
+                }
+                btnQuickOrd.setOnClickListener(v -> {
+                    Intent intent = new Intent(this, DragOrderActivity.class);
+                    intent.putExtra("EXTRA_QUIZ_SET", quizSet);
+                    startActivity(intent);
+                });
+            }
+        } else {
+            contextualRow.setVisibility(View.GONE);
+        }
     }
 
     private boolean isQuizSavedLocally() {

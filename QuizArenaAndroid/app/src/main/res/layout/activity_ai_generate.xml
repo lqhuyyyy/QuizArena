@@ -360,6 +360,63 @@
                                 android:layout_height="wrap_content"
                                 android:text="Khó" />
                         </com.google.android.material.chip.ChipGroup>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Định dạng câu hỏi"
+                            android:textColor="@color/ink_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupQuestionFormat"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFormatMixed"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:text="Đa dạng" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFormatMcq"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Trắc nghiệm" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFormatTrueFalse"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Đúng / Sai" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipFormatOrdering"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Sắp xếp" />
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchGenerateFlashcards"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:checked="true"
+                            android:text="Tự tạo kèm Flashcard ôn tập kiến thức từ tài liệu"
+                            android:textColor="@color/ink_primary"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -370,7 +427,7 @@
                     android:layout_marginTop="12dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:text="Tạo câu hỏi bằng AI"
+                    android:text="Tạo bộ đề &amp; Flashcard bằng AI"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
@@ -382,6 +439,29 @@
                     app:iconPadding="8dp"
                     app:iconSize="17dp"
                     app:iconTint="#FFFFFF" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGenerateFlashcardsOnly"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Tạo riêng Flashcard ôn tập từ PDF"
+                    android:textAllCaps="false"
+                    android:textColor="@color/arena_success_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/arena_success_soft"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_flashcard_flip"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconSize="17dp"
+                    app:iconTint="@color/arena_success_text"
+                    app:strokeColor="@color/arena_success"
+                    app:strokeWidth="1.2dp" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/progressAiGenerating"
@@ -548,6 +628,86 @@
                             android:text="Công khai lên Kho đề Online"
                             android:textColor="@color/ink_secondary"
                             android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Thẻ hiển thị bộ Flashcard kiến thức AI đã tạo kèm từ PDF -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDraftFlashcardsBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/surface_card_soft"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="@color/arena_success"
+                    app:strokeWidth="1.2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp">
+
+                        <FrameLayout
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_pill_green">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_flashcard_flip"
+                                app:tint="@color/arena_success" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="11dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvDraftFlashcardsTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Flashcard ôn tập kiến thức (6 thẻ)"
+                                android:textColor="@color/ink_primary"
+                                android:textSize="13.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:text="Tóm tắt kiến thức trọng tâm để học trước khi thi"
+                                android:textColor="@color/ink_muted"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPreviewDraftFlashcards"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="Học ngay"
+                            android:textAllCaps="false"
+                            android:textColor="@color/arena_success_text"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/arena_success_soft"
+                            app:cornerRadius="11dp"
+                            app:strokeColor="@color/arena_success" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

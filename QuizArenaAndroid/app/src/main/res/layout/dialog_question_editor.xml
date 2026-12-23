@@ -16,7 +16,47 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Nội dung câu hỏi"
+            android:text="Định dạng câu hỏi"
+            android:textColor="@color/ink_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupDialogType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTypeMcq"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Trắc nghiệm" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTypeTrueFalse"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đúng / Sai" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTypeOrdering"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sắp xếp" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Nội dung câu hỏi / nhận định"
             android:textColor="@color/ink_primary"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -28,7 +68,7 @@
             android:layout_marginTop="5dp"
             android:background="@drawable/bg_pill_input"
             android:gravity="top|start"
-            android:hint="Nhập câu hỏi trắc nghiệm..."
+            android:hint="Nhập câu hỏi, nhận định Đúng/Sai hoặc đề bài sắp xếp..."
             android:inputType="textMultiLine|textCapSentences"
             android:minLines="2"
             android:padding="12dp"
@@ -36,140 +76,222 @@
             android:textColorHint="@color/ink_muted"
             android:textSize="13.5sp" />
 
-        <!-- Nút gọi AI gợi ý đáp án cho câu hỏi đang nhập -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDialogAiSuggestOptions"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="8dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="AI gợi ý đáp án &amp; giải thích"
-            android:textAllCaps="false"
-            android:textColor="@color/brand_coral"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/brand_coral_soft"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_nav_ai"
-            app:iconGravity="textStart"
-            app:iconPadding="6dp"
-            app:iconSize="15dp"
-            app:iconTint="@color/brand_coral"
-            app:strokeColor="@color/brand_coral" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="4 phương án trả lời"
-            android:textColor="@color/ink_primary"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/edtDialogOptA"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="5dp"
-            android:background="@drawable/bg_pill_input"
-            android:hint="Đáp án A"
-            android:inputType="textCapSentences"
-            android:maxLines="2"
-            android:paddingHorizontal="12dp"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_muted"
-            android:textSize="13sp" />
-
-        <EditText
-            android:id="@+id/edtDialogOptB"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_pill_input"
-            android:hint="Đáp án B"
-            android:inputType="textCapSentences"
-            android:maxLines="2"
-            android:paddingHorizontal="12dp"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_muted"
-            android:textSize="13sp" />
-
-        <EditText
-            android:id="@+id/edtDialogOptC"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_pill_input"
-            android:hint="Đáp án C"
-            android:inputType="textCapSentences"
-            android:maxLines="2"
-            android:paddingHorizontal="12dp"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_muted"
-            android:textSize="13sp" />
-
-        <EditText
-            android:id="@+id/edtDialogOptD"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_pill_input"
-            android:hint="Đáp án D"
-            android:inputType="textCapSentences"
-            android:maxLines="2"
-            android:paddingHorizontal="12dp"
-            android:textColor="@color/ink_primary"
-            android:textColorHint="@color/ink_muted"
-            android:textSize="13sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Đáp án đúng"
-            android:textColor="@color/ink_primary"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupDialogCorrect"
+        <!-- KHỐI 1: TRẮC NGHIỆM 4 ĐÁP ÁN -->
+        <LinearLayout
+            android:id="@+id/layoutDialogMcqBlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
+            android:orientation="vertical">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCorrectA"
-                style="@style/Widget.Material3.Chip.Filter"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDialogAiSuggestOptions"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="AI gợi ý đáp án &amp; giải thích"
+                android:textAllCaps="false"
+                android:textColor="@color/brand_coral"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/brand_coral_soft"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_nav_ai"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="@color/brand_coral"
+                app:strokeColor="@color/brand_coral" />
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="A" />
+                android:layout_marginTop="12dp"
+                android:text="4 phương án trả lời"
+                android:textColor="@color/ink_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCorrectB"
-                style="@style/Widget.Material3.Chip.Filter"
+            <EditText
+                android:id="@+id/edtDialogOptA"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_pill_input"
+                android:hint="Đáp án A"
+                android:inputType="textCapSentences"
+                android:maxLines="2"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_muted"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/edtDialogOptB"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_pill_input"
+                android:hint="Đáp án B"
+                android:inputType="textCapSentences"
+                android:maxLines="2"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_muted"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/edtDialogOptC"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_pill_input"
+                android:hint="Đáp án C"
+                android:inputType="textCapSentences"
+                android:maxLines="2"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_muted"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/edtDialogOptD"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_pill_input"
+                android:hint="Đáp án D"
+                android:inputType="textCapSentences"
+                android:maxLines="2"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_muted"
+                android:textSize="13sp" />
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="B" />
+                android:layout_marginTop="12dp"
+                android:text="Đáp án đúng"
+                android:textColor="@color/ink_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCorrectC"
-                style="@style/Widget.Material3.Chip.Filter"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupDialogCorrect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCorrectA"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="A" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCorrectB"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="B" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCorrectC"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="C" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCorrectD"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="D" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+
+        <!-- KHỐI 2: ĐÚNG / SAI (VUỐT THẺ) -->
+        <LinearLayout
+            android:id="@+id/layoutDialogTrueFalseBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="C" />
+                android:text="Nhận định trên là Đúng hay Sai?"
+                android:textColor="@color/ink_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCorrectD"
-                style="@style/Widget.Material3.Chip.Filter"
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupDialogTfCorrect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTfTrue"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Đúng (Vuốt phải)" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTfFalse"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sai (Vuốt trái)" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+
+        <!-- KHỐI 3: SẮP XẾP THỨ TỰ (KÉO THẢ) -->
+        <LinearLayout
+            android:id="@+id/layoutDialogOrderingBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="D" />
-        </com.google.android.material.chip.ChipGroup>
+                android:text="Các bước theo ĐÚNG thứ tự (mỗi dòng 1 bước, 3–8 bước)"
+                android:textColor="@color/ink_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtDialogOrderingSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_pill_input"
+                android:gravity="top|start"
+                android:hint="Bước 1...\nBước 2...\nBước 3...\nBước 4..."
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="5"
+                android:padding="12dp"
+                android:textColor="@color/ink_primary"
+                android:textColorHint="@color/ink_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"

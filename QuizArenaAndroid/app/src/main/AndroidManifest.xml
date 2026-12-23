@@ -4,6 +4,16 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Bắt buộc từ Android 11+ (targetSdk 36) để Facebook SDK 17 giao tiếp với app Facebook & Chrome Custom Tabs -->
+    <queries>
+        <provider android:authorities="com.facebook.katana.provider.PlatformProvider" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.orca" />
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".QuizArenaApp"
         android:allowBackup="true"
@@ -55,6 +65,18 @@
             android:theme="@style/Theme.QuizArena.Modern" />
         <activity
             android:name=".ui.quiz.SoloQuizActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.RapidSwipeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.DragOrderActivity"
+            android:exported="false"
+            android:theme="@style/Theme.QuizArena.Modern" />
+        <activity
+            android:name=".ui.quiz.FlashcardActivity"
             android:exported="false"
             android:theme="@style/Theme.QuizArena.Modern" />
 
